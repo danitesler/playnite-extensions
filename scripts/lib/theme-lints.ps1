@@ -662,6 +662,22 @@ function Test-SettingsChrome {
                 if (($itemStyle.SelectNodes(".//@Typography.Capitals") | Measure-Object).Count -gt 0 -or $itemStyle.OuterXml -match "HeadingFontFamily") {
                     $notes.Add("settings chrome: $treeWhere row labels use the heading face or small caps. Use the normal body font.") | Out-Null
                 }
+                # Child rows (Appearance > General, Advanced...) must sit visibly right of their parent: sum the left Margin of ItemsHost and its wrappers.
+                $itemsHost = $itemStyle.SelectSingleNode(".//*[@*[local-name()='Name' and namespace-uri()='$xamlNs' and .='ItemsHost']]")
+                if ($itemsHost) {
+                    $indent = 0.0
+                    for ($node = $itemsHost; $node -and $node.LocalName -ne "ControlTemplate"; $node = $node.ParentNode) {
+                        $margin = $node.GetAttribute("Margin")
+                        $left = 0.0
+                        if ($margin -and [double]::TryParse(($margin -split "[,\s]+")[0], [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$left)) { $indent += $left }
+                    }
+                    $column = 0.0
+                    [void][double]::TryParse($itemsHost.GetAttribute("Grid.Column"), [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$column)
+                    $paddingSetters = @($doc.SelectNodes("//*[local-name()='Setter'][@Property='Padding']")).Count
+                    if ($indent -lt 10 -and $column -lt 1 -and $paddingSetters -lt 2) {
+                        $notes.Add("settings chrome: $treeWhere child rows are not indented (ItemsHost left margin $indent px). Indent nested rows 10-24px (16 typical) so the tree reads as a hierarchy: docs/themes/settings-screens.md.") | Out-Null
+                    }
+                }
             }
             $widthOk = $false
             foreach ($trigger in $doc.SelectNodes("//*[local-name()='DataTrigger'][@Value='WindowSettings']")) {
@@ -718,6 +734,37 @@ function Test-SettingsChrome {
                     $topValue = 0.0
                     if ($top.Count -ge 2 -and [double]::TryParse($top[1].Trim(), [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$topValue) -and ($topValue -lt ($caption - 0.5) -or $topValue -gt ($caption + 8))) {
                         $errors.Add("${winWhere}: content offset ($topValue) is not within 0-8px below WindowChrome CaptionHeight ($caption); the dialog body would overlap the band or leave a gap under it.") | Out-Null
+                    }
+                }
+            }
+            # Playnite's progress windows ("Exiting Playnite...", imports, metadata downloads) put their content in a Grid with Margin="10,-20,10,5"
+            # and a text row with a 10px top margin, written for a 30px stock title: under a taller band the status text starts inside the band
+            # (clipped or printed over it). The template must push the body 20px lower for AutomationId WindowProgress.
+            $progressTrigger = $doc.SelectSingleNode("//*[local-name()='Trigger' and @Property='AutomationProperties.AutomationId' and @Value='WindowProgress']")
+            $progressSetter = $null
+            if ($progressTrigger) { $progressSetter = $progressTrigger.SelectSingleNode("*[local-name()='Setter' and @Property='Margin' and @TargetName]") }
+            if (-not $progressSetter) {
+                $errors.Add("${winWhere}: no Trigger on AutomationProperties.AutomationId = WindowProgress that sets the Margin of the window body. Playnite's progress window (Exiting Playnite..., library import) pulls its content up 20px, so its status text lands under the title band. Name the body ContentPresenter and lift it 20px for WindowProgress (docs/themes/settings-screens.md, Progress window).") | Out-Null
+            }
+            else {
+                $progressTarget = $progressSetter.GetAttribute("TargetName")
+                $progressNode = $doc.SelectSingleNode("//*[@*[local-name()='Name' and namespace-uri()='$xamlNs' and .='$progressTarget']]")
+                $topOf = {
+                    param([string]$margin)
+                    $parts = @($margin -split ",")
+                    $value = 0.0
+                    if ($parts.Count -ge 2) { [void][double]::TryParse($parts[1].Trim(), [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$value) }
+                    elseif ($parts.Count -eq 1) { [void][double]::TryParse($parts[0].Trim(), [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$value) }
+                    return $value
+                }
+                if (-not $progressNode) {
+                    $errors.Add("${winWhere}: the WindowProgress trigger targets '$progressTarget', which is not an x:Name in the template.") | Out-Null
+                }
+                else {
+                    $baseTop = & $topOf $progressNode.GetAttribute("Margin")
+                    $progressTop = & $topOf $progressSetter.GetAttribute("Value")
+                    if (($progressTop - $baseTop) -lt 19.5) {
+                        $errors.Add("${winWhere}: the WindowProgress trigger lifts the body only $($progressTop - $baseTop)px (top margin $baseTop to $progressTop); it needs at least 20px because Playnite pulls the progress window's content up by 20px (Margin -20).") | Out-Null
                     }
                 }
             }
@@ -1122,6 +1169,105 @@ function Test-RunningIndicator {
         }
     }
     return @($errors | Select-Object -Unique)
+}
+
+function Test-ProgressCapsule {
+    <#
+        docs/themes/progress.md: the top bar's library/metadata progress lives in one fixed-size ProgressCapsule as tall
+        as the toolbar buttons (PART_PanelMainItems), shown with PART_ProgressGlobal, with ellipsis-trimmed status
+        text, an n/m ProgressCount that hides while the total is 0 or 1, a thin foot meter, and an icon-only square
+        cancel key with a tooltip.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $relative = "Views/TopPanel.xaml"
+    $path = Join-Path $Directory $relative
+    if (-not (Test-Path $path)) { return @() }
+    $doc = Read-XamlDocument $path
+    if (-not $doc) { return @() }
+    $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $relative
+    $xamlNs = "http://schemas.microsoft.com/winfx/2006/xaml"
+    $byName = {
+        param($name)
+        foreach ($node in $doc.SelectNodes("//*")) {
+            if ($node.GetAttribute("Name") -eq $name -or $node.GetAttribute("Name", $xamlNs) -eq $name) { return $node }
+        }
+        return $null
+    }
+    $bar = & $byName "PART_ProgressGlobal"
+    if (-not $bar) { return @() }
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $rule = "(docs/themes/progress.md)"
+    $capsule = & $byName "ProgressCapsule"
+    if (-not $capsule) {
+        $errors.Add("${where}: the top bar progress has no ProgressCapsule wrapping PART_ProgressGlobal, PART_TextProgressText and PART_ButtonProgressCancel $rule.") | Out-Null
+        return @($errors)
+    }
+    foreach ($part in "PART_ProgressGlobal", "PART_TextProgressText", "PART_ButtonProgressCancel", "ProgressCount") {
+        $found = $false
+        foreach ($node in $capsule.SelectNodes(".//*")) {
+            if ($node.GetAttribute("Name") -eq $part -or $node.GetAttribute("Name", $xamlNs) -eq $part) { $found = $true; break }
+        }
+        if (-not $found) { $errors.Add("${where}: ProgressCapsule has no $part inside it $rule.") | Out-Null }
+    }
+    if ($capsule.GetAttribute("Visibility") -notmatch "^\{Binding Visibility, ElementName=PART_ProgressGlobal\}$") {
+        $errors.Add("${where}: ProgressCapsule must bind Visibility=""{Binding Visibility, ElementName=PART_ProgressGlobal}"" so it collapses when no task runs $rule.") | Out-Null
+    }
+    if ($capsule.GetAttribute("HorizontalAlignment") -eq "Center" -or ($capsule.GetAttribute("HorizontalAlignment") -eq "" -and $capsule.GetAttribute("DockPanel.Dock") -notin @("Left", "Right"))) {
+        $errors.Add("${where}: ProgressCapsule sits centered in the top bar; align it to the right end (HorizontalAlignment=""Right"", beside notifications) or the left $rule.") | Out-Null
+    }
+    $height = 0.0
+    if (-not [double]::TryParse($capsule.GetAttribute("Height"), [ref]$height)) {
+        $errors.Add("${where}: ProgressCapsule needs a fixed Height equal to the toolbar buttons $rule.") | Out-Null
+    }
+    else {
+        $items = & $byName "PART_PanelMainItems"
+        $itemsHeight = 0.0
+        # A toolbar host taller than 40px is a full-height tab strip (Attache: 56px cells, underline at the foot); the
+        # capsule then stays compact at 26-40px instead of copying the strip.
+        if ($items -and [double]::TryParse($items.GetAttribute("Height"), [ref]$itemsHeight) -and $itemsHeight -le 40 -and [Math]::Abs($itemsHeight - $height) -gt 0.5) {
+            $errors.Add("${where}: ProgressCapsule Height $height differs from PART_PanelMainItems Height $itemsHeight; make it as tall as the toolbar buttons $rule.") | Out-Null
+        }
+        elseif ($height -lt 26 -or $height -gt 40) {
+            $errors.Add("${where}: ProgressCapsule Height $height is outside 26-40px; match the toolbar buttons $rule.") | Out-Null
+        }
+    }
+    $width = 0.0
+    if (-not [double]::TryParse($capsule.GetAttribute("Width"), [ref]$width) -or $width -lt 180 -or $width -gt 220) {
+        $errors.Add("${where}: ProgressCapsule needs a fixed Width of 180-220px (compact) so it does not jump as the text changes $rule.") | Out-Null
+    }
+    $text = & $byName "PART_TextProgressText"
+    if ($text -and $text.GetAttribute("TextTrimming") -ne "CharacterEllipsis") {
+        $errors.Add("${where}: PART_TextProgressText needs TextTrimming=""CharacterEllipsis"" (the full text is the capsule's tooltip) $rule.") | Out-Null
+    }
+    $count = & $byName "ProgressCount"
+    if ($count -and ($count.OuterXml -notmatch "Maximum" -or $count.OuterXml -notmatch "MultiBinding")) {
+        $errors.Add("${where}: ProgressCount must show Value/Maximum of PART_ProgressGlobal through a MultiBinding and hide while Maximum is 0 or 1 $rule.") | Out-Null
+    }
+    $cancel = & $byName "PART_ButtonProgressCancel"
+    if ($cancel) {
+        if ($cancel.GetAttribute("Content") -match "LOCCancelLabel") {
+            $errors.Add("${where}: PART_ButtonProgressCancel prints a 'Cancel' word; make it an icon-only square key with ToolTip=""{DynamicResource LOCCancelLabel}"" $rule.") | Out-Null
+        }
+        if ($cancel.GetAttribute("ToolTip") -notmatch "LOCCancelLabel") {
+            $errors.Add("${where}: PART_ButtonProgressCancel needs ToolTip=""{DynamicResource LOCCancelLabel}"" $rule.") | Out-Null
+        }
+        if (-not $cancel.GetAttribute("Width") -or $cancel.GetAttribute("Width") -ne $cancel.GetAttribute("Height")) {
+            $errors.Add("${where}: PART_ButtonProgressCancel must be a fixed square (Width == Height) $rule.") | Out-Null
+        }
+    }
+    $barHeight = 0.0
+    if (-not [double]::TryParse($bar.GetAttribute("Height"), [ref]$barHeight) -or $barHeight -gt 4) {
+        $errors.Add("${where}: PART_ProgressGlobal is the capsule's thin foot meter: set Height 2-4 and MinHeight 0 $rule.") | Out-Null
+    }
+    foreach ($anim in $capsule.SelectNodes(".//*[contains(local-name(), 'Animation')][contains(@Storyboard.TargetProperty, 'RenderTransform')]")) {
+        $inStyle = $anim.SelectSingleNode("ancestor::*[local-name()='Style.Triggers']")
+        if ($inStyle) {
+            $errors.Add("${where}: ProgressCapsule animates RenderTransform from a Style trigger, which crashes Playnite ('Cannot animate on an immutable object'); animate Canvas.Left, Opacity or Width instead $rule.") | Out-Null
+            break
+        }
+    }
+    return @($errors)
 }
 
 function Test-FilterActiveIndicator {

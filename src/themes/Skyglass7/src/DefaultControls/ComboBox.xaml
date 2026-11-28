@@ -1,0 +1,265 @@
+<!--
+    Skyglass 7: DefaultControls/ComboBox.xaml.
+    Windows 7 Aero ComboBox:
+    - Closed face: 50%-split glossy silver Aero button body (#F2F2F2 -> #CFCFCF) with 24px right arrow cap
+      separated by an etched bevel seam, lighting into sky glass (#EAF6FD -> #A7D9F5) on hover and
+      sunken sapphire glass (#C4E5F6 -> #68B3DB) while open.
+    - Hosts LocalSkyglass7FieldTemplate (FieldOverlay) driven ONLY by IsDropDownOpen="True" or
+      (IsEditable="True" + IsKeyboardFocusWithin="True") in ComboBox's own ControlTemplate.Triggers.
+    - Value room: ContentSite and PART_EditableTextBox reserve 34px right margin (24px cap + 10px inset).
+    - Popup list: uses LocalSkyglass7MenuBoardTemplate; ComboBoxItem is a 30px Aero sky-glass row with checked sky-well.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style TargetType="{x:Type ComboBoxItem}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Grid Height="30" Background="Transparent" SnapsToDevicePixels="True">
+                        <!-- Highlight sky-glass pill -->
+                        <Border x:Name="HighlightPlate" Margin="2,1" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                Background="{DynamicResource LocalAeroSelectPillBrush}"
+                                BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1"
+                                Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
+                            <Grid>
+                                <Border CornerRadius="2" BorderBrush="{DynamicResource LocalAeroWhiteBevelBrush}" BorderThickness="1" />
+                                <Border Width="3" Height="14" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        Margin="1,0,0,0" CornerRadius="1.5" Background="{DynamicResource GlyphBrush}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Selected subtle persistent tint -->
+                        <Border x:Name="SelectedPlate" Margin="2,1" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                Background="{DynamicResource LocalAeroHoverPillBrush}"
+                                BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1"
+                                Visibility="Collapsed" IsHitTestVisible="False" />
+
+                        <Grid Margin="4,0,10,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="26" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <!-- Chosen item recessed sky-glass check well -->
+                            <Border x:Name="CheckWell" Grid.Column="0" Width="16" Height="16"
+                                    CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Background="{DynamicResource LocalAeroSelectPillBrush}"
+                                    BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1"
+                                    Visibility="Collapsed" IsHitTestVisible="False">
+                                <ContentControl Width="10" Height="10"
+                                                Content="{DynamicResource IconCheck}" ContentTemplate="{DynamicResource IconSmallTemplate}"
+                                                Foreground="{DynamicResource CheckMarkBrush}"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ContentPresenter Grid.Column="2" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="SelectedPlate" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="CheckWell" Property="Visibility" Value="Visible" />
+                            <Setter Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="CbiHiIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.11" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="CbiHiOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.15" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="LocalAeroComboToggleTemplate" TargetType="{x:Type ToggleButton}">
+        <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <!-- Rest 50%-split glossy silver Aero body -->
+            <Border x:Name="Face" Background="{DynamicResource ButtonBackgroundBrush}"
+                    BorderBrush="{DynamicResource ButtonBorderBrush}" BorderThickness="1"
+                    CornerRadius="{DynamicResource ControlCornerRadius}">
+                <Border CornerRadius="2" BorderBrush="{DynamicResource LocalAeroWhiteBevelBrush}" BorderThickness="1"
+                        Background="{DynamicResource LocalAeroButtonGlossBrush}" />
+            </Border>
+            <!-- Hover Aero sky-glass body -->
+            <Border x:Name="HoverFace" Background="{DynamicResource LocalAeroButtonHoverBrush}"
+                    BorderBrush="{DynamicResource CheckBoxHoverBorderBrush}" BorderThickness="1"
+                    CornerRadius="{DynamicResource ControlCornerRadius}"
+                    Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
+                <Border CornerRadius="2" BorderBrush="{DynamicResource LocalAeroWhiteBevelBrush}" BorderThickness="1" />
+            </Border>
+            <!-- Open sunken sapphire-sky Aero body -->
+            <Border x:Name="OpenFace" Background="{DynamicResource LocalAeroButtonPressedBrush}"
+                    BorderBrush="{DynamicResource LocalAeroPressedBorderBrush}" BorderThickness="1"
+                    CornerRadius="{DynamicResource ControlCornerRadius}"
+                    Visibility="Collapsed" IsHitTestVisible="False">
+                <Border CornerRadius="2" BorderBrush="#66FFFFFF" BorderThickness="1" />
+            </Border>
+
+            <!-- Dedicated 24px Right Aero Arrow Cap -->
+            <Grid Width="24" HorizontalAlignment="Right" Margin="0,1,1,1">
+                <Rectangle x:Name="CapSeam" Width="1" HorizontalAlignment="Left" Margin="0,3"
+                           Fill="{DynamicResource ButtonBorderBrush}" Opacity="0.45" />
+                <ContentControl x:Name="ArrowGlyph" Width="10" Height="10"
+                                Content="{DynamicResource IconDropDown}" ContentTemplate="{DynamicResource IconSmallTemplate}"
+                                Foreground="{DynamicResource ButtonForegroundBrush}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                RenderTransformOrigin="0.5,0.5">
+                    <ContentControl.RenderTransform>
+                        <RotateTransform x:Name="ArrowSpin" Angle="0" />
+                    </ContentControl.RenderTransform>
+                </ContentControl>
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="CapSeam" Property="Fill" Value="{DynamicResource CheckBoxHoverBorderBrush}" />
+                <Setter TargetName="ArrowGlyph" Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="ComboCapHiIn">
+                        <Storyboard>
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverFace" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="HoverFace" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard x:Name="ComboCapHiOut">
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="HoverFace" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverFace" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0.16" Value="{x:Static Visibility.Collapsed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="OpenFace" Property="Visibility" Value="Visible" />
+                <Setter TargetName="HoverFace" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CapSeam" Property="Fill" Value="{DynamicResource LocalAeroPressedBorderBrush}" />
+                <Setter TargetName="ArrowGlyph" Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="ArrowOpenIn">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="ArrowSpin" Storyboard.TargetProperty="Angle" To="180" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard x:Name="ArrowOpenOut">
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="ArrowSpin" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid SnapsToDevicePixels="True">
+                        <ToggleButton x:Name="ToggleButton" Template="{StaticResource LocalAeroComboToggleTemplate}"
+                                      Focusable="False" ClickMode="Press"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+
+                        <!-- Value room: 34px right margin = 24px arrow cap + 10px left inset -->
+                        <Border Margin="10,4,34,4" IsHitTestVisible="False">
+                            <ContentPresenter x:Name="ContentSite"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        </Border>
+
+                        <TextBox x:Name="PART_EditableTextBox" Style="{DynamicResource BareTextBox}"
+                                 Margin="10,4,34,4" VerticalAlignment="Center"
+                                 Visibility="Hidden" IsReadOnly="{TemplateBinding IsReadOnly}" />
+
+                        <!-- Shared Skyglass 7 Field Signature Overlay -->
+                        <Control x:Name="FieldOverlay" Template="{DynamicResource LocalSkyglass7FieldTemplate}"
+                                 Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
+
+                        <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="2"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                            <Grid x:Name="DropDown" SnapsToDevicePixels="True"
+                                  MinWidth="{TemplateBinding ActualWidth}"
+                                  MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <Control Template="{DynamicResource LocalSkyglass7MenuBoardTemplate}"
+                                         Focusable="False" IsTabStop="False" />
+                                <ScrollViewer Margin="{DynamicResource ComboBoxDropDownPadding}"
+                                              SnapsToDevicePixels="True">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                    <!-- ComboBox active triggers strictly in ComboBox's own ControlTemplate.Triggers (never unconditional focus!) -->
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="FieldOverlay" Property="Tag" Value="Active" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEditable" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="FieldOverlay" Property="Tag" Value="Active" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter Property="IsTabStop" Value="False" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="DropDown" Property="MinHeight" Value="48" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.52" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

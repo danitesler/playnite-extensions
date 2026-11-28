@@ -1,22 +1,106 @@
 <!--
-    Overlay on Playnite Default/DefaultControls/TextBox.xaml. A field as a well cut into the wood, like the Collection
-    Manager's search: sunken fill (InputBackgroundBrush, wood-pressed 1b110a), 1px brass edge (InputBorderBrush,
-    brass-dark 8a6327), ControlCornerRadius, a 3px shade inside the top edge (BevelShadowBrush) that makes it read as
-    recessed, cream type, InputPadding (34 tall). Hover: the edge brightens to brass (InputHoverBorderBrush). While typing
-    (focus within): a gold edge (FrameHoverBrush). Caret and selection gold.
-    BareTextBox: no chrome at all, for hosts that draw their own (search box, editable dropdown).
+    Overlay on Playnite Default/DefaultControls/TextBox.xaml.
+    Hearthside 2.0 Field Signature (LocalHearthsideFieldTemplate, docs/themes/fields.md):
+    - Edge: sunlit cream-parchment scroll well (InputBackgroundBrush) with 1.5px bronze rim and soft recessed top shadow.
+    - Rest mark: miniature hammered wrought-iron clasp stud docked on the left edge (zero desired size; clears InputPadding).
+    - Hover: bronze rim brightens to brass, the iron clasp stud lights burnished gold, and a subtle warm top catchlight fades in.
+    - Focus (Tag="Active", driven by TextBox/PasswordBox IsKeyboardFocusWithin and ComboBox IsDropDownOpen / editable focus):
+      one-shot arcane mana-blue focus gleam wipes across the top bevel (180ms) and lights the clasp stud mana-blue.
+    - BareTextBox stays completely chromeless for SearchBox and editable ComboBox inner hosts.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTemplate x:Key="LocalHearthsideFieldTemplate" TargetType="{x:Type Control}">
+        <Grid IsHitTestVisible="False" SnapsToDevicePixels="True">
+            <!-- Soft recessed top inner shadow inside the parchment writing well -->
+            <Border Height="3" Margin="2,1.5,2,0" VerticalAlignment="Top" CornerRadius="4,4,0,0" Opacity="0.24"
+                    Background="{DynamicResource BevelShadowBrush}">
+                <Border.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FF000000" Offset="0" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.OpacityMask>
+            </Border>
+            <!-- Hover golden top catchlight (collapsed at rest) -->
+            <Border x:Name="HoverRim" Height="1.5" Margin="6,0.5,6,0" VerticalAlignment="Top" Visibility="Collapsed" Opacity="0"
+                    Background="{DynamicResource BevelLightBrush}" />
+            <!-- Focus one-shot arcane mana-blue top gleam (collapsed at rest) -->
+            <Border x:Name="FocusBar" Height="2" Margin="4,0,4,0" VerticalAlignment="Top" CornerRadius="1"
+                    Visibility="Collapsed" Opacity="0" Background="{DynamicResource ProgressBarForegroundBrush}" RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="FocusBarScale" ScaleX="0.15" />
+                </Border.RenderTransform>
+            </Border>
+            <!-- Left wrought-iron clasp stud (rest mark) -->
+            <Border x:Name="StudLeft" Width="4" Height="10" Margin="-1,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    CornerRadius="1" Background="{DynamicResource LocalIronFrameBrush}"
+                    BorderBrush="{DynamicResource FrameInnerBrush}" BorderThickness="0.8" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Control}}}" Value="True">
+                <Setter TargetName="StudLeft" Property="Background" Value="{DynamicResource LocalGoldRimBrush}" />
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard x:Name="FieldHoverIn">
+                        <Storyboard>
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverRim" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="HoverRim" Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:0.14" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="FieldHoverIn" />
+                    <BeginStoryboard>
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="HoverRim" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverRim" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0.18" Value="{x:Static Visibility.Collapsed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+            <Trigger Property="Tag" Value="Active">
+                <Setter TargetName="StudLeft" Property="Background" Value="{DynamicResource ProgressBarForegroundBrush}" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="FieldFocusIn">
+                        <Storyboard>
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="FocusBar" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="FocusBar" Storyboard.TargetProperty="Opacity" To="0.95" Duration="0:0:0.16" />
+                            <DoubleAnimation Storyboard.TargetName="FocusBarScale" Storyboard.TargetProperty="ScaleX" From="0.15" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="FieldFocusIn" />
+                    <BeginStoryboard>
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="FocusBar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="FocusBar" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0.18" Value="{x:Static Visibility.Collapsed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
 
     <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource BaseStyle}">
         <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="AllowDrop" Value="True" />
-        <Setter Property="CaretBrush" Value="{DynamicResource GlyphBrush}" />
-        <Setter Property="SelectionBrush" Value="{DynamicResource GlyphBrush}" />
-        <Setter Property="SelectionOpacity" Value="0.4" />
+        <Setter Property="CaretBrush" Value="{DynamicResource ParchmentTitleBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectedBorderBrush}" />
+        <Setter Property="SelectionOpacity" Value="0.45" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
@@ -33,24 +117,23 @@
                                           VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}"
                                           HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}" />
                         </Border>
-                        <Border x:Name="Rule" Height="3" Margin="1,1,1,0" VerticalAlignment="Top" IsHitTestVisible="False"
-                                CornerRadius="{DynamicResource ControlCornerRadius}" Opacity="0.7"
-                                Background="{DynamicResource BevelShadowBrush}">
-                            <Border.OpacityMask>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#FF000000" Offset="0" />
-                                    <GradientStop Color="#00000000" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.OpacityMask>
-                        </Border>
+                        <!-- Right clasp stud for TextBox (ComboBox uses its carved iron arrow cap on the right instead) -->
+                        <Border x:Name="StudRight" Width="4" Height="10" Margin="0,0,-1,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                CornerRadius="1" Background="{DynamicResource LocalIronFrameBrush}"
+                                BorderBrush="{DynamicResource FrameInnerBrush}" BorderThickness="0.8" IsHitTestVisible="False" />
+                        <Control x:Name="FieldOverlay" Template="{DynamicResource LocalHearthsideFieldTemplate}"
+                                 Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Background" Value="{DynamicResource InputHoverBackgroundBrush}" TargetName="Border" />
                             <Setter Property="BorderBrush" Value="{DynamicResource InputHoverBorderBrush}" TargetName="Border" />
+                            <Setter Property="Background" Value="{DynamicResource LocalGoldRimBrush}" TargetName="StudRight" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter Property="BorderBrush" Value="{DynamicResource FrameHoverBrush}" TargetName="Border" />
+                            <Setter Property="Background" Value="{DynamicResource ProgressBarForegroundBrush}" TargetName="StudRight" />
+                            <Setter Property="Tag" Value="Active" TargetName="FieldOverlay" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -64,9 +147,9 @@
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="AllowDrop" Value="True" />
-        <Setter Property="CaretBrush" Value="{DynamicResource GlyphBrush}" />
-        <Setter Property="SelectionBrush" Value="{DynamicResource GlyphBrush}" />
-        <Setter Property="SelectionOpacity" Value="0.4" />
+        <Setter Property="CaretBrush" Value="{DynamicResource ParchmentTitleBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectedBorderBrush}" />
+        <Setter Property="SelectionOpacity" Value="0.45" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />

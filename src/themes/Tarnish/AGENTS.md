@@ -54,7 +54,7 @@ Shared shapes, all without a desired size: `SelectionBarTemplate` (olive bar fad
 |------|---------------|
 | `Views/Sidebar.xaml` | 44px rail in the void, 1px dim rule; main menu = `LocalTarnishMenuMarkTemplate` (Common.xaml, also the top bar button): the golden tree (trunk, two pairs of pale gold branches, three gold buds, a brass root line) on the light streak; hover opens the buds one after another (BackEase), open turns the branches gold, raises two rays either side of the trunk and spreads and gathers the crown slowly until the menu closes |
 | `CustomControls/SidebarItem.xaml` | 44x40, no plates; hover a faint patch of light (animated), current = pale gold glyph, gold glow, streak under it, gold diamond on the rail's left edge |
-| `Views/TopPanel.xaml` | 52px, hairline bright near the left end fading right; 32px frameless cells; filter mark = 8px gold diamond |
+| `Views/TopPanel.xaml` | 52px, hairline bright near the left end fading right; 32px frameless cells; filter mark = 8px gold diamond; right-end progress capsule (frameless void well, gold four-point star twinkling, n/m count, foot meter) |
 | `CustomControls/TopPanelItem.xaml` | hover = soft patch; toggled = olive patch + parchment streak + bright glyph |
 | `Views/Library.xaml` | Game art behind the top bar and the views only while Playnite's "Use game background image as window background" is on, at full strength: Playnite's darken and blur are the only treatment (no theme scrim, tint or mask). The top bar, side panels and game pages go see-through then; the banner collapses (repo rule "Window background"). |
 | `DerivedStyles/MainWindowStyle.xaml` | 1px dim frame, 40x32 caption buttons |

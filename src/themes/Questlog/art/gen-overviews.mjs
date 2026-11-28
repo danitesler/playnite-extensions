@@ -236,7 +236,7 @@ function iconButton(name, col, key, tip, focus = '') {
   const n = name === 'PART_ButtonEditGame' ? `x:Name="${name}"` : `Name="${name}"`;
   return `<Button ${n}${col}
         Width="40" Height="40" Padding="0" Margin="10,0,0,0"${focus}
-        Style="{DynamicResource SecondaryButton}"
+        Style="{DynamicResource LocalSecondaryButton}"
         ToolTip="{DynamicResource ${tip}}">
     <ContentPresenter Width="20" Height="20"
                       Content="{DynamicResource ${key}}"

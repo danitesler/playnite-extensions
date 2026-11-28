@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8" />
+<title>Enginecrash — Settings Window Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: var(--rc-mat-deep);
+    color: var(--rc-ink-white);
+    font-family: var(--rc-font-body);
+    font-size: 14px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Outer cutting-mat backdrop behind Settings window */
+  .stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse 75% 70% at 54% 48%, var(--rc-mat-mid) 0%, var(--rc-mat-ground) 48%, var(--rc-mat-deep) 100%);
+    overflow: hidden;
+  }
+  .stage-grid {
+    position: absolute;
+    inset: 0;
+    background: var(--rc-mat-grid);
+    opacity: 0.36;
+    -webkit-mask: url("../src/Images/fx/cutting-mat-grid.png") repeat 0 0 / 256px 256px;
+    mask: url("../src/Images/fx/cutting-mat-grid.png") repeat 0 0 / 256px 256px;
+    pointer-events: none;
+  }
+  .stage-splat {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 320px;
+    height: 220px;
+    background: var(--rc-sprue-void);
+    opacity: 0.88;
+    -webkit-mask: url("../src/Images/fx/ink-splatter-corner.png") no-repeat right bottom / 320px 220px;
+    mask: url("../src/Images/fx/ink-splatter-corner.png") no-repeat right bottom / 320px 220px;
+    pointer-events: none;
+  }
+
+  /* Settings Window (940x674 centered inside 1280x720, crisp nested border, no CSS box-shadow) */
+  .settings-window-frame {
+    position: relative;
+    z-index: 2;
+    border-radius: var(--rc-radius-xl);
+    border: 1px solid var(--rc-sprue-rim-lit);
+    background: var(--rc-sprue-void);
+    padding: 3px;
+  }
+  .settings-window {
+    position: relative;
+    width: 936px;
+    height: 670px;
+    background: var(--rc-mat-ground);
+    border-radius: var(--rc-radius-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* Workbench cutting-mat texture spread full width inside dialog body */
+  .win-fx-light {
+    position: absolute;
+    top: 44px;
+    left: 0;
+    right: 0;
+    bottom: 52px;
+    background: radial-gradient(ellipse 75% 70% at 62% 46%, var(--rc-mat-light) 0%, var(--rc-mat-ground) 64%, var(--rc-mat-deep) 100%);
+    pointer-events: none;
+  }
+  .win-fx-grid {
+    position: absolute;
+    top: 44px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--rc-mat-grid);
+    opacity: 0.36;
+    -webkit-mask: url("../src/Images/fx/cutting-mat-grid.png") repeat 0 0 / 256px 256px;
+    mask: url("../src/Images/fx/cutting-mat-grid.png") repeat 0 0 / 256px 256px;
+    pointer-events: none;
+  }
+  .win-fx-scratches {
+    position: absolute;
+    top: 44px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--rc-ink-white);
+    opacity: 0.2;
+    -webkit-mask: url("../src/Images/fx/mat-scratches.png") repeat 0 0 / 512px 512px;
+    mask: url("../src/Images/fx/mat-scratches.png") repeat 0 0 / 512px 512px;
+    pointer-events: none;
+  }
+  .win-fx-splat {
+    position: absolute;
+    right: 0;
+    bottom: 52px;
+    width: 220px;
+    height: 150px;
+    background: var(--rc-sprue-void);
+    opacity: 0.45;
+    -webkit-mask: url("../src/Images/fx/ink-splatter-corner.png") no-repeat right bottom / 220px 150px;
+    mask: url("../src/Images/fx/ink-splatter-corner.png") no-repeat right bottom / 220px 150px;
+    pointer-events: none;
+  }
+
+  /* 44px StandardWindowStyle Title Band */
+  .title-band {
+    position: relative;
+    z-index: 4;
+    height: 44px;
+    background: var(--rc-sprue-black);
+    border-bottom: 1px solid var(--rc-sprue-rim);
+    display: flex;
+    align-items: center;
+    padding-left: 14px;
+    flex-shrink: 0;
+  }
+  .title-band::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 248px;
+    height: 2px;
+    background: var(--rc-amber);
+    z-index: 3;
+  }
+  .title-band::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -11px;
+    height: 12px;
+    background: var(--rc-sprue-void);
+    opacity: 0.9;
+    -webkit-mask: url("../src/Images/fx/ink-splatter-h.png") repeat-x 0 0 / 512px 12px;
+    mask: url("../src/Images/fx/ink-splatter-h.png") repeat-x 0 0 / 512px 12px;
+    pointer-events: none;
+  }
+  .band-mesh {
+    position: absolute;
+    right: 54px;
+    top: 0;
+    bottom: 0;
+    width: 220px;
+    background: var(--rc-ink-white);
+    opacity: 0.12;
+    -webkit-mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 220px 44px;
+    mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 220px 44px;
+    pointer-events: none;
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .band-title {
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, var(--rc-logo-gold-top) 0%, var(--rc-amber) 52%, var(--rc-logo-gold-bot) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transform: skewX(-9deg);
+  }
+  .band-close {
+    margin-left: auto;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rc-ink-white);
+    background: var(--rc-red-crash);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Dialog Body: TreeView Nav (248px) + Settings Content */
+  .win-body {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* Section Tree (data-part="settings-nav", bare 28px rows over full-width cutting mat with subtle dark veil) */
+  .settings-nav {
+    width: 248px;
+    background: var(--rc-nav-shade);
+    border-right: 1px solid var(--rc-sprue-rim);
+    padding: 12px 14px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .nav-scroll-lane {
+    position: absolute;
+    top: 12px;
+    right: 3px;
+    bottom: 12px;
+    width: 6px;
+  }
+  .nav-scroll-thumb {
+    width: 4px;
+    height: 180px;
+    margin: 0 auto;
+    border-radius: 2px;
+    background: var(--rc-sprue-rim-lit);
+    opacity: 0.65;
+  }
+  .tree-row {
+    position: relative;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--rc-radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--rc-font-body);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--rc-ink-muted);
+  }
+  .tree-row.child {
+    margin-left: 16px;
+  }
+  .tree-arrow {
+    width: 12px;
+    font-size: 11px;
+    color: var(--rc-amber);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .tree-arrow.empty { visibility: hidden; }
+  .tree-row.hovered {
+    background: var(--rc-sprue-plate);
+    color: var(--rc-ink-white);
+  }
+  .tree-row.selected {
+    background: var(--rc-sprue-void);
+    color: var(--rc-amber);
+    font-weight: 600;
+  }
+  .tree-row.selected::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    background: var(--rc-amber);
+  }
+
+  /* Settings Content Page (data-part="settings-content") */
+  .settings-content {
+    flex: 1;
+    padding: 18px 24px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    position: relative;
+  }
+  .section-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-bar-pill {
+    background: var(--rc-sprue-void);
+    border-radius: var(--rc-radius-md);
+    padding: 3px 12px;
+    font-family: var(--rc-font-heading);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--rc-ink-white);
+  }
+  .section-bar::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--rc-sprue-void);
+    border-radius: 1px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 176px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .form-label {
+    font-size: 14px;
+    color: var(--rc-ink-white);
+    font-weight: 500;
+  }
+
+  /* Sprue Field Signature (LocalSprueFieldTemplate): 32px height, sunken black socket, twin sprue nubs */
+  .rc-field {
+    position: relative;
+    height: 32px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-sprue-rim);
+    border-radius: var(--rc-radius-md);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: var(--rc-ink-white);
+    font-size: 14px;
+  }
+  .rc-field::before,
+  .rc-field::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 6px;
+    background: var(--rc-sprue-rim-lit);
+  }
+  .rc-field::before { left: 0; }
+  .rc-field::after { right: 0; }
+  .rc-field.focused {
+    border-color: var(--rc-hud-silver);
+  }
+  .rc-field.focused::before,
+  .rc-field.focused::after {
+    background: var(--rc-amber);
+  }
+  .rc-field.focused .focus-trace {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 0;
+    height: 2px;
+    background: var(--rc-amber);
+  }
+
+  /* ComboBox: LocalSprueFieldTemplate + detached 30px molded arrow key-socket separated by concrete groove (03 style!) */
+  .rc-combo {
+    position: relative;
+    height: 32px;
+    width: 230px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-sprue-rim);
+    border-radius: var(--rc-radius-md);
+    display: flex;
+    align-items: center;
+    padding: 0 40px 0 10px;
+    color: var(--rc-ink-white);
+    font-size: 14px;
+  }
+  .rc-combo::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 6px;
+    background: var(--rc-sprue-rim-lit);
+  }
+  .rc-combo-cap {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 30px;
+    background: var(--rc-sprue-plate);
+    border-left: 3px solid var(--rc-mat-ground);
+    border-radius: 0 3px 3px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rc-amber);
+  }
+
+  /* CheckBox & RadioButton */
+  .check-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--rc-ink-white);
+  }
+  .rc-check {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--rc-radius-sm);
+    background: var(--rc-sprue-void);
+    border: 1.5px solid var(--rc-hud-silver);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rc-check.checked {
+    background: var(--rc-amber);
+    border-color: var(--rc-amber-hot);
+    color: var(--rc-ink-dark);
+  }
+  .radio-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .rc-radio {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--rc-sprue-void);
+    border: 1.5px solid var(--rc-hud-silver);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rc-radio.checked {
+    border-color: var(--rc-amber);
+  }
+  .rc-radio.checked::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--rc-amber);
+  }
+
+  /* Slider (05 Start-Gantry recessed bezel track + molded dial thumb) */
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 340px;
+  }
+  .rc-slider {
+    position: relative;
+    flex: 1;
+    height: 18px;
+    display: flex;
+    align-items: center;
+  }
+  .rc-slider-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-hud-silver);
+    position: relative;
+    overflow: hidden;
+  }
+  .rc-slider-fill {
+    width: 66%;
+    height: 100%;
+    background: var(--rc-amber);
+  }
+  .rc-slider-thumb {
+    position: absolute;
+    left: calc(66% - 8px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--rc-sprue-black);
+    border: 2.5px solid var(--rc-amber);
+  }
+  .slider-val {
+    min-width: 44px;
+    height: 26px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-sprue-rim);
+    border-radius: var(--rc-radius-md);
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--rc-amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sep-rule {
+    height: 1px;
+    background: var(--rc-mat-divider);
+  }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rc-btn {
+    height: 32px;
+    padding: 0 16px;
+    border-radius: var(--rc-radius-md);
+    background: var(--rc-sprue-black);
+    border: 1px solid var(--rc-sprue-rim-lit);
+    color: var(--rc-ink-white);
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .rc-btn.primary {
+    background: var(--rc-amber);
+    border-color: var(--rc-amber-hot);
+    color: var(--rc-ink-dark);
+  }
+  .rc-btn.hover {
+    background: var(--rc-sprue-raised);
+    border-color: var(--rc-amber);
+    color: var(--rc-amber);
+  }
+
+  /* Authentic Molded Sprue Popup Menu Showcase (chunky 5px jet-black outer sprue runner + concrete gutter + sprue gates) */
+  .menu-showcase {
+    position: absolute;
+    right: 24px;
+    bottom: 16px;
+    width: 236px;
+    padding: 4px;
+    border-radius: var(--rc-radius-lg);
+    border: 5px solid var(--rc-sprue-void);
+    background: var(--rc-mat-ground);
+  }
+  .menu-showcase .mg {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--rc-sprue-void);
+    z-index: 3;
+  }
+  .menu-showcase .mg1 { top: -1px; left: 36px; }
+  .menu-showcase .mg2 { top: -1px; right: 36px; }
+  .menu-showcase .mg3 { bottom: -1px; left: 36px; }
+  .menu-showcase .mg4 { bottom: -1px; right: 36px; }
+
+  .menu-board {
+    background: var(--rc-sprue-plate);
+    border-radius: var(--rc-radius-sm);
+    overflow: hidden;
+  }
+  .menu-crown {
+    height: 4px;
+    background: var(--rc-amber);
+    position: relative;
+  }
+  .menu-crown::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    background: repeating-linear-gradient(90deg, var(--rc-sprue-void) 0 7px, var(--rc-amber) 7px 14px);
+  }
+  .menu-list {
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .m-row {
+    height: 29px;
+    padding: 0 8px;
+    border-radius: var(--rc-radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--rc-ink-white);
+    position: relative;
+  }
+  .m-row.hi {
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-sprue-rim-lit);
+    color: var(--rc-amber);
+    font-weight: 600;
+    padding-left: 11px;
+  }
+  .m-row.hi::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 3px;
+    background: var(--rc-amber);
+  }
+  .m-row.exit { color: var(--rc-red-text); }
+  .m-key {
+    margin-left: auto;
+    padding: 1px 5px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-sprue-rim);
+    border-radius: 3px;
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--rc-ink-muted);
+  }
+  .m-row.hi .m-key {
+    border-color: var(--rc-amber);
+    color: var(--rc-amber);
+  }
+  .m-row.exit .m-key {
+    border-color: var(--rc-red-crash);
+    color: var(--rc-red-text);
+  }
+  .m-sep {
+    height: 9px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    position: relative;
+  }
+  .m-sep-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--rc-sprue-rim);
+    position: relative;
+  }
+  .m-sep-bar::before,
+  .m-sep-bar::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    width: 3px;
+    height: 6px;
+    background: var(--rc-sprue-rim-lit);
+  }
+  .m-sep-bar::before { left: 16px; }
+  .m-sep-bar::after { right: 16px; }
+  .m-chk {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--rc-green-stage);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rc-ink-white);
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  /* Bottom Bar (data-part="settings-buttons"): * Requires restart left, Save then Cancel right */
+  .settings-buttons {
+    position: relative;
+    z-index: 4;
+    height: 52px;
+    background: var(--rc-sprue-black);
+    border-top: 1px solid var(--rc-sprue-rim);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .restart-note {
+    font-size: 12px;
+    color: var(--rc-ink-muted);
+  }
+  .footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .unofficial-tag {
+    position: absolute;
+    bottom: 4px;
+    right: 16px;
+    font-size: 11px;
+    color: var(--rc-ink-muted);
+    opacity: 0.78;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="stage-grid"></div>
+  <div class="stage-splat"></div>
+
+  <div class="settings-window-frame">
+    <div class="settings-window" data-part="settings-window">
+      <div class="win-fx-light"></div>
+      <div class="win-fx-grid"></div>
+      <div class="win-fx-scratches"></div>
+      <div class="win-fx-splat"></div>
+
+      <!-- 44px Title Band with original Enginecrash vector mark -->
+      <header class="title-band">
+        <div class="band-mesh"></div>
+        <svg class="brand-mark" viewBox="0 0 64 64">
+          <path fill="var(--rc-amber)" fill-rule="evenodd" d="M12 6 H52 A6 6 0 0 1 58 12 V52 A6 6 0 0 1 52 58 H12 A6 6 0 0 1 6 52 V12 A6 6 0 0 1 12 6 Z M14 11 A3 3 0 0 0 11 14 V50 A3 3 0 0 0 14 53 H50 A3 3 0 0 0 53 50 V14 A3 3 0 0 0 50 11 H14 Z"/>
+          <rect x="29.5" y="10" width="5" height="7.5" rx="1" fill="var(--rc-amber)"/>
+          <rect x="29.5" y="46.5" width="5" height="7.5" rx="1" fill="var(--rc-amber)"/>
+          <rect x="10" y="29.5" width="7.5" height="5" rx="1" fill="var(--rc-amber)"/>
+          <rect x="46.5" y="29.5" width="7.5" height="5" rx="1" fill="var(--rc-amber)"/>
+          <path fill="var(--rc-ink-white)" fill-rule="evenodd" d="M32 16 A16 16 0 1 1 31.99 16 Z M32 21.5 A10.5 10.5 0 1 0 32.01 21.5 Z"/>
+          <path fill="var(--rc-ink-white)" fill-rule="evenodd" d="M24 25 L28.5 22.5 L32 27.5 L35.5 22.5 L40 25 L36.2 32 L40 39 L35.5 41.5 L32 36.5 L28.5 41.5 L24 39 L27.8 32 Z M32 28.4 A3.6 3.6 0 1 0 32.01 28.4 Z"/>
+        </svg>
+        <span class="band-title">Settings</span>
+        <div class="band-close" title="Close">
+          <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 3l10 10M13 3L3 13"/>
+          </svg>
+        </div>
+      </header>
+
+      <div class="win-body">
+        <!-- Left Section Tree (bare 28px rows, body font, 16px child indent) -->
+        <nav class="settings-nav" data-part="settings-nav">
+          <div class="nav-scroll-lane"><div class="nav-scroll-thumb"></div></div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>General</div>
+          <div class="tree-row"><span class="tree-arrow">▾</span>Appearance</div>
+          <div class="tree-row child selected"><span class="tree-arrow empty">▸</span>General</div>
+          <div class="tree-row child hovered"><span class="tree-arrow empty">▸</span>Advanced</div>
+          <div class="tree-row child"><span class="tree-arrow empty">▸</span>Details View</div>
+          <div class="tree-row child"><span class="tree-arrow empty">▸</span>Grid View</div>
+          <div class="tree-row child"><span class="tree-arrow empty">▸</span>List View</div>
+          <div class="tree-row child"><span class="tree-arrow empty">▸</span>Layout</div>
+          <div class="tree-row child"><span class="tree-arrow empty">▸</span>Top panel</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Search</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Updating</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Metadata</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Sorting</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Scripts</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Auto Close Clients</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Import Exclusion List</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Backup</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>For developers</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Input</div>
+          <div class="tree-row"><span class="tree-arrow empty">▸</span>Advanced</div>
+        </nav>
+
+        <!-- Right Settings Page -->
+        <section class="settings-content" data-part="settings-content">
+          <div class="section-bar"><span class="section-bar-pill">Appearance · General</span></div>
+
+          <div class="form-row">
+            <span class="form-label">Language *</span>
+            <div class="rc-combo">
+              <span>English</span>
+              <div class="rc-combo-cap">
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><polygon points="2,4 10,4 6,9"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Library path</span>
+            <div class="rc-field focused" style="max-width: 340px;">
+              <span>E:\Games\ScaleCupLibrary</span>
+              <span class="focus-trace"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Default sort name</span>
+            <div class="rc-field" style="max-width: 340px;">
+              <span style="color: var(--rc-ink-muted);">Title (A–Z)</span>
+            </div>
+          </div>
+
+          <div class="sep-rule"></div>
+
+          <div class="check-stack">
+            <div class="check-row">
+              <span class="rc-check checked">
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                  <path d="M2.5 7.5L5.5 10.5L11.5 3.5"/>
+                </svg>
+              </span>
+              <span>Use game background image as window background</span>
+            </div>
+            <div class="check-row">
+              <span class="rc-check"></span>
+              <span>Darken game background image</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Sidebar position</span>
+            <div class="radio-row">
+              <div class="check-row"><span class="rc-radio checked"></span><span>Left</span></div>
+              <div class="check-row"><span class="rc-radio"></span><span>Right</span></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Background blur</span>
+            <div class="slider-wrap">
+              <div class="rc-slider">
+                <div class="rc-slider-track"><div class="rc-slider-fill"></div></div>
+                <div class="rc-slider-thumb"></div>
+              </div>
+              <div class="slider-val">66%</div>
+            </div>
+          </div>
+
+          <div class="sep-rule"></div>
+
+          <div class="btn-row">
+            <div class="rc-btn primary">Apply Theme</div>
+            <div class="rc-btn hover">Check Updates</div>
+            <div class="rc-btn">Reset to Default</div>
+          </div>
+
+          <!-- Compact Molded Sprue Popup Menu Showcase -->
+          <div class="menu-showcase">
+            <span class="mg mg1"></span>
+            <span class="mg mg2"></span>
+            <span class="mg mg3"></span>
+            <span class="mg mg4"></span>
+            <div class="menu-board">
+              <div class="menu-crown"></div>
+              <div class="menu-list">
+                <div class="m-row hi">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><polygon points="3,2 13,8 3,14"/></svg>
+                  <span>Settings…</span>
+                  <span class="m-key">F4</span>
+                </div>
+                <div class="m-row">
+                  <span class="m-chk">✓</span>
+                  <span>Show Sidebar</span>
+                </div>
+                <div class="m-sep"><div class="m-sep-bar"></div></div>
+                <div class="m-row exit">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v5M4.5 4.2a5.5 5.5 0 1 0 7 0"/></svg>
+                  <span>Exit</span>
+                  <span class="m-key">Alt+Q</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Bar: Restart note left, Save then Cancel right -->
+      <footer class="settings-buttons" data-part="settings-buttons">
+        <span class="restart-note">* Requires restart to apply</span>
+        <div class="footer-right">
+          <div class="rc-btn primary">Save</div>
+          <div class="rc-btn">Cancel</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="unofficial-tag">Enginecrash — unofficial fan theme inspired by MotorStorm: RC (not affiliated with Evolution Studios or Sony)</div>
+</div>
+</body>
+</html>

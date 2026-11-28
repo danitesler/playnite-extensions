@@ -1,0 +1,279 @@
+<!--
+    Skyglass 7: DefaultControls/Menu.xaml.
+    Windows 7 Aero Context Menu rows (30px compact):
+    - Panel: LocalSkyglass7MenuBoardTemplate (shared with ContextMenu & ComboBox).
+    - Highlight: 50%-split pale sky-glass pill (LocalAeroSelectPillBrush) + #7DA2CE outer rim + #FFFFFFCC inner bevel
+      + 3x14 cerulean left accent pip fading in over 110ms CubicEase; deep #0B2542 ink (>11:1).
+    - Group break: 9px Aero etched double horizontal rule (#D7DCE2 over #FFFFFF) starting at the vertical gutter (32px).
+    - Shortcuts: right-aligned Segoe UI muted slate shifting to deep Aero sapphire on highlight.
+    - Submenu mark: crisp right-pointing Aero triangle lighting deep sapphire; steady held glass pill when IsSubmenuOpen.
+    - Marked rows: Alt+Q Exit turns crimson at rest and highlights with Aero Ruby-Crimson Close glass pill + white text;
+      checked rows draw a 16x16 sky-glass recessed well with deep sapphire check.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Aero Etched Double Horizontal Separator (9px tall, offset to vertical gutter) -->
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="{x:Type Separator}">
+        <Setter Property="Height" Value="9" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Grid Height="9" Margin="32,0,4,0" VerticalAlignment="Center" SnapsToDevicePixels="True">
+                        <Grid Height="2" VerticalAlignment="Center">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="1" />
+                                <RowDefinition Height="1" />
+                            </Grid.RowDefinitions>
+                            <Rectangle Grid.Row="0" Fill="{DynamicResource MenuSeparatorBrush}" />
+                            <Rectangle Grid.Row="1" Fill="#E6FFFFFF" />
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Submenu Item Template (30px Aero glass highlight row) -->
+    <ControlTemplate x:Key="{x:Static MenuItem.SubmenuItemTemplateKey}" TargetType="{x:Type MenuItem}">
+        <Grid Height="30" Background="Transparent" SnapsToDevicePixels="True">
+            <!-- Animated Aero sky-glass highlight pill -->
+            <Border x:Name="HighlightPlate" Margin="2,1" CornerRadius="{DynamicResource ControlCornerRadius}"
+                    Background="{DynamicResource LocalAeroSelectPillBrush}"
+                    BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1"
+                    Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
+                <Grid>
+                    <Border CornerRadius="2" BorderBrush="{DynamicResource LocalAeroWhiteBevelBrush}" BorderThickness="1" />
+                    <Border x:Name="HighlightPip" Width="3" Height="14" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Margin="1,0,0,0" CornerRadius="1.5" Background="{DynamicResource GlyphBrush}" />
+                </Grid>
+            </Border>
+
+            <!-- Exit (Alt+Q) Aero Ruby-Crimson Close glass highlight pill -->
+            <Border x:Name="ExitPlate" Margin="2,1" CornerRadius="{DynamicResource ControlCornerRadius}"
+                    Background="{DynamicResource LocalAeroCloseHoverBrush}"
+                    BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1"
+                    Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
+                <Border CornerRadius="2" BorderBrush="{DynamicResource LocalAeroSoftWhiteBevelBrush}" BorderThickness="1" />
+            </Border>
+
+            <Grid Margin="4,0,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuShortcutCol" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Checked sky-glass recessed well (shown when IsChecked=True) -->
+                <Border x:Name="CheckWell" Grid.Column="0" Width="18" Height="18"
+                        CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{DynamicResource LocalAeroSelectPillBrush}"
+                        BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1"
+                        Visibility="Collapsed" IsHitTestVisible="False">
+                    <ContentControl x:Name="CheckGlyph" Width="11" Height="11"
+                                    Content="{DynamicResource IconCheck}" ContentTemplate="{DynamicResource IconSmallTemplate}"
+                                    Foreground="{DynamicResource CheckMarkBrush}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+
+                <!-- Fixed 16x16 Icon column -->
+                <ContentPresenter x:Name="Icon" Grid.Column="0" Width="16" Height="16"
+                                  ContentSource="Icon" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  TextElement.Foreground="{DynamicResource TextBrush}" />
+
+                <!-- Plain * Label column -->
+                <TextBlock x:Name="HeaderHost" Grid.Column="2" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis">
+                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                </TextBlock>
+
+                <!-- Right-aligned Shortcut column -->
+                <TextBlock x:Name="ShortcutText" Grid.Column="3" Margin="18,0,2,0"
+                           VerticalAlignment="Center" HorizontalAlignment="Right"
+                           FontSize="{DynamicResource FontSizeSmall}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           Text="{TemplateBinding InputGestureText}" />
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Icon" Value="{x:Null}">
+                <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="">
+                <Setter TargetName="ShortcutText" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="{x:Null}">
+                <Setter TargetName="ShortcutText" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="CheckWell" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="Alt+Q">
+                <Setter TargetName="HeaderHost" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                <Setter TargetName="ShortcutText" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                <Setter TargetName="Icon" Property="TextElement.Foreground" Value="{DynamicResource DangerBrush}" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="HeaderHost" Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                <Setter TargetName="ShortcutText" Property="Foreground" Value="{DynamicResource HeadingForegroundBrush}" />
+                <Setter TargetName="Icon" Property="TextElement.Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="MenuRowHiIn">
+                        <Storyboard>
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.11">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard x:Name="MenuRowHiOut">
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0.16" Value="{x:Static Visibility.Collapsed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsHighlighted" Value="True" />
+                    <Condition Property="InputGestureText" Value="Alt+Q" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="HighlightPlate" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ExitPlate" Property="Visibility" Value="Visible" />
+                <Setter TargetName="ExitPlate" Property="Opacity" Value="1" />
+                <Setter TargetName="HeaderHost" Property="Foreground" Value="{DynamicResource DangerForegroundBrush}" />
+                <Setter TargetName="ShortcutText" Property="Foreground" Value="{DynamicResource DangerForegroundBrush}" />
+                <Setter TargetName="Icon" Property="TextElement.Foreground" Value="{DynamicResource DangerForegroundBrush}" />
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Submenu Header Template (30px row with submenu arrow & shared Aero popup board) -->
+    <ControlTemplate x:Key="{x:Static MenuItem.SubmenuHeaderTemplateKey}" TargetType="{x:Type MenuItem}">
+        <Grid Height="30" Background="Transparent" SnapsToDevicePixels="True">
+            <!-- Held open-submenu sky-glass plate (setter-driven, zero flicker) -->
+            <Border x:Name="OpenPlate" Margin="2,1" CornerRadius="{DynamicResource ControlCornerRadius}"
+                    Background="{DynamicResource LocalAeroHoverPillBrush}"
+                    BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1"
+                    Visibility="Collapsed" IsHitTestVisible="False">
+                <Border CornerRadius="2" BorderBrush="{DynamicResource LocalAeroWhiteBevelBrush}" BorderThickness="1" />
+            </Border>
+
+            <!-- Animated highlight plate -->
+            <Border x:Name="HighlightPlate" Margin="2,1" CornerRadius="{DynamicResource ControlCornerRadius}"
+                    Background="{DynamicResource LocalAeroSelectPillBrush}"
+                    BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1"
+                    Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
+                <Grid>
+                    <Border CornerRadius="2" BorderBrush="{DynamicResource LocalAeroWhiteBevelBrush}" BorderThickness="1" />
+                    <Border Width="3" Height="14" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Margin="1,0,0,0" CornerRadius="1.5" Background="{DynamicResource GlyphBrush}" />
+                </Grid>
+            </Border>
+
+            <Grid Margin="4,0,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                </Grid.ColumnDefinitions>
+
+                <ContentPresenter x:Name="Icon" Grid.Column="0" Width="16" Height="16"
+                                  ContentSource="Icon" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  TextElement.Foreground="{DynamicResource TextBrush}" />
+
+                <TextBlock x:Name="HeaderHost" Grid.Column="2" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis">
+                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                </TextBlock>
+
+                <ContentControl x:Name="SubArrow" Grid.Column="3" Width="10" Height="10"
+                                Content="{DynamicResource IconSubmenu}" ContentTemplate="{DynamicResource IconSmallTemplate}"
+                                Foreground="{DynamicResource TextBrushDarker}"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+
+            <Popup x:Name="Popup" Placement="Right" HorizontalOffset="-2" VerticalOffset="-6"
+                   IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True"
+                   Focusable="False" PopupAnimation="Fade">
+                <Grid MinWidth="210" SnapsToDevicePixels="True">
+                    <Control Template="{DynamicResource LocalSkyglass7MenuBoardTemplate}"
+                             Focusable="False" IsTabStop="False" />
+                    <ScrollViewer CanContentScroll="True" Margin="{DynamicResource MenuPadding}"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </ScrollViewer>
+                </Grid>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Icon" Value="{x:Null}">
+                <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter TargetName="OpenPlate" Property="Visibility" Value="Visible" />
+                <Setter TargetName="HeaderHost" Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                <Setter TargetName="SubArrow" Property="Foreground" Value="{DynamicResource GlyphBrush}" />
+                <Setter TargetName="Icon" Property="TextElement.Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="HeaderHost" Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                <Setter TargetName="SubArrow" Property="Foreground" Value="{DynamicResource GlyphBrush}" />
+                <Setter TargetName="Icon" Property="TextElement.Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="SubHdrHiIn">
+                        <Storyboard>
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.11">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard x:Name="SubHdrHiOut">
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0.16" Value="{x:Static Visibility.Collapsed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Style.Triggers>
+            <Trigger Property="Role" Value="SubmenuItem">
+                <Setter Property="Template" Value="{StaticResource {x:Static MenuItem.SubmenuItemTemplateKey}}" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+                <Setter Property="Template" Value="{StaticResource {x:Static MenuItem.SubmenuHeaderTemplateKey}}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

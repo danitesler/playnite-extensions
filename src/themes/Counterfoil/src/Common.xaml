@@ -142,12 +142,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Control">
-                    <Grid IsHitTestVisible="False" SnapsToDevicePixels="True">
+                    <Grid IsHitTestVisible="False" ClipToBounds="True" SnapsToDevicePixels="True">
                         <Rectangle Fill="{DynamicResource LocalFilmRailBrightBrush}" Opacity="0.045"
                                    OpacityMask="{DynamicResource LocalFilmGrainMaskBrush}" />
-                        <Rectangle Width="240" Height="180" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                   Fill="{DynamicResource LocalDarkroomAmberBrush}" Opacity="0.11"
-                                   OpacityMask="{DynamicResource LocalHalftoneCornerMaskBrush}" />
+                        <Canvas IsHitTestVisible="False">
+                            <Rectangle Width="240" Height="180" Canvas.Right="0" Canvas.Bottom="0"
+                                       Fill="{DynamicResource LocalDarkroomAmberBrush}" Opacity="0.11"
+                                       OpacityMask="{DynamicResource LocalHalftoneCornerMaskBrush}" />
+                        </Canvas>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -159,34 +161,31 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Blank FELD film frame empty state (shown when no game is selected) -->
+    <!-- Blank FELD film frame empty state (shown when no game is selected): a lone blank frame in the gate with a lamp-pass scan line, amber darkroom light and film grain on the bare page, no card and no film rails. -->
     <ControlTemplate x:Key="EmptyGameTemplate" TargetType="Control">
         <Grid Background="Transparent" Margin="28" SnapsToDevicePixels="True">
-            <Border MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Background="{DynamicResource PopupBackgroundBrush}"
-                    BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1">
+            <Grid MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                 <Grid ClipToBounds="True">
-                    <Rectangle Fill="{DynamicResource LocalFilmRailBrightBrush}" Opacity="0.05"
-                               OpacityMask="{DynamicResource LocalFilmGrainMaskBrush}" IsHitTestVisible="False" />
-                    <Rectangle Width="180" Height="140" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    <Grid IsHitTestVisible="False"><Grid.OpacityMask><RadialGradientBrush><GradientStop Color="#FFFFFFFF" Offset="0.35" /><GradientStop Color="#00FFFFFF" Offset="1" /></RadialGradientBrush></Grid.OpacityMask><Rectangle x:Name="FilmGrain" Fill="{DynamicResource LocalFilmRailBrightBrush}" Opacity="0.05"
+                               OpacityMask="{DynamicResource LocalFilmGrainMaskBrush}" IsHitTestVisible="False" /></Grid>
+                    <Rectangle x:Name="DarkroomGlow" Width="180" Height="140" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                Fill="{DynamicResource LocalDarkroomAmberBrush}" Opacity="0.14"
                                OpacityMask="{DynamicResource LocalHalftoneCornerMaskBrush}" IsHitTestVisible="False" />
-                    <Control Width="12" HorizontalAlignment="Left" Template="{DynamicResource LocalFilmRailTemplate}"
-                             Foreground="{DynamicResource LocalFilmRailBrush}" Opacity="0.7" Focusable="False" IsTabStop="False" />
-                    <Control Width="12" HorizontalAlignment="Right" Template="{DynamicResource LocalFilmRailTemplate}"
-                             Foreground="{DynamicResource LocalFilmRailBrush}" Opacity="0.7" Focusable="False" IsTabStop="False"
-                             RenderTransformOrigin="0.5,0.5">
-                        <Control.RenderTransform>
-                            <ScaleTransform ScaleX="-1" />
-                        </Control.RenderTransform>
-                    </Control>
                     <StackPanel Margin="36,28" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Grid Width="54" Height="54" HorizontalAlignment="Center" Margin="0,0,0,14">
                             <Border Background="{DynamicResource LocalWellBrush}"
                                     BorderBrush="{DynamicResource LocalFilmRailBrush}" BorderThickness="1" />
-                            <Control Template="{DynamicResource CornerMarksTemplate}"
+                            <!-- The blank frame in the gate: a 1px vermilion scan line travels the well like a projector's lamp pass. -->
+                            <Grid Margin="1" ClipToBounds="True" IsHitTestVisible="False">
+                                <Rectangle x:Name="GateScan" Height="1" VerticalAlignment="Top" Fill="{DynamicResource LocalVermilionBrush}" Opacity="0">
+                                    <Rectangle.RenderTransform>
+                                        <TranslateTransform x:Name="GateScanShift" Y="0" />
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                            </Grid>
+                            <Control x:Name="GateMarks" Template="{DynamicResource CornerMarksTemplate}"
                                      Foreground="{DynamicResource SelectedBrush}" Margin="-3" Focusable="False" IsTabStop="False" />
-                            <Control Width="26" Height="26" Template="{DynamicResource BrandMarkTemplate}"
+                            <Control x:Name="GateMark" Width="26" Height="26" Template="{DynamicResource BrandMarkTemplate}"
                                      Foreground="{DynamicResource LocalVermilionBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                      Focusable="False" IsTabStop="False" />
                         </Grid>
@@ -199,8 +198,57 @@
                                    TextAlignment="Center" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
-            </Border>
+            </Grid>
         </Grid>
+        <ControlTemplate.Triggers>
+            <!-- Blank frame in the projector: the grain flickers in hard steps (no easing, film does not fade), the lamp scan line passes
+                 the gate every 3.6s, the corner marks and the darkroom amber breathe. Only while shown. -->
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="EmptyGateLoop">
+                        <Storyboard RepeatBehavior="Forever">
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FilmGrain" Storyboard.TargetProperty="Opacity" Duration="0:0:0.9">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0.04" />
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.15" Value="0.08" />
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.3" Value="0.05" />
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.45" Value="0.09" />
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.6" Value="0.04" />
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.75" Value="0.07" />
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GateScanShift" Storyboard.TargetProperty="Y" Duration="0:0:3.6">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                <SplineDoubleKeyFrame KeyTime="0:0:1.4" Value="51" KeySpline="0.4,0 0.6,1" />
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:3.6" Value="51" />
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GateScan" Storyboard.TargetProperty="Opacity" Duration="0:0:3.6">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                <LinearDoubleKeyFrame KeyTime="0:0:0.2" Value="0.85" />
+                                <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="0.85" />
+                                <LinearDoubleKeyFrame KeyTime="0:0:1.4" Value="0" />
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GateMarks" Storyboard.TargetProperty="Opacity" Duration="0:0:3.6">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0.5" />
+                                <SplineDoubleKeyFrame KeyTime="0:0:1.8" Value="1" KeySpline="0.4,0 0.6,1" />
+                                <SplineDoubleKeyFrame KeyTime="0:0:3.6" Value="0.5" KeySpline="0.4,0 0.6,1" />
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GateMark" Storyboard.TargetProperty="Opacity" Duration="0:0:3.6">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0.75" />
+                                <SplineDoubleKeyFrame KeyTime="0:0:1.8" Value="1" KeySpline="0.4,0 0.6,1" />
+                                <SplineDoubleKeyFrame KeyTime="0:0:3.6" Value="0.75" KeySpline="0.4,0 0.6,1" />
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DarkroomGlow" Storyboard.TargetProperty="Opacity" Duration="0:0:5.4">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0.08" />
+                                <SplineDoubleKeyFrame KeyTime="0:0:2.7" Value="0.2" KeySpline="0.4,0 0.6,1" />
+                                <SplineDoubleKeyFrame KeyTime="0:0:5.4" Value="0.08" KeySpline="0.4,0 0.6,1" />
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="EmptyGateLoop" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
     </ControlTemplate>
 
     <!-- Contact-sheet loading skeleton while SteamScreenshots populates -->

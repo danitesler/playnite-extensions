@@ -7,10 +7,10 @@
  *   Explorer 4.0 Web View 4-color rule (DividerTemplate) + Win32 Default Push Button PlayButton +
  *   Windows Desktop Teal RunningActionIndicator + equal 40x40 raised 3D silver SecondaryButton More & Edit.
  * - Body: SteamScreenshotsGameScope + Description/Notes alongside a classic Windows 98 File Properties 3D dialog card
- *   (active #000080 -> #1084D0 title bar "Properties — General", sunken #FFFFFF client well, 300px usable inner width,
+ *   (active #000080 -> #1084D0 title bar "Properties â€” General", sunken #FFFFFF client well, 300px usable inner width,
  *   GameDetailsPanePosition Left / Center / Stretch / Right via scripts/game-page-breakpoints.mjs).
- * - Empty state: Explorer — Program Manager dialog EmptyGameTemplate centered in ViewportHeight when Game is null.
- * - Grid side panel: custom 28x28 Win95/98 raised 3D caption Close button (×) with #A80000 DangerBrush hover
+ * - Empty state: Explorer â€” Program Manager dialog EmptyGameTemplate centered in ViewportHeight when Game is null.
+ * - Grid side panel: custom 28x28 Win95/98 raised 3D caption Close button (Ã—) with #A80000 DangerBrush hover
  *   (inline sticky left of icon when GameBannerHeight < 120 or ShowBackgroundImageOnWindow=True; corner 12,12 otherwise).
  *
  * Usage:
@@ -36,7 +36,7 @@ import {
 
 const out = resolveThemeSrcDir(import.meta.url);
 
-// Custom 28x28 Windows 95/98 Raised 3D Caption Close Button (×) with Crimson DangerBrush hover & Sunken press
+// Custom 28x28 Windows 95/98 Raised 3D Caption Close Button (Ã—) with Crimson DangerBrush hover & Sunken press
 const silver98CloseTemplate = `<ControlTemplate TargetType="{x:Type Button}">
     <Grid Background="Transparent" SnapsToDevicePixels="True">
         <Border x:Name="Plate" Background="{DynamicResource ButtonBackgroundBrush}"
@@ -265,10 +265,10 @@ const actionsRow = `<Grid MinWidth="166" Height="40">
     <Button x:Name="PART_ButtonContextAction" Tag="ContextAction" Style="{DynamicResource PlayButton}" />
     <Control Style="{DynamicResource RunningActionIndicator}" />
 </Grid>
-<Button x:Name="PART_ButtonMoreActions" Width="40" Height="40" Padding="0" Style="{DynamicResource SecondaryButton}" Margin="8,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
+<Button x:Name="PART_ButtonMoreActions" Width="40" Height="40" Padding="0" Style="{DynamicResource LocalSecondaryButton}" Margin="8,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
     <ContentControl Content="{DynamicResource IconOptions}" ContentTemplate="{DynamicResource IconTemplate}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
 </Button>
-<Button x:Name="PART_ButtonEditGame" Width="40" Height="40" Padding="0" Style="{DynamicResource SecondaryButton}" Margin="6,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
+<Button x:Name="PART_ButtonEditGame" Width="40" Height="40" Padding="0" Style="{DynamicResource LocalSecondaryButton}" Margin="6,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
     <ContentControl Content="{DynamicResource IconEdit}" ContentTemplate="{DynamicResource IconTemplate}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
 </Button>`;
 

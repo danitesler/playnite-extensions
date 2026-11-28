@@ -159,8 +159,6 @@ const empty = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeight, El
     </Grid.Style>
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40">
         <Grid Width="168" Height="168" HorizontalAlignment="Center">
-            <Border Background="{DynamicResource NormalBrush}" BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1" />
-            <Control Template="{DynamicResource CornerMarksTemplate}" Focusable="False" IsTabStop="False" Margin="16" Foreground="{DynamicResource FrameInnerBrush}" />
             <Canvas Width="64" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Path Data="{DynamicResource EmptyGameIcon}" Fill="{DynamicResource GlyphBrush}">
 ${indent(idle('Path', 'ModulePulse', blink([['0', 1], ['1.8', 0.6], ['2.1', 0.8], ['2.4', 0.6], ['2.7', 0.8]])), 20)}

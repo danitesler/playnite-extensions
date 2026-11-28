@@ -1,0 +1,143 @@
+<!--
+    Skyglass 7: DefaultControls/TextBox.xaml.
+    Shared Aero Field Signature (LocalSkyglass7FieldTemplate, hosted in TextBox, PasswordBox & closed ComboBox):
+    - Edge: recessed Aero bevel rim (#ABADB3 top/outer) + subtle 2px inner top inset shadow + delicate cool silver bottom-left glass catchlight at rest.
+    - Hover: outer border lifts to #5794BF (InputHoverBorderBrush) while an ice-blue inner glass gleam (HoverRim) fades up (120ms).
+    - Focus (Tag="Active" set by each host's own ControlTemplate.Triggers): one-shot 180ms Aero Aqua-Cyan Glass Bloom
+      sweeps a glowing #34DEFF inner glass ring + crisp #3D7BAD rim and top sky catchlight bar (unmistakable at a glance).
+    - Zero desired size (overlay only; ControlHeight=32 preserved, Padding applied once).
+    - Chromeless BareTextBox keeps SearchBox and editable ComboBox clean without double chrome.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Shared Skyglass 7 Field Signature Overlay (zero desired size) -->
+    <ControlTemplate x:Key="LocalSkyglass7FieldTemplate" TargetType="{x:Type Control}">
+        <Grid IsHitTestVisible="False" SnapsToDevicePixels="True">
+            <!-- Rest subtle top inner bevel shadow + bottom-left Aero glass catchlight -->
+            <Border Margin="1" CornerRadius="1" BorderBrush="#1C183E66" BorderThickness="0,1.5,0,0" />
+            <Rectangle Height="1.5" Width="26" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                       Margin="4,0,0,1" Fill="{DynamicResource SelectedBorderBrush}" Opacity="0.42" />
+
+            <!-- Hover ice-blue Aero glass rim -->
+            <Border x:Name="HoverRim" Margin="0" CornerRadius="{DynamicResource CornerRadiusSmall}"
+                    BorderBrush="{DynamicResource InputHoverBorderBrush}" BorderThickness="1"
+                    Opacity="0">
+                <Border CornerRadius="1" BorderBrush="{DynamicResource ButtonHoverBackgroundBrush}" BorderThickness="1" />
+            </Border>
+
+            <!-- Active/Focus one-shot Aero Aqua-Cyan Glass Bloom -->
+            <Grid x:Name="FocusGroup" Opacity="0">
+                <Border CornerRadius="{DynamicResource CornerRadiusSmall}"
+                        BorderBrush="{DynamicResource FocusBrush}" BorderThickness="1">
+                    <Border CornerRadius="1" BorderBrush="{DynamicResource FocusHaloBrush}" BorderThickness="1.5" Opacity="0.72" />
+                </Border>
+                <Rectangle x:Name="FocusCatchlight" Height="2" VerticalAlignment="Top" Margin="2,1,2,0"
+                           RenderTransformOrigin="0,0.5">
+                    <Rectangle.RenderTransform>
+                        <ScaleTransform x:Name="FocusSweep" ScaleX="0.2" />
+                    </Rectangle.RenderTransform>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#CC34DEFF" Offset="0" />
+                            <GradientStop Color="#993C9CE8" Offset="0.55" />
+                            <GradientStop Color="#003C9CE8" Offset="1" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Control}}}" Value="True">
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard x:Name="FieldHoverIn">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="HoverRim" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard x:Name="FieldHoverOut">
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="HoverRim" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+            <Trigger Property="Tag" Value="Active">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="FieldFocusIn">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="FocusGroup" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="FocusSweep" Storyboard.TargetProperty="ScaleX" From="0.2" To="1" Duration="0:0:0.22">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="FieldFocusIn" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Chromeless inner TextBox (for SearchBox and editable ComboBox) -->
+    <Style x:Key="BareTextBox" TargetType="{x:Type TextBox}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectedBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                  HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource InputPadding}" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ControlBorderThickness}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectedBrush}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Border" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource CornerRadiusSmall}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
+                        </Border>
+                        <Control x:Name="FieldOverlay" Template="{DynamicResource LocalSkyglass7FieldTemplate}"
+                                 Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="FieldOverlay" Property="Tag" Value="Active" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource NormalBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

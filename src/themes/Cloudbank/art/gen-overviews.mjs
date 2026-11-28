@@ -173,9 +173,6 @@ const emptyState = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeigh
     </Grid.Style>
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40">
         <Grid Width="96" Height="84" HorizontalAlignment="Center">
-            <Control Template="{DynamicResource CornerMarksTemplate}" Foreground="{DynamicResource SelectedBorderBrush}" Margin="-12" />
-            <Path Data="M24.75,0.75 L71.25,0.75 95.25,42 71.25,83.25 24.75,83.25 0.75,42Z" Fill="{DynamicResource ButtonBackgroundBrush}"
-                  Stroke="{DynamicResource ButtonBorderBrush}" StrokeThickness="1.5" />
             <Path Data="M30,10 L66,10 85,42 66,74 30,74 11,42Z" Stroke="{DynamicResource FrameInnerBrush}" StrokeThickness="1" />
             <Path Data="M48,28 L62,42 48,56 34,42Z" Fill="{DynamicResource GlyphBrush}">
                 <Path.Style>

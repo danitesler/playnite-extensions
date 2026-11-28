@@ -254,33 +254,165 @@
 
 
 
-                            <CheckBox x:Name="PART_ToggleNotifications" DockPanel.Dock="Left"
+                            <CheckBox x:Name="PART_ToggleNotifications" DockPanel.Dock="Right"
                                       Style="{DynamicResource TopPanelNotificationsToggle}" />
 
                             <StackPanel x:Name="PART_PanelMainPluginItems" Orientation="Horizontal"
                                         VerticalAlignment="Center" Margin="12,0,0,0"
                                         DockPanel.Dock="{Settings PluginTopPanelAlignment}" />
 
-                            <!-- Global progress: the label over a 6px bar, then Cancel. -->
-                            <!-- Fills the space the bar has left: the bar shrinks first, the cancel button always stays in view. -->
-                            <Grid VerticalAlignment="Center" Margin="16,0,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" MaxWidth="480" MinWidth="60" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Name="PART_TextProgressText" Margin="0,0,0,4"
-                                               TextTrimming="CharacterEllipsis"
-                                               FontSize="{DynamicResource FontSizeSmall}"
-                                               Foreground="{DynamicResource TextBrushDarker}"
-                                               Style="{DynamicResource BaseTextBlockStyle}" />
-                                    <ProgressBar Name="PART_ProgressGlobal" Height="6" />
-                                </StackPanel>
-                                <Button Name="PART_ButtonProgressCancel" Grid.Column="1"
-                                        Content="{DynamicResource LOCCancelLabel}"
-                                        WindowChrome.IsHitTestVisibleInChrome="True"
-                                        Margin="12,0,0,0" />
-                            </Grid>
+                            <!-- ProgressCapsule (docs/themes/progress.md): fixed 200x36 plate, the height of the toolbar buttons, at the right end
+                                 of the free space. search-field well, double launch chevron shuttling, 3px progress foot; square cancel key. -->
+                            <Border x:Name="ProgressCapsule" HorizontalAlignment="Right" VerticalAlignment="Center" Width="200" Height="36" Margin="8,0,8,0" ClipToBounds="True" Background="{DynamicResource TopPanelSearchBoxBackgroundBrush}" BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding Visibility, ElementName=PART_ProgressGlobal}" ToolTip="{Binding Text, ElementName=PART_TextProgressText}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Opacity" Value="0"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsVisible" Value="True">
+                                                <Trigger.EnterActions>
+                                                    <BeginStoryboard x:Name="ProgressCapsuleIn">
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22">
+                                                                <DoubleAnimation.EasingFunction>
+                                                                    <CubicEase EasingMode="EaseOut"/>
+                                                                </DoubleAnimation.EasingFunction>
+                                                            </DoubleAnimation>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </Trigger.EnterActions>
+                                                <Trigger.ExitActions>
+                                                    <RemoveStoryboard BeginStoryboardName="ProgressCapsuleIn"/>
+                                                </Trigger.ExitActions>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Activity mark: double launch chevron shuttling -->
+                                    <Control Grid.Column="0" Width="10" Height="8" Margin="10,0,7,0" VerticalAlignment="Center" Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                        <Control.Template>
+                                            <ControlTemplate TargetType="Control">
+                                                <Grid x:Name="M" RenderTransformOrigin="0.5,0.5">
+                                                    <Grid.RenderTransform>
+                                                        <TransformGroup>
+                                                            <ScaleTransform x:Name="S"/>
+                                                            <RotateTransform x:Name="R"/>
+                                                            <TranslateTransform x:Name="T"/>
+                                                        </TransformGroup>
+                                                    </Grid.RenderTransform>
+                                                    <Path Data="M0,0 L4,4 L0,8 M4,0 L8,4 L4,8" Stroke="{DynamicResource GlyphBrush}" StrokeThickness="1.6" StrokeLineJoin="Miter" HorizontalAlignment="Center"/>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsVisible" Value="True">
+                                                        <Trigger.EnterActions>
+                                                            <BeginStoryboard x:Name="MarkIdle">
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetName="T" Storyboard.TargetProperty="X" From="-2.5" To="2.5" Duration="0:0:0.55" AutoReverse="True" RepeatBehavior="Forever">
+                                                                        <DoubleAnimation.EasingFunction>
+                                                                            <SineEase EasingMode="EaseInOut"/>
+                                                                        </DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </Trigger.EnterActions>
+                                                        <Trigger.ExitActions>
+                                                            <RemoveStoryboard BeginStoryboardName="MarkIdle"/>
+                                                        </Trigger.ExitActions>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Control.Template>
+                                    </Control>
+                                    <TextBlock Name="PART_TextProgressText" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,0,1" Foreground="{DynamicResource TextBrush}" FontSize="{DynamicResource FontSizeSmall}" Style="{DynamicResource BaseTextBlockStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                    <!-- n/m count: only when Playnite reports a real total (metadata, install size) -->
+                                    <TextBlock x:Name="ProgressCount" Grid.Column="2" VerticalAlignment="Center" Margin="6,0,0,1" Foreground="{DynamicResource TopPanelItemCheckedBackgroundBrush}" FontFamily="{DynamicResource MonospaceFontFamily}" FontSize="{DynamicResource FontSizeSmall}" IsHitTestVisible="False">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0:0}/{1:0}">
+                                                <Binding Path="Value" ElementName="PART_ProgressGlobal"/>
+                                                <Binding Path="Maximum" ElementName="PART_ProgressGlobal"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Maximum, ElementName=PART_ProgressGlobal}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Maximum, ElementName=PART_ProgressGlobal}" Value="1">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button Name="PART_ButtonProgressCancel" Grid.Column="3" Width="24" Height="24" Margin="6,0,6,0" ToolTip="{DynamicResource LOCCancelLabel}" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Plate" Background="Transparent" CornerRadius="{DynamicResource CornerRadiusSmall}">
+                                                    <Path x:Name="Glyph" Width="8" Height="8" Stretch="Uniform" StrokeThickness="1.6" Stroke="{DynamicResource TextBrushDarker}" Data="M0,0 L8,8 M8,0 L0,8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Plate" Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                                        <Setter TargetName="Glyph" Property="Stroke" Value="{DynamicResource DangerForegroundBrush}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                    <!-- Foot meter: 3px fill on the track, a sweep while the total is unknown -->
+                                    <Grid Grid.ColumnSpan="4" Height="3" VerticalAlignment="Bottom" ClipToBounds="True" IsHitTestVisible="False">
+                                        <ProgressBar Name="PART_ProgressGlobal" Height="3" MinHeight="0" Foreground="{DynamicResource ProgressBarForegroundBrush}" Background="{DynamicResource ProgressBarTrackBrush}">
+                                            <ProgressBar.Template>
+                                                <ControlTemplate TargetType="ProgressBar">
+                                                    <Grid>
+                                                        <Rectangle x:Name="PART_Track" Fill="{TemplateBinding Background}"/>
+                                                        <Rectangle x:Name="PART_Indicator" HorizontalAlignment="Left" Fill="{TemplateBinding Foreground}"/>
+                                                    </Grid>
+                                                </ControlTemplate>
+                                            </ProgressBar.Template>
+                                        </ProgressBar>
+                                        <Canvas>
+                                            <Rectangle Width="44" Height="3" Canvas.Left="-44" Fill="{DynamicResource GlyphBrush}">
+                                                <Rectangle.Style>
+                                                    <Style TargetType="Rectangle">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <MultiDataTrigger>
+                                                                <MultiDataTrigger.Conditions>
+                                                                    <Condition Binding="{Binding Value, ElementName=PART_ProgressGlobal}" Value="0"/>
+                                                                    <Condition Binding="{Binding Visibility, ElementName=PART_ProgressGlobal}" Value="Visible"/>
+                                                                </MultiDataTrigger.Conditions>
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <MultiDataTrigger.EnterActions>
+                                                                    <BeginStoryboard x:Name="ProgressSweep">
+                                                                        <Storyboard>
+                                                                            <DoubleAnimation Storyboard.TargetProperty="(Canvas.Left)" From="-44" To="200" Duration="0:0:1.3" RepeatBehavior="Forever">
+                                                                                <DoubleAnimation.EasingFunction>
+                                                                                    <SineEase EasingMode="EaseInOut"/>
+                                                                                </DoubleAnimation.EasingFunction>
+                                                                            </DoubleAnimation>
+                                                                        </Storyboard>
+                                                                    </BeginStoryboard>
+                                                                </MultiDataTrigger.EnterActions>
+                                                                <MultiDataTrigger.ExitActions>
+                                                                    <RemoveStoryboard BeginStoryboardName="ProgressSweep"/>
+                                                                </MultiDataTrigger.ExitActions>
+                                                            </MultiDataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Rectangle.Style>
+                                            </Rectangle>
+                                        </Canvas>
+                                    </Grid>
+                                </Grid>
+                            </Border>
                         </DockPanel>
                     </Border>
                 </ControlTemplate>

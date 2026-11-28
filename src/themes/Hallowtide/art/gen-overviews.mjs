@@ -160,7 +160,7 @@ ${bannerDarkeningFloor()}
 
 const spacer = (name, ratio, floor) => bannerSpacer(`x * ${ratio}`, floor, name);
 
-const iconBtn = (name, tip, icon) => `<Button x:Name="${name}" Width="42" Height="42" Padding="0" Style="{DynamicResource SecondaryButton}" ToolTip="{DynamicResource ${tip}}">
+const iconBtn = (name, tip, icon) => `<Button x:Name="${name}" Width="42" Height="42" Padding="0" Style="{DynamicResource LocalSecondaryButton}" ToolTip="{DynamicResource ${tip}}">
 <ContentControl Width="18" Height="18" Focusable="False" IsTabStop="False" Content="{DynamicResource ${icon}}" ContentTemplate="{DynamicResource IconTemplate}" />
 </Button>`;
 

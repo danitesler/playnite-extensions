@@ -4,7 +4,7 @@
 
 <img src="info/icon.png" alt="Hearthside" width="64" height="64" />
 
-**A warm tavern theme inspired by the Hearthstone interface: dark wood, brass trim, gold selection, parchment tooltips and an End Turn Play button.**
+**A warm tavern theme inspired by the Hearthstone interface: dark wood, brass trim, gold selection, parchment tooltips and a Choose-style Play button.**
 
 **[Download Hearthside 1.1.0](https://github.com/danitesler/playnite-extensions/releases/tag/hearthside-v1.1.0)**
 
@@ -16,7 +16,7 @@
 
 ## About
 
-Dark tavern wood framed in brass, gold Belwe headings, lit plates with gold edges for whatever is current, parchment tooltips, mana-blue progress bars with a crystal slider thumb, and a yellow End Turn Play button that glows green, inspired by the Hearthstone interface. Unofficial fan theme: no Blizzard assets, original artwork only. Install Belwe for the closest headings; otherwise it falls back to Bookman Old Style or Georgia.
+Dark tavern wood framed in brass, Belwe-style gold headings (bundled open Rakkas font), iron-framed parchment buttons with gold rims and end bolts, lit plates with gold edges for whatever is current, parchment tooltips, mana-blue progress bars with a crystal slider thumb, and a glowing arcane Play orb modelled on the Choose button, inspired by the Hearthstone interface. Unofficial fan theme: no Blizzard assets, original artwork only.
 
 ## Install
 

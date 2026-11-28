@@ -85,6 +85,61 @@ def gen_felt_vignette():
     return save_mask("felt-vignette", np.clip(edge * grain * 0.88, 0.0, 1.0))
 
 
+def _fbm(n: int, cells: int, seed: int) -> np.ndarray:
+    """Seamless fractal noise on an n x n grid (the cell grid wraps, so the tile repeats)."""
+    out = np.zeros((n, n), dtype=np.float32)
+    amp, total = 1.0, 0.0
+    for o in range(3):
+        c = cells * (2 ** o)
+        out += amp * value_noise2(n, n, c, c, seed + o * 17)
+        total += amp
+        amp *= 0.5
+    return out / total
+
+
+def _sample_wrap(f: np.ndarray, ys: np.ndarray, xs: np.ndarray) -> np.ndarray:
+    """Bilinear lookup with wrap-around, so a warped field stays seamless."""
+    n = f.shape[0]
+    y0 = np.floor(ys).astype(int)
+    x0 = np.floor(xs).astype(int)
+    ty, tx = ys - y0, xs - x0
+    y0 %= n
+    x0 %= n
+    y1, x1 = (y0 + 1) % n, (x0 + 1) % n
+    a = f[y0, x0] * (1 - tx) + f[y0, x1] * tx
+    b = f[y1, x0] * (1 - tx) + f[y1, x1] * tx
+    return a * (1 - ty) + b * ty
+
+
+def _smooth(lo: float, hi: float, v: np.ndarray) -> np.ndarray:
+    t = np.clip((v - lo) / (hi - lo), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def gen_felt_swirl():
+    """Seamless 1024x1024 DIP (1 px per DIP) Balatro paint-swirl: two masks, dark blobs and lit blobs.
+
+    A domain-warped noise field is cut into soft-edged bands: the low band is the dark paint,
+    the high band the lit paint, the middle is bare felt. Soft blobs need no 2x."""
+    n = 1024
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    f = _fbm(n, 4, 4101)
+    for k, amp in enumerate((240.0, 140.0)):
+        wx = _fbm(n, 4 + k, 4201 + k * 31) - 0.5
+        wy = _fbm(n, 4 + k, 4301 + k * 31) - 0.5
+        f = _sample_wrap(f, y + wy * 2 * amp, x + wx * 2 * amp)
+    lo, hi = float(np.percentile(f, 5)), float(np.percentile(f, 95))
+    v = np.clip((f - lo) / (hi - lo), 0.0, 1.0)
+    dark = 1.0 - _smooth(0.22, 0.38, v)
+    lit = _smooth(0.64, 0.78, v)
+    def save(name, a):
+        arr = np.clip(a, 0, 1)
+        img = np.dstack([np.full((n, n), 255, np.uint8)] * 3 + [(arr * 255 + 0.5).astype(np.uint8)])
+        Image.fromarray(img, "RGBA").save(os.path.join(OUT, f"{name}.png"), optimize=True, dpi=(96, 96))
+        return arr
+    return save("felt-swirl-dark", dark), save("felt-swirl-lit", lit)
+
+
 def gen_felt_corner():
     """40x40 DIP (80x80 px) crisp Balatro pixel-stepped table corner bracket + diamond pip."""
     size = 40 * S
@@ -196,7 +251,10 @@ def build_contact_sheet(sprites):
 
 
 if __name__ == "__main__":
+    swirl_dark, swirl_lit = gen_felt_swirl()
     items = [
+        ("felt-swirl-dark", swirl_dark),
+        ("felt-swirl-lit", swirl_lit),
         ("felt-weave", gen_felt_weave()),
         ("felt-vignette", gen_felt_vignette()),
         ("felt-corner", gen_felt_corner()),

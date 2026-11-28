@@ -164,7 +164,14 @@ const emptyCaption = `<TextBlock x:Name="EmptyCaption" Text="{DynamicResource LO
            FontFamily="{DynamicResource LocalDisplayFontFamily}" FontSize="{DynamicResource FontSizeLarger}" Foreground="{DynamicResource TextBrush}" />`;
 const empty = `<Grid Height="{Binding ViewportHeight, ElementName=PART_ScrollViewHost}" VerticalAlignment="Top"><Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Game, FallbackValue={x:Null}}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Grid.Style>
     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
-        <Control Template="{DynamicResource LocalBulletinTemplate}" HorizontalAlignment="Center" Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
+        <Grid Width="200" Height="156" HorizontalAlignment="Center" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
+    <Grid.RenderTransform><RotateTransform Angle="-9" /></Grid.RenderTransform>
+    <Ellipse Width="146" Height="146" Stroke="{DynamicResource LocalOliveBrush}" StrokeThickness="5" Opacity="0.85" />
+    <Ellipse Width="122" Height="122" Stroke="{DynamicResource LocalOliveBrush}" StrokeThickness="1.5" Opacity="0.7" />
+    <Rectangle Width="84" Height="9" Margin="0,-34,0,0" Fill="{DynamicResource LocalOliveBrush}" Opacity="0.85" />
+    <Rectangle Width="62" Height="9" Margin="-22,-6,0,0" Fill="{DynamicResource LocalOliveBrush}" Opacity="0.7" />
+    <Rectangle Width="84" Height="9" Margin="0,22,0,0" Fill="{DynamicResource LocalOliveBrush}" Opacity="0.85" />
+</Grid>
         <Grid Margin="0,16,0,0" HorizontalAlignment="Center">
 ${indent(shadowText('EmptyCaption', '{DynamicResource FontSizeLarger}', ' TextAlignment="Center" TextWrapping="Wrap"', 2), 12)}
             ${emptyCaption}

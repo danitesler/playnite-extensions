@@ -267,10 +267,10 @@ const actionsRow = `<Grid MinWidth="172" Height="42">
     <Button x:Name="PART_ButtonContextAction" Tag="ContextAction" Style="{DynamicResource PlayButton}" />
     <Control Style="{DynamicResource RunningActionIndicator}" />
 </Grid>
-<Button x:Name="PART_ButtonMoreActions" Width="42" Height="42" Padding="0" Style="{DynamicResource SecondaryButton}" Margin="8,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
+<Button x:Name="PART_ButtonMoreActions" Width="42" Height="42" Padding="0" Style="{DynamicResource LocalSecondaryButton}" Margin="8,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
     <ContentControl Content="{DynamicResource IconOptions}" ContentTemplate="{DynamicResource IconTemplate}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
 </Button>
-<Button x:Name="PART_ButtonEditGame" Width="42" Height="42" Padding="0" Style="{DynamicResource SecondaryButton}" Margin="8,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
+<Button x:Name="PART_ButtonEditGame" Width="42" Height="42" Padding="0" Style="{DynamicResource LocalSecondaryButton}" Margin="8,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
     <ContentControl Content="{DynamicResource IconEdit}" ContentTemplate="{DynamicResource IconTemplate}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
 </Button>`;
 

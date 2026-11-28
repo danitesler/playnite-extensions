@@ -61,7 +61,7 @@ Vocabulary added for this theme (`scripts/data/theme-keys.json`): `ButtonHoverFo
 | File | What it draws |
 |------|---------------|
 | `Views/Sidebar.xaml`, `CustomControls/SidebarItem.xaml` | 44px dark frame rail (BevelTemplate), a seam on its inner side, a rivet at its foot; 44 x 40 items with 16px glyphs (fixed `Padding="14,12"` gives a 16 x 16 content area; `IconPadding` is not bound on top of it, per the Sidebar Icon Sizing rule), the current one on a 32px lit plate with a 2 x 16 amber lamp at the outer edge Main menu mark: `LocalCordonMenuMarkTemplate`, a Geiger gauge (half dial, ticks, needle, lamp); hover swings the needle to the right and jitters it as it settles, open lights the red zone and crackles an amber lamp on an irregular 1.4s loop until the menu closes. |
-| `Views/TopPanel.xaml`, `CustomControls/TopPanelItem.xaml` | 52px dark frame caption band with a rivet and a seam under it; 36px glyph buttons that show a plate on hover (dark glyph) and a lit plate with an amber strip when toggled |
+| `Views/TopPanel.xaml`, `CustomControls/TopPanelItem.xaml` | 52px dark frame caption band with a rivet and a seam under it; 36px glyph buttons that show a plate on hover (dark glyph) and a lit plate with an amber strip when toggled; progress is a 200x36 bevelled steel capsule at the right (flickering amber lamp, mono n/m, 3px foot meter, square cancel key) |
 | `DerivedStyles/MainWindowStyle.xaml` | 44 x 32 window buttons, a plate on hover, the red lens for close; 1px dark window edge |
 | `Views/Library.xaml` | Game art behind the top bar and the views only while Playnite's "Use game background image as window background" is on, at full strength: Playnite's darken and blur are the only treatment (no theme scrim, tint or mask). The top bar, side panels and game pages go see-through then; the banner collapses (repo rule "Window background"). The grain overlay stays over the panel color. |
 | `Views/FilterPanelView.xaml`, `Views/ExplorerPanel.xaml` | Inset wells with the grey hairline |
@@ -117,3 +117,34 @@ Stand-in fonts (bundled, `scripts/data/fonts.json`): Letterica and Graffiti are 
 - Texture tiling cost on large windows (the rust overlay is drawn on every plate).
 - Whether `Bahnschrift SemiCondensed` resolves in WPF; the sidebar at Top, Bottom and Right; the horizontal scroll bar's rotated arrows.
 - An add-on sidebar item (not only Library / Statistics, which use `SetIcon`) shows its 16px icon after the sidebar padding fix.
+
+## Anomaly character-screen pass (2026-11-28)
+
+Reference: the S.T.A.L.K.E.R. Anomaly "Character / Inventory / Options" new-game screen (riveted rust-strip panel headers with a hanging lamp, chain-link fence along the foot of the Options panel, chain-link edged Back / Randomize / Start buttons, square olive checkboxes that light yellow, dark dirty panel interiors).
+
+- **Textures** (`art/textures.py`): `rust.png` is stronger (orange corrosion, vertical drip streaks), `grain.png` has large dark stains, new `mesh.png` is a 24px tileable chain-link tile. Shared brushes `LocalMeshBrush`, `LocalRustBrush`, `LocalGrainBrush` in `Common.xaml`.
+- **`LocalRivetFrameTemplate`** (`Common.xaml`): grimy interior, 3px corroded steel frame, 52px rust-strip header band with a hanging lamp (halo flickers while visible, `IsVisible` trigger, named storyboard removed on exit), rivets, mesh foot. Used under the metadata pane in `DetailsViewGameOverview.xaml` and `GridViewGameOverview.xaml` (pane border is transparent, 3px, `Padding="20,14,20,22"` so the heading sits in the band and the mesh has room).
+- **Buttons** carry a 4px chain-link edge (`Links` in `Button.xaml`, 0.5 opacity, 0.8 on hover).
+- **Dialog windows** (`StandardWindowStyle.xaml`): 3px steel frame with rust over it and a 6px mesh strip along the foot.
+- Not verified live: Settings window and game edit dialog with the new frame and mesh foot (overlap with the bottom buttons), grid-view side panel, Right/Top sidebar.
+
+
+### Header-strip follow-up (2026-11-28)
+
+From the annotated Anomaly screenshot: the Character / Inventory / Options titles sit on **brushed tan metal**, not dark steel.
+- `art/textures.py` writes `header.png` (256x52 opaque, tileable in X: brushing, scratches, diagonal rust, lit top edge); brush `LocalMetalBrush`.
+- `LocalRivetFrameTemplate` header: that metal, a dark wash under the title (left 230px), two bolt brackets and a bright white-core lamp (flickering halo) at the right; frame edge uses `LocalMetalBrush`; the foot is a 20px chain-link strip on a dark band (pane `Padding` bottom 34).
+- `StandardWindowStyle.xaml`: the 44px title band is the same metal, with the lamp left of the caption buttons, the title on a dark plate (`InputBackgroundBrush`) and the caption buttons on a dark inset (`ShellBackgroundBrush`), since their glyphs vanish on tan.
+- Checked live: Settings dialog (title band, lamp, caption glyphs, Save / Cancel clear of the mesh foot) and the Details pane. Not checked: game edit dialog, grid side panel, non-left sidebars. The top bar and rail still use `rust.png` over steel and show strong orange patches; soften them if they look too loud next to the tan headers.
+
+### Texture & palette alignment (2026-11-28)
+
+Aligned `art/textures.py` and `src/tokens.css` to the S.T.A.L.K.E.R. Anomaly Character / Inventory / Options screen palette:
+- **Panels (`grain.png`, `--zone-panel` `#151516`, `--zone-panel-deep` `#0f1011`, `--zone-field` `#131314`)**: shifted from warm brown to deep neutral smoked charcoal-soot with smooth cloudy grime and faint ash dust.
+- **Brushed metal (`rust.png`, `header.png`)**: replaced loud orange rust blotches, orange drip streaks, and repeating diagonal V-cracks with desaturated brushed pewter-taupe steel (`#4b4644`..`#786960`), subtle umber-iron oxidation, fine horizontal scratches, dark edge grime, and pitting.
+- **Chain-link mesh (`mesh.png`)**: tightened from 24px bright crosshatching to a 16px weathered dark-steel diamond wire mesh (`LocalMeshBrush` viewport `0,0,16,16`).
+- **Accents (`--zone-led` / `--zone-amber` `#e6b83e`, `--zone-led-glow` `#f2d272`, `--zone-good` `#78b43c`)**: tuned from saturated orange toward warm tungsten bulb gold-amber and Anomaly's olive-lime green.
+
+### Game title face (2026-11-28)
+
+The game title (`PART_TextDisplayName`, both overviews) is set in **Bebas Neue Bold** (SIL OFL 1.1, 2014 Dharma Type / FontFabric cut with Cyrillic, bundled unmodified in `src/Typography/BebasNeue-Bold.ttf` with `OFL.txt`), matching the tall, condensed, all-caps proportions of the S.T.A.L.K.E.R. 2 logo — and because Bebas Neue is natively all-caps, Playnite game names render in uppercase automatically in WPF. Key `LocalTitleFontFamily` (`Constants.template.xaml`, token `zone-font-logo` for the preview), 44px (`LineHeight="52"`, `BlockLineHeight`) in the details view and 34px (`LineHeight="40"`) in the grid side panel. Both overviews paint `PART_TextDisplayName` with a procedural weathered bone-white and lower-third horizontal fracture brush (`Images/title-distress.png` via `LocalTitleDistressBrush` / `LocalTitleDistressBrushSmall` in `Common.xaml`) over a subtle paired dark offset shadow `TextBlock` bound to `PART_TextDisplayName.Text` (no `DropShadowEffect`). Section headings and dialog titles keep `HeadingFontFamily`. Long names wrap (`TextWrapping="Wrap"`) with per-line fracture alignment.

@@ -43,10 +43,10 @@ const icons = {
   IconDownload: 'F1M6,0H10V6H14L8,12L2,6H6ZM0,13.5H16V16H0Z',
 };
 
-// The relay: a core inside a spinning ring, two arms reaching out of it (64x64 canvas).
-const empty = 'F0M32,26A6,6 0 1 1 32,38A6,6 0 1 1 32,26Z'
-  + 'M6,32A26,9 0 1 1 58,32A26,9 0 1 1 6,32ZM9,32A23,6.5 0 1 1 55,32A23,6.5 0 1 1 9,32Z'
-  + 'M8,0H16L30,20L27,23ZM56,64H48L34,44L37,41Z';
+// The relay beacon: a hex core with a solid hex node (64x64), ringed by two alternating orbit sets (LocalEmptyOrbitA / B) that chase-light.
+const empty = 'F0M44.99,39.5L32,47L19.01,39.5L19.01,24.5L32,17L44.99,24.5ZM41.96,37.75L32,43.5L22.04,37.75L22.04,26.25L32,20.5L41.96,26.25ZM36.76,34.75L32,37.5L27.24,34.75L27.24,29.25L32,26.5L36.76,29.25Z';
+const orbitA = 'F1M40.48,4.27A29,29 0 0 1 59.73,23.52L57.34,24.25A26.5,26.5 0 0 0 39.75,6.66ZM23.52,59.73A29,29 0 0 1 4.27,40.48L6.66,39.75A26.5,26.5 0 0 0 24.25,57.34ZM32,0L34.6,2.6L32,5.2L29.4,2.6ZM32,58.8L34.6,61.4L32,64L29.4,61.4Z';
+const orbitB = 'F1M59.73,40.48A29,29 0 0 1 40.48,59.73L39.75,57.34A26.5,26.5 0 0 0 57.34,39.75ZM4.27,23.52A29,29 0 0 1 23.52,4.27L24.25,6.66A26.5,26.5 0 0 0 6.66,24.25ZM2.6,29.4L5.2,32L2.6,34.6L0,32ZM61.4,29.4L64,32L61.4,34.6L58.8,32Z';
 
 // Scanlines laid over art: 1px lines every 3px (the menu backdrop pitch at 1080p), wide enough for any banner.
 let scan = 'F1';
@@ -64,6 +64,8 @@ const xaml = `<!--
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 ${geo}
     <Geometry x:Key="EmptyGameIcon">${empty}</Geometry>
+    <Geometry x:Key="LocalEmptyOrbitA">${orbitA}</Geometry>
+    <Geometry x:Key="LocalEmptyOrbitB">${orbitB}</Geometry>
     <Geometry x:Key="IconScanlines">${scan}</Geometry>
     <DataTemplate x:Key="IconTemplate">
         <Viewbox Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}">

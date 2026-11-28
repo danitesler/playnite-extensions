@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Skyglass 7 — Details View Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: var(--aero-ink);
+    background: var(--aero-glass-rail);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    display: flex;
+    background: var(--aero-glass-rail);
+  }
+
+  /* Left 44px Windows Vista/7 Aero Glass Taskbar Rail */
+  .sidebar {
+    position: relative;
+    width: 44px;
+    height: 720px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(180deg, #3274B5 0%, var(--aero-glass-rail) 46%, #18426E 100%);
+    border-right: 1px solid var(--aero-glass-deep);
+    overflow: hidden;
+  }
+  .sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #A2F1FF 0%, var(--aero-glass-aurora) 42%, var(--aero-white) 100%);
+    opacity: 0.38;
+    -webkit-mask-image: url('../src/Images/fx/aurora-rail.png');
+    -webkit-mask-size: 100% 100%;
+    pointer-events: none;
+  }
+  .sidebar::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; right: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.46);
+    pointer-events: none;
+  }
+
+  /* Aero Glass Prismatic Start Orb (PART_ElemMainMenu) */
+  .start-orb-host {
+    position: relative;
+    z-index: 2;
+    width: 44px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  }
+  .start-orb-ring {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    padding: 1px;
+    background: radial-gradient(circle at 50% 85%, rgba(52, 222, 255, 0.85), rgba(255, 255, 255, 0.25) 68%, transparent 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .start-orb {
+    position: relative;
+    width: 33px;
+    height: 33px;
+    border-radius: 999px;
+    background:
+      radial-gradient(circle at 50% 90%, #5CEAFF 0%, rgba(71, 227, 255, 0.22) 48%, transparent 72%),
+      linear-gradient(180deg, #6EC6FA 0%, #267DD1 47%, #0F4B8A 51%, #2387DA 100%);
+    border: 1px solid #0C2E52;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(78, 224, 255, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .start-orb::before {
+    content: "";
+    position: absolute;
+    top: 1px; left: 3px; right: 3px; height: 14px;
+    border-radius: 999px 999px 50% 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.18) 100%);
+  }
+  .start-orb svg { position: relative; z-index: 2; width: 19px; height: 19px; }
+
+  .rail-items {
+    position: relative;
+    z-index: 2;
+    width: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 6px;
+    gap: 2px;
+  }
+  .rail-item {
+    position: relative;
+    width: 44px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--aero-sidebar-fg);
+  }
+  .rail-plate {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--aero-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rail-item.active .rail-plate {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(215, 240, 255, 0.28) 47%, rgba(22, 98, 168, 0.50) 50%, rgba(84, 212, 232, 0.50) 100%);
+    border: 1px solid rgba(14, 44, 78, 0.78);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.70);
+    color: var(--aero-white);
+  }
+  .rail-item.active .rail-plate::after {
+    content: "";
+    position: absolute;
+    left: 5px; right: 5px; bottom: 1px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--aero-aqua-glow);
+  }
+  .rail-item.hovered .rail-plate {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(190, 230, 253, 0.16) 50%, rgba(255, 255, 255, 0.12) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.46);
+    color: var(--aero-white);
+  }
+  .rail-item svg { width: 16px; height: 16px; }
+
+  .rail-foot {
+    margin-top: auto;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 6px;
+    gap: 8px;
+  }
+  .rail-tray-sep {
+    width: 28px;
+    height: 2px;
+    background: linear-gradient(180deg, rgba(16, 45, 76, 0.65) 0 50%, rgba(255, 255, 255, 0.38) 50% 100%);
+  }
+  .show-desktop-sliver {
+    width: 34px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.56);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(170, 222, 255, 0.16) 50%, rgba(16, 45, 76, 0.25) 100%);
+  }
+
+  /* Main right column */
+  .main-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 720px;
+  }
+
+  /* 50px Aero Glass Top Bar (TopPanel) */
+  .top-panel {
+    position: relative;
+    height: 50px;
+    width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 128px 0 10px;
+    gap: 6px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 46%, rgba(18, 52, 88, 0.10) 49%, rgba(84, 204, 240, 0.18) 100%),
+      linear-gradient(90deg, #2E6EB0 0%, var(--aero-glass-base) 42%, #478CD0 76%, #2F6DAE 100%);
+    border-bottom: 1px solid var(--aero-glass-edge);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), inset 0 -1px 0 rgba(255, 255, 255, 0.38);
+    overflow: hidden;
+  }
+  .top-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--aero-white);
+    opacity: 0.44;
+    -webkit-mask-image: url('../src/Images/fx/glass-streaks-h.png');
+    -webkit-mask-size: 100% 100%;
+    pointer-events: none;
+  }
+
+  /* Explorer Instant Search Box (PART_TextMainSearch) */
+  .search-box {
+    position: relative;
+    z-index: 2;
+    width: 248px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px 0 10px;
+    gap: 8px;
+    background: var(--aero-canvas);
+    border: 1px solid #24527E;
+    border-radius: var(--aero-radius-sm);
+    box-shadow: inset 0 1px 2px rgba(24, 62, 102, 0.20), 0 0 0 1px rgba(255, 255, 255, 0.50);
+  }
+  .search-box svg {
+    width: 15px;
+    height: 15px;
+    color: var(--aero-accent);
+    flex-shrink: 0;
+  }
+  .search-text {
+    font-size: 13px;
+    color: var(--aero-ink-muted);
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Glass Toolbar Buttons (32px uniform height) */
+  .tb-btn {
+    position: relative;
+    z-index: 2;
+    width: 34px;
+    height: 32px;
+    border-radius: var(--aero-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--aero-white);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.10) 47%, rgba(16, 48, 82, 0.18) 50%, rgba(255, 255, 255, 0.12) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    flex-shrink: 0;
+  }
+  .tb-btn svg { width: 16px; height: 16px; }
+  .tb-btn.active {
+    background: linear-gradient(180deg, rgba(235, 248, 255, 0.60) 0%, rgba(186, 228, 252, 0.34) 47%, rgba(22, 86, 148, 0.58) 50%, rgba(84, 212, 232, 0.54) 100%);
+    border-color: var(--aero-glass-deep);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.78);
+  }
+  .tb-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 5px; right: 5px; bottom: 1px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--aero-aqua-glow);
+  }
+  .tb-btn.hovered {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(190, 230, 253, 0.28) 47%, rgba(40, 128, 206, 0.40) 50%, rgba(112, 222, 255, 0.46) 100%);
+    border-color: rgba(255, 255, 255, 0.70);
+  }
+
+  .filter-pip {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #FFE285 0%, var(--aero-notif) 65%, #A65B04 100%);
+    border: 1px solid var(--aero-canvas);
+  }
+
+  .tb-group {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tb-sep {
+    width: 2px;
+    height: 22px;
+    margin: 0 3px;
+    background: linear-gradient(90deg, rgba(16, 48, 82, 0.48) 0 50%, rgba(255, 255, 255, 0.40) 50% 100%);
+  }
+
+  /* Aero Emerald Glass Global Progress Bar (Height 12) */
+  .global-progress {
+    position: relative;
+    z-index: 2;
+    margin-left: auto;
+    margin-right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--aero-white);
+    margin: 0 2px;
+  }
+  .aero-progress-track {
+    position: relative;
+    width: 146px;
+    height: 12px;
+    border-radius: var(--aero-radius);
+    background: linear-gradient(180deg, #ECEFF2 0%, #F7F9FB 30%, #D5DBE2 52%, #C9D0D8 100%);
+    border: 1px solid #1B4874;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.60);
+    overflow: hidden;
+  }
+  .aero-progress-fill {
+    position: relative;
+    width: 68%;
+    height: 100%;
+    background: linear-gradient(180deg, #98F4A6 0%, #44E65D 45%, var(--aero-run-bright) 49%, #08B224 85%, #4BF066 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+  .aero-progress-fill::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; right: 12px; width: 32px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.74), transparent);
+  }
+
+  .notif-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--aero-notif);
+    border: 1px solid var(--aero-white);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--aero-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Iconic Windows 7 Joined Glass Caption Cluster */
+  .caption-cluster {
+    position: absolute;
+    top: 0;
+    right: 8px;
+    z-index: 4;
+    display: flex;
+    border: 1px solid var(--aero-glass-deep);
+    border-top: 0;
+    border-radius: 0 0 5px 5px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.62), 1px 0 0 rgba(255, 255, 255, 0.45), -1px 0 0 rgba(255, 255, 255, 0.45);
+    overflow: hidden;
+  }
+  .cap-btn {
+    width: 30px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--aero-white);
+    border-right: 1px solid rgba(18, 48, 78, 0.75);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.24) 47%, rgba(12, 35, 62, 0.24) 50%, rgba(255, 255, 255, 0.18) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.48);
+  }
+  .cap-btn.close {
+    width: 48px;
+    border-right: 0;
+    background: linear-gradient(180deg, #EBA194 0%, var(--aero-danger-hi) 47%, var(--aero-danger) 50%, #D94E35 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.58);
+  }
+  .cap-btn svg { width: 10px; height: 10px; }
+
+  /* Library Split */
+  .library-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    background: var(--aero-canvas);
+  }
+
+  /* Explorer Game List (Left, true Playnite DetailsView list without fake status footer) */
+  .game-list {
+    width: 248px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #F6FAFE 0%, var(--aero-nav-pane) 100%);
+    border-right: 1px solid var(--aero-border-soft);
+    display: flex;
+    flex-direction: column;
+    padding: 8px 6px;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .list-group-hdr {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--aero-ink-heading);
+  }
+  .list-group-hdr::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(180deg, var(--aero-border-soft) 0 50%, var(--aero-white) 50% 100%);
+  }
+
+  .game-row {
+    position: relative;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: var(--aero-radius);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--aero-ink);
+    border: 1px solid transparent;
+    flex-shrink: 0;
+  }
+  .game-ico {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    border: 1px solid rgba(20, 50, 84, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .game-ico svg { width: 11px; height: 11px; }
+  .game-name {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .game-row.selected {
+    background: linear-gradient(180deg, #EAF6FE 0%, #D9EEFC 47%, var(--aero-select) 50%, #D6ECFD 100%);
+    border-color: var(--aero-select-border);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+    color: var(--aero-ink-selected);
+    font-weight: 600;
+  }
+  .game-row.selected::before {
+    content: "";
+    position: absolute;
+    left: 1px; top: 4px; bottom: 4px;
+    width: 3px;
+    border-radius: 1.5px;
+    background: linear-gradient(180deg, var(--aero-aqua-glow), var(--aero-accent));
+  }
+
+  .game-row.hovered {
+    background: linear-gradient(180deg, #F7FBFF 0%, var(--aero-hover) 48%, #DFF1FD 100%);
+    border-color: #B4D4F4;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.88);
+    padding-right: 32px;
+  }
+  .row-hover-play {
+    position: absolute;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--aero-accent);
+  }
+
+  .game-row.running {
+    background: linear-gradient(180deg, #E8FAEC 0%, #D3F5DA 48%, #BEEFC8 50%, #D5F6DC 100%);
+    border-color: var(--aero-run);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.78);
+    color: #093E14;
+    padding-right: 34px;
+  }
+  .game-row.running::after {
+    content: "";
+    position: absolute;
+    left: 3px; right: 3px; bottom: 1px;
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, var(--aero-run), var(--aero-run-bright), var(--aero-run));
+  }
+  .run-beads {
+    position: absolute;
+    right: 7px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .run-bead {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--aero-run);
+  }
+  .run-bead:nth-child(2) { background: var(--aero-run-bright); }
+  .run-bead:nth-child(3) { opacity: 0.55; }
+
+  /* Right Game Overview Page (data-part="game-page") */
+  .game-page {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    background: var(--aero-canvas);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .game-page::before {
+    content: "";
+    position: absolute;
+    top: 176px; right: 0;
+    width: 480px; height: 340px;
+    background: var(--aero-details-header);
+    opacity: 0.45;
+    -webkit-mask-image: url('../src/Images/fx/pane-glow.png');
+    -webkit-mask-size: 100% 100%;
+    pointer-events: none;
+  }
+
+  /* Hero Banner (182px so entire metadata card fits cleanly with bottom breathing room) */
+  .hero-banner {
+    position: relative;
+    height: 182px;
+    width: 100%;
+    flex-shrink: 0;
+    background:
+      radial-gradient(ellipse 68% 72% at 74% 24%, rgba(164, 240, 255, 0.76) 0%, rgba(78, 200, 217, 0.28) 45%, transparent 72%),
+      radial-gradient(ellipse 52% 60% at 24% 68%, rgba(60, 212, 130, 0.48) 0%, transparent 65%),
+      linear-gradient(125deg, #0D3566 0%, #1B68A8 34%, #2CA3C6 66%, #61D0DA 100%);
+    overflow: hidden;
+  }
+  .hero-art-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-fade {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 104px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.72) 64%, var(--aero-canvas) 100%);
+  }
+
+  .game-header {
+    position: relative;
+    z-index: 3;
+    margin-top: -54px;
+    padding: 0 24px 10px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .title-block {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .game-icon-frame {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--aero-radius-md);
+    padding: 3px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(220, 236, 252, 0.88));
+    border: 1px solid var(--aero-select-border);
+    box-shadow: inset 0 1px 0 var(--aero-white);
+    flex-shrink: 0;
+  }
+  .game-icon-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(135deg, #1E75C9 0%, #37B7D8 55%, #55E088 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .game-title {
+    font-family: "Segoe UI Semibold", "Segoe UI", sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--aero-ink-heading);
+    letter-spacing: -0.01em;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .play-btn-hero {
+    position: relative;
+    height: 40px;
+    min-width: 164px;
+    padding: 0 22px;
+    border-radius: var(--aero-radius);
+    border: 1px solid var(--aero-play-border);
+    background: linear-gradient(180deg, #6EC2F9 0%, #3896E5 47%, var(--aero-play-hover) 50%, #1562B5 82%, #39A8F0 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.84), inset 0 0 0 2px rgba(52, 222, 255, 0.68);
+    color: var(--aero-white);
+    font-family: "Segoe UI Semibold", "Segoe UI", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    overflow: hidden;
+  }
+  .play-btn-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--aero-white);
+    opacity: 0.44;
+    -webkit-mask-image: url('../src/Images/fx/glass-sheen.png');
+    -webkit-mask-size: 100% 100%;
+  }
+  .play-btn-hero span, .play-btn-hero svg { position: relative; z-index: 2; }
+
+  .sec-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--aero-radius);
+    border: 1px solid var(--aero-border);
+    background: linear-gradient(180deg, #F6F7F9 0%, var(--aero-surface) 47%, #DEDFE2 50%, #CFD2D7 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+    color: var(--aero-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sec-btn svg { width: 17px; height: 17px; }
+
+  .header-rule {
+    position: relative;
+    z-index: 2;
+    margin: 0 24px 12px 24px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--aero-accent) 0%, var(--aero-accent-bright) 32%, var(--aero-border-soft) 100%);
+  }
+
+  .content-cols {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    padding: 0 24px 16px 24px;
+    min-height: 0;
+  }
+  .main-pane {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section-heading {
+    font-family: "Segoe UI Semibold", "Segoe UI", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--aero-ink-heading);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-heading::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(180deg, var(--aero-border-soft) 0 50%, var(--aero-white) 50% 100%);
+  }
+
+  .shots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .shot-card {
+    height: 112px;
+    border-radius: var(--aero-radius-md);
+    padding: 3px;
+    background: linear-gradient(180deg, var(--aero-white), var(--aero-nav-pane));
+    border: 1px solid var(--aero-border-soft);
+    box-shadow: inset 0 1px 0 var(--aero-white);
+  }
+  .shot-card.hovered {
+    border-color: var(--aero-hover-border);
+    background: linear-gradient(180deg, var(--aero-hover), var(--aero-hover-mid));
+  }
+  .shot-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .shot-img svg { width: 100%; height: 100%; display: block; }
+
+  .desc-body {
+    font-size: 13.5px;
+    line-height: 1.56;
+    color: var(--aero-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .desc-body p.sub { color: var(--aero-ink-muted); font-size: 12.5px; }
+  .unofficial-note {
+    margin-top: auto;
+    font-size: 11px;
+    color: var(--aero-ink-muted);
+    border-top: 1px solid var(--aero-sep);
+    padding-top: 8px;
+  }
+
+  /* Windows 7 Explorer Details Pane Metadata Card (fits well inside 720px with bottom margin) */
+  .meta-pane {
+    width: 326px;
+    flex-shrink: 0;
+    align-self: flex-start;
+    border-radius: var(--aero-radius-md);
+    border: 1px solid var(--aero-border-soft);
+    background: linear-gradient(180deg, #F6FAFE 0%, var(--aero-nav-pane) 55%, #E7F1FB 100%);
+    box-shadow: inset 0 0 0 1px var(--aero-white);
+    overflow: hidden;
+  }
+  .meta-cmd-header {
+    position: relative;
+    height: 28px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, var(--aero-canvas) 0%, #F1F6FC 46%, var(--aero-details-header) 50%, #EBF2FA 100%);
+    border-bottom: 1px solid var(--aero-border-soft);
+    font-family: "Segoe UI Semibold", "Segoe UI", sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--aero-ink-heading);
+  }
+  .meta-cmd-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--aero-aqua-glow), var(--aero-accent));
+    border: 1px solid var(--aero-white);
+  }
+  .meta-body {
+    padding: 8px 12px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4.5px;
+  }
+  .meta-row {
+    display: grid;
+    grid-template-columns: 102px 1fr;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+    line-height: 1.32;
+  }
+  .meta-k { color: var(--aero-ink-muted); }
+  .meta-v { color: var(--aero-ink); }
+  .meta-link { color: var(--aero-accent); }
+
+  .meta-break {
+    position: relative;
+    height: 2px;
+    margin: 3px 0;
+    background: linear-gradient(180deg, var(--aero-border-soft) 0 50%, var(--aero-white) 50% 100%);
+  }
+  .meta-break::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0;
+    width: 18px; height: 2px;
+    background: var(--aero-accent-bright);
+  }
+
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 0 0;
+    border-radius: var(--aero-radius);
+    background: var(--aero-canvas);
+    border: 1px solid var(--aero-border-soft);
+    box-shadow: inset 0 1px 0 var(--aero-white);
+    font-family: "Consolas", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--aero-ink-heading);
+    overflow: hidden;
+  }
+  .score-bar {
+    width: 5px;
+    height: 17px;
+    background: linear-gradient(180deg, #5BF073 0%, var(--aero-run-bright) 48%, var(--aero-run) 52%, #19B836 100%);
+  }
+  .score-bar.amber {
+    background: linear-gradient(180deg, #FFD366 0%, var(--aero-notif) 50%, #B86504 100%);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .chip {
+    padding: 1.5px 7px;
+    font-size: 11px;
+    border-radius: var(--aero-radius);
+    background: linear-gradient(180deg, var(--aero-canvas) 0%, var(--aero-chip-bg) 48%, #DCE8F6 100%);
+    border: 1px solid #9CB9D6;
+    box-shadow: inset 0 1px 0 var(--aero-white);
+    color: var(--aero-chip-fg);
+  }
+  .chip.hovered {
+    background: linear-gradient(180deg, var(--aero-hover) 0%, var(--aero-hover-mid) 48%, var(--aero-hover-bot) 100%);
+    border-color: var(--aero-hover-border);
+    color: var(--aero-ink-selected);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Left 44px Aero Glass Taskbar Rail -->
+  <aside class="sidebar" data-part="sidebar">
+    <div class="start-orb-host" data-part="PART_ElemMainMenu" title="Main menu">
+      <div class="start-orb-ring">
+        <div class="start-orb">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.2L16.4 7.6L12 10.6L7.6 7.6Z" fill="#FFFFFF"/>
+            <path d="M20.8 12L16.4 16.4L13.4 12L16.4 7.6Z" fill="#9AF0FF"/>
+            <path d="M12 20.8L7.6 16.4L12 13.4L16.4 16.4Z" fill="#A6F7B4"/>
+            <path d="M3.2 12L7.6 7.6L10.6 12L7.6 16.4Z" fill="#FFE08A"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="rail-items">
+      <div class="rail-item active" title="Library">
+        <div class="rail-plate">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5h5v5H2zm7 0h5v5H9zM2 9.5h5v5H2zm7 0h5v5H9z"/></svg>
+        </div>
+      </div>
+      <div class="rail-item hovered" title="Statistics">
+        <div class="rail-plate">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 13V8h2.6v5H2zm4.7 0V3h2.6v10H6.7zm4.7 0V5.5H14V13h-2.6z"/></svg>
+        </div>
+      </div>
+      <div class="rail-item" title="Favorites">
+        <div class="rail-plate">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.8 4.2 13.8l.7-4.3-3.1-3 4.3-.6z"/></svg>
+        </div>
+      </div>
+      <div class="rail-item" title="Installed">
+        <div class="rail-plate">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2.5v7.5M5 7.5L8 10.5l3-3M2.5 13h11"/></svg>
+        </div>
+      </div>
+      <div class="rail-item" title="Recent">
+        <div class="rail-plate">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2.3 1.5"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="rail-foot">
+      <div class="rail-tray-sep"></div>
+      <div class="show-desktop-sliver" title="Desktop"></div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-col">
+    <header class="top-panel" data-part="top-panel">
+      <div class="search-box" data-part="PART_TextMainSearch">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <span class="search-text">Search library...</span>
+      </div>
+
+      <div class="tb-btn active" data-part="PART_ToggleFilter" title="Filter">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h12L9.5 8.2v4.3L6.5 14V8.2z"/></svg>
+        <span class="filter-pip"></span>
+      </div>
+
+      <div class="tb-group" data-part="PART_PanelMainItems">
+        <div class="tb-btn" title="Sort">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 3v10M2.2 10.5L4.5 13l2.3-2.5M11.5 13V3M9.2 5.5L11.5 3l2.3 2.5"/></svg>
+        </div>
+        <div class="tb-btn" title="Group">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h8M2 12h10"/></svg>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-btn active" title="Details View">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="4" height="11" rx="0.8"/><rect x="8" y="2.5" width="6" height="5" rx="0.8"/><path d="M8 10.5h6M8 13h4"/></svg>
+        </div>
+        <div class="tb-btn hovered" title="Grid View">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="0.8"/><rect x="9" y="2" width="5" height="5" rx="0.8"/><rect x="2" y="9" width="5" height="5" rx="0.8"/><rect x="9" y="9" width="5" height="5" rx="0.8"/></svg>
+        </div>
+        <div class="tb-btn" title="List View">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-btn" title="View settings">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/></svg>
+        </div>
+      </div>
+
+      <div class="global-progress">
+        <span class="progress-label">Updating library...</span>
+        <div class="aero-progress-track">
+          <div class="aero-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="tb-btn" data-part="PART_ToggleNotifications" title="Notifications">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2.2a3.6 3.6 0 0 1 3.6 3.6v2.7l1.3 2H3.1l1.3-2V5.8A3.6 3.6 0 0 1 8 2.2zM6.5 12.2a1.5 1.5 0 0 0 3 0"/></svg>
+        <span class="notif-badge">2</span>
+      </div>
+
+      <div class="caption-cluster">
+        <div class="cap-btn" title="Minimize">
+          <svg viewBox="0 0 10 10" fill="currentColor"><rect x="1.5" y="7" width="7" height="1.5"/></svg>
+        </div>
+        <div class="cap-btn" title="Maximize">
+          <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.8" y="1.8" width="6.4" height="6.4"/></svg>
+        </div>
+        <div class="cap-btn close" title="Close">
+          <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2l6 6M8 2L2 8"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="library-body">
+      <!-- Explorer Game List -->
+      <nav class="game-list" data-part="game-list">
+        <div class="list-group-hdr">Favorites (3)</div>
+        <div class="game-row selected">
+          <div class="game-ico" style="background: linear-gradient(135deg, #1E75C9, var(--aero-glass-aurora));">
+            <svg viewBox="0 0 12 12" fill="#FFFFFF"><path d="M6 1.5L10.5 6 6 10.5 1.5 6z"/></svg>
+          </div>
+          <span class="game-name">Glass Horizon</span>
+        </div>
+        <div class="game-row hovered">
+          <div class="game-ico" style="background: linear-gradient(135deg, var(--aero-accent-bright), #7CE2F7);">
+            <svg viewBox="0 0 12 12" fill="#FFFFFF"><path d="M6 2L10.5 9.5H1.5z"/></svg>
+          </div>
+          <span class="game-name">Prism Runner</span>
+          <span class="row-hover-play">
+            <svg viewBox="0 0 14 14" width="13" height="13" fill="currentColor"><path d="M3.5 2.2v9.6L11.5 7z"/></svg>
+          </span>
+        </div>
+        <div class="game-row running">
+          <div class="game-ico" style="background: linear-gradient(135deg, var(--aero-run), #55E088);">
+            <svg viewBox="0 0 12 12" fill="#FFFFFF"><path d="M6 1.5C3.4 3.5 2.5 6 3.5 9.2 6.8 9.8 9.2 8 9.5 4.2 8.2 3.2 7 2.2 6 1.5z"/></svg>
+          </div>
+          <span class="game-name">Emerald Canopy</span>
+          <span class="run-beads"><span class="run-bead"></span><span class="run-bead"></span><span class="run-bead"></span></span>
+        </div>
+
+        <div class="list-group-hdr" style="margin-top: 8px;">Installed (13)</div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #2B65A3, #82B9EE);"><svg viewBox="0 0 12 12" fill="none" stroke="#FFF" stroke-width="1.5"><path d="M2 8c2-4 6-4 8 0"/></svg></div><span class="game-name">Aurora Drift</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #0F7E8C, #58D8D8);"><svg viewBox="0 0 12 12" fill="#FFF"><circle cx="6" cy="6" r="3"/></svg></div><span class="game-name">Clearwater Odyssey</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #3576C4, #87D4FA);"><svg viewBox="0 0 12 12" fill="#FFF"><rect x="2.5" y="4" width="7" height="4" rx="1.5"/></svg></div><span class="game-name">Cloudline Express</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #228A5B, #7AE59A);"><svg viewBox="0 0 12 12" fill="#FFF"><path d="M2 8.5L6 3l4 5.5z"/></svg></div><span class="game-name">Cascade Racers</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #4B6FA5, #A4C6EC);"><svg viewBox="0 0 12 12" fill="none" stroke="#FFF" stroke-width="1.4"><circle cx="6" cy="6" r="3.4"/></svg></div><span class="game-name">Solstice Station</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, var(--aero-play-bg), #5CE1FF);"><svg viewBox="0 0 12 12" fill="#FFF"><path d="M3 9V4.5L6 2l3 2.5V9z"/></svg></div><span class="game-name">Azure Citadel</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #257D96, #72D8D2);"><svg viewBox="0 0 12 12" fill="#FFF"><path d="M6 2l1.4 2.8L10.5 6 7.4 7.2 6 10 4.6 7.2 1.5 6l3.1-1.2z"/></svg></div><span class="game-name">Lumen Drift</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #2D8644, #8CE27B);"><svg viewBox="0 0 12 12" fill="none" stroke="#FFF" stroke-width="1.4"><path d="M2 5h8M3 8h6"/></svg></div><span class="game-name">Zephyr Falls</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #54759E, #B4CDE6);"><svg viewBox="0 0 12 12" fill="#FFF"><rect x="3.5" y="2.5" width="5" height="7" rx="1"/></svg></div><span class="game-name">Skyward Solitaire</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #1C66A6, #6EC2F9);"><svg viewBox="0 0 12 12" fill="#FFF"><path d="M2 8h8L6 3z"/></svg></div><span class="game-name">Crystal Harbor</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #2F7D8B, #7EE3DF);"><svg viewBox="0 0 12 12" fill="none" stroke="#FFF" stroke-width="1.4"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="6" r="4.2" stroke-opacity="0.55"/></svg></div><span class="game-name">Tidepool Echo</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, var(--aero-input-focus), #9BD3F7);"><svg viewBox="0 0 12 12" fill="#FFF"><path d="M2 6l8-3-2 6-2.2-1.8z"/></svg></div><span class="game-name">Silver Glider</span></div>
+        <div class="game-row"><div class="game-ico" style="background: linear-gradient(135deg, #2A6AA4, #70CBE8);"><svg viewBox="0 0 12 12" fill="#FFF"><path d="M6 2.2l3.8 7.6H2.2z"/></svg></div><span class="game-name">Vespera Isles</span></div>
+      </nav>
+
+      <!-- Game Overview Page (Right) -->
+      <main class="game-page" data-part="game-page">
+        <div class="hero-banner">
+          <svg class="hero-art-svg" viewBox="0 0 988 182" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="ribbon1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+                <stop offset="50%" stop-color="#69E2FF" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#4EE88A" stop-opacity="0.06"/>
+              </linearGradient>
+              <linearGradient id="ribbon2" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#36E0A8" stop-opacity="0.40"/>
+                <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#A6ECFF" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M-40 150 C180 35, 420 140, 660 32 C810 -25, 930 50, 1020 12 L1020 182 L-40 182 Z" fill="url(#ribbon1)"/>
+            <path d="M-20 172 C240 105, 480 28, 760 98 C890 130, 960 85, 1020 70 L1020 182 L-20 182 Z" fill="url(#ribbon2)"/>
+            <circle cx="760" cy="48" r="50" fill="#FFFFFF" fill-opacity="0.18"/>
+            <circle cx="760" cy="48" r="28" fill="#FFFFFF" fill-opacity="0.26"/>
+            <circle cx="675" cy="88" r="20" fill="#9AF0FF" fill-opacity="0.30"/>
+            <circle cx="290" cy="50" r="15" fill="#FFFFFF" fill-opacity="0.24"/>
+          </svg>
+          <div class="hero-fade"></div>
+        </div>
+
+        <div class="game-header">
+          <div class="title-block">
+            <div class="game-icon-frame">
+              <div class="game-icon-inner">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                  <path d="M12 3L20 12L12 21L4 12Z" fill="#FFFFFF" fill-opacity="0.90"/>
+                  <path d="M12 6.5L16.5 12L12 17.5L7.5 12Z" fill="#1B75C9"/>
+                </svg>
+              </div>
+            </div>
+            <h1 class="game-title">Glass Horizon</h1>
+          </div>
+
+          <div class="actions">
+            <div class="play-btn-hero" title="Play (Hovered Aero Sapphire Glass)">
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M4 2.5v11L13.2 8z"/></svg>
+              <span>Play</span>
+            </div>
+            <div class="sec-btn" title="More">
+              <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>
+            </div>
+            <div class="sec-btn" title="Edit">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13l.9-3.4L11 2.5a1.5 1.5 0 0 1 2.1 0l.4.4a1.5 1.5 0 0 1 0 2.1L6.4 12.1z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-rule"></div>
+
+        <div class="content-cols">
+          <div class="main-pane">
+            <div>
+              <div class="section-heading">Screenshots</div>
+              <div class="shots-grid">
+                <!-- Original Frutiger-Aero vector scene 1: Glass Conservatory Dome -->
+                <div class="shot-card hovered">
+                  <div class="shot-img">
+                    <svg viewBox="0 0 190 104" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="s1bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1966B3"/><stop offset="60%" stop-color="#4BC4E8"/><stop offset="100%" stop-color="#9EF3D4"/></linearGradient>
+                      </defs>
+                      <rect width="190" height="104" fill="url(#s1bg)"/>
+                      <path d="M0 74 Q48 56 96 72 T190 68 L190 104 L0 104 Z" fill="#188C7E" fill-opacity="0.58"/>
+                      <path d="M52 72 A43 43 0 0 1 138 72 Z" fill="#FFFFFF" fill-opacity="0.34" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.5"/>
+                      <path d="M68 72 A27 36 0 0 1 122 72" fill="none" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="1.2"/>
+                      <circle cx="152" cy="24" r="14" fill="#FFFFFF" fill-opacity="0.35"/>
+                      <circle cx="34" cy="30" r="8" fill="#A6F5FF" fill-opacity="0.45"/>
+                    </svg>
+                  </div>
+                </div>
+                <!-- Original Frutiger-Aero vector scene 2: Skyway Arch -->
+                <div class="shot-card">
+                  <div class="shot-img">
+                    <svg viewBox="0 0 190 104" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="s2bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#164A85"/><stop offset="55%" stop-color="#489BE0"/><stop offset="100%" stop-color="#D6F1FF"/></linearGradient>
+                      </defs>
+                      <rect width="190" height="104" fill="url(#s2bg)"/>
+                      <path d="M-10 86 C50 38, 125 32, 200 72 L200 104 L-10 104 Z" fill="#FFFFFF" fill-opacity="0.24"/>
+                      <path d="M12 88 C62 42, 132 42, 182 88" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-opacity="0.82"/>
+                      <path d="M30 96 C70 60, 120 60, 165 96" fill="none" stroke="#7AE8FF" stroke-width="1.6" stroke-opacity="0.72"/>
+                      <circle cx="95" cy="30" r="12" fill="#FFFFFF" fill-opacity="0.42"/>
+                    </svg>
+                  </div>
+                </div>
+                <!-- Original Frutiger-Aero vector scene 3: Emerald Bay Beacon -->
+                <div class="shot-card">
+                  <div class="shot-img">
+                    <svg viewBox="0 0 190 104" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="s3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#145D6A"/><stop offset="55%" stop-color="#2EB5BE"/><stop offset="100%" stop-color="#9FF0C8"/></linearGradient>
+                      </defs>
+                      <rect width="190" height="104" fill="url(#s3bg)"/>
+                      <path d="M0 70 C55 62, 120 78, 190 66 L190 104 L0 104 Z" fill="#0F6B75" fill-opacity="0.62"/>
+                      <polygon points="84,72 95,22 106,72" fill="#FFFFFF" fill-opacity="0.62"/>
+                      <circle cx="95" cy="24" r="16" fill="#C4FFFF" fill-opacity="0.34"/>
+                      <circle cx="95" cy="24" r="6" fill="#FFFFFF" fill-opacity="0.88"/>
+                      <path d="M0 84 H190" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.2"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="desc-body">
+              <div class="section-heading">Description</div>
+              <p>Chart sun-drenched glass archipelagos across suspended skyways and translucent water gardens. Built around crisp momentum traversal, luminous reflection puzzles, and quiet acoustic soundscapes inspired by late-2000s desktop optimism.</p>
+              <p class="sub">Explore twelve floating conservatory districts, calibrate prismatic beacons to clear morning fog, and collect archive blueprints that unlock glide currents across the open bay.</p>
+            </div>
+
+            <div class="unofficial-note">Skyglass 7 — Unofficial community theme inspired by Windows Vista &amp; Windows 7 Aero Glass. No Microsoft assets or trademarks.</div>
+          </div>
+
+          <!-- Windows 7 Explorer Details Pane Metadata Card Right -->
+          <aside class="meta-pane" data-part="metadata">
+            <div class="meta-cmd-header">
+              <span>Game Details</span>
+              <span class="meta-cmd-dot"></span>
+            </div>
+            <div class="meta-body">
+              <div class="meta-row"><span class="meta-k">Completion</span><span class="meta-link">Playing</span></div>
+              <div class="meta-row"><span class="meta-k">Time Played</span><span class="meta-v">42h 18m</span></div>
+              <div class="meta-row"><span class="meta-k">Last Played</span><span class="meta-v">Yesterday</span></div>
+
+              <div class="meta-break"></div>
+
+              <div class="meta-row"><span class="meta-k">Community</span><span><span class="score-pill"><span class="score-bar"></span>94</span></span></div>
+              <div class="meta-row"><span class="meta-k">Critic Score</span><span><span class="score-pill"><span class="score-bar"></span>89</span></span></div>
+              <div class="meta-row"><span class="meta-k">User Score</span><span><span class="score-pill"><span class="score-bar amber"></span>82</span></span></div>
+
+              <div class="meta-break"></div>
+
+              <div class="meta-row"><span class="meta-k">Developer</span><span class="meta-link">Clearpane Studio</span></div>
+              <div class="meta-row"><span class="meta-k">Publisher</span><span class="meta-link">Harborlight Digital</span></div>
+              <div class="meta-row"><span class="meta-k">Release Date</span><span class="meta-link">Oct 22, 2009</span></div>
+
+              <div class="meta-break"></div>
+
+              <div class="meta-row">
+                <span class="meta-k">Platform</span>
+                <div class="chips"><span class="chip">PC (Windows)</span></div>
+              </div>
+              <div class="meta-row">
+                <span class="meta-k">Genres</span>
+                <div class="chips"><span class="chip hovered">Adventure</span><span class="chip">Puzzle</span></div>
+              </div>
+              <div class="meta-row">
+                <span class="meta-k">Features</span>
+                <div class="chips"><span class="chip">Single Player</span><span class="chip">Cloud Saves</span></div>
+              </div>
+
+              <div class="meta-break"></div>
+
+              <div class="meta-row"><span class="meta-k">Library</span><span class="meta-link">Local</span></div>
+              <div class="meta-row"><span class="meta-k">Install Size</span><span class="meta-v">6.42 GB</span></div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

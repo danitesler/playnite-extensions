@@ -515,6 +515,64 @@ def make_paint_glint(rng: np.random.Generator, w=256, h=96) -> Image.Image:
     return save_mask(alpha, "paint-glint.png")
 
 
+def make_panel_texture(rng: np.random.Generator, size=512) -> Image.Image:
+    """RAGE 2 PROJECTS / BASIC dark smoked-panel surface: fine perforated net + cloudy stains + crisp micro-scratches + dust."""
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+
+    # Fine industrial perforated metal-net base (subtle, tighter pitch 8px)
+    pitch = 8.0
+    row_idx = np.floor(y / (pitch * 0.5))
+    x_shift = (row_idx % 2) * (pitch * 0.5)
+    lx = ((x + x_shift) % pitch) - pitch * 0.5
+    ly = (y % (pitch * 0.5)) - pitch * 0.25
+    hole_dist = np.sqrt((lx / 2.15) ** 2 + (ly / 1.40) ** 2)
+    net_web = np.clip((hole_dist - 0.64) / 0.44, 0.0, 1.0)
+
+    # Rich smoky mottled dust/grime clouds (gives the weathered glass-over-metal look in PROJECTS)
+    cloud_lo = tileable_fbm(rng, size, octaves=(2, 4, 8, 16), weights=(0.45, 0.30, 0.16, 0.09))
+    cloud_hi = tileable_fbm(rng, size, octaves=(8, 16, 32, 64), weights=(0.38, 0.30, 0.20, 0.12))
+    smudge = np.clip((cloud_lo - 0.30) * 1.85, 0.0, 1.0) * (0.58 + 0.42 * cloud_hi)
+
+    # Diagonal & fine micro-scratches (signature weathered marks on RAGE 2 BASIC & PROJECTS panels)
+    scratch = Image.new("L", (size, size), 0)
+    d = ImageDraw.Draw(scratch)
+    for _ in range(95):
+        x0 = int(rng.integers(0, size))
+        y0 = int(rng.integers(0, size))
+        length = int(rng.integers(14, 92))
+        ang = rng.uniform(-0.85, 0.85)
+        x1 = int(x0 + length * np.cos(ang))
+        y1 = int(y0 + length * np.sin(ang))
+        val = int(rng.integers(55, 165))
+        for ox in (-size, 0, size):
+            for oy in (-size, 0, size):
+                d.line([(x0 + ox, y0 + oy), (x1 + ox, y1 + oy)], fill=val, width=1)
+    # Fine vertical/horizontal wear ticks
+    for _ in range(45):
+        x0 = int(rng.integers(0, size))
+        y0 = int(rng.integers(0, size))
+        dy = int(rng.integers(12, 48))
+        val = int(rng.integers(45, 115))
+        for oy in (-size, 0, size):
+            d.line([(x0, y0 + oy), (x0 + int(rng.integers(-4, 5)), y0 + dy + oy)], fill=val, width=1)
+    sc_arr = np.array(scratch, dtype=np.float32) / 255.0
+
+    # Fine mineral dust / sensor grain specks
+    dust = (rng.random((size, size)) > 0.94).astype(np.float32) * rng.uniform(0.18, 0.62, (size, size))
+    grain = rng.normal(0.0, 0.055, (size, size)).astype(np.float32)
+
+    combined = np.clip(
+        net_web * (0.26 + 0.34 * smudge)
+        + smudge * 0.44
+        + sc_arr * 0.42
+        + dust * 0.36
+        + grain,
+        0.0,
+        1.0,
+    )
+    return save_mask(combined * 255.0, "panel-texture.png")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--sheet", default="", help="Optional contact sheet output path (use scratch).")
@@ -524,6 +582,7 @@ def main():
     sprites = [
         ("datapad-mesh.png", make_datapad_mesh(rng), (76, 199, 173)),
         ("bg-stains.png", make_bg_stains(rng), (60, 166, 145)),
+        ("panel-texture.png", make_panel_texture(rng), (92, 204, 182)),
         ("grunge-header.png", make_grunge_header(rng), (185, 65, 130)),
         ("rough-border-row.png", make_rough_border_row(rng), (76, 199, 173)),
         ("rough-edge-h.png", make_rough_edge(rng, horizontal=True), (76, 199, 173)),

@@ -29,6 +29,55 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Grid Background="Transparent" SnapsToDevicePixels="True">
+                        <!-- Launching: a police light bar behind the slab, a blurred siren-blue band and then a red one sweeping across it from left to right. -->
+                        <Grid x:Name="SweepHost" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Grid x:Name="SweepBlue" Margin="-26,-20,-26,-20" Opacity="0.9" IsHitTestVisible="False">
+                                <Grid.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop x:Name="SweepBlueA" Color="#00000000" Offset="-0.75" />
+                                        <GradientStop x:Name="SweepBlueB" Color="#FF000000" Offset="-0.45" />
+                                        <GradientStop x:Name="SweepBlueC" Color="#00000000" Offset="-0.15" />
+                                    </LinearGradientBrush>
+                                </Grid.OpacityMask>
+                                <Border Margin="22,17,22,17" Background="{DynamicResource LocalRadarArmorBrightBrush}" CornerRadius="{DynamicResource ControlCornerRadius}">
+                                    <Border.Effect><BlurEffect Radius="16" KernelType="Gaussian" /></Border.Effect>
+                                </Border>
+                            </Grid>
+                            <Grid x:Name="SweepRed" Margin="-26,-20,-26,-20" Opacity="0.9" IsHitTestVisible="False">
+                                <Grid.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop x:Name="SweepRedA" Color="#00000000" Offset="-0.75" />
+                                        <GradientStop x:Name="SweepRedB" Color="#FF000000" Offset="-0.45" />
+                                        <GradientStop x:Name="SweepRedC" Color="#00000000" Offset="-0.15" />
+                                    </LinearGradientBrush>
+                                </Grid.OpacityMask>
+                                <Border Margin="22,17,22,17" Background="{DynamicResource LocalDangerTextBrush}" CornerRadius="{DynamicResource ControlCornerRadius}">
+                                    <Border.Effect><BlurEffect Radius="16" KernelType="Gaussian" /></Border.Effect>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                        <!-- Police car roof lamps behind the hovered slab: a siren-blue lamp blips at the left end, a red one at the right end, taking turns. Only while hovered. -->
+                        <Grid x:Name="BlipHost" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Grid Margin="-4,-3,-4,-3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.42*" />
+                                    <ColumnDefinition Width="0.16*" />
+                                    <ColumnDefinition Width="0.42*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="BlipBlue" Grid.Column="0" Background="{DynamicResource LocalRadarArmorBrightBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" Opacity="0">
+                                    <Border.Effect><BlurEffect Radius="16" KernelType="Gaussian" /></Border.Effect>
+                                </Border>
+                                <Border x:Name="BlipRed" Grid.Column="2" Background="{DynamicResource LocalDangerTextBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" Opacity="0">
+                                    <Border.Effect><BlurEffect Radius="16" KernelType="Gaussian" /></Border.Effect>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                        <!-- Joyride port: the slab lifts off a hard shadow on hover; the roof lamps and the launch light bar sit behind it. -->
+                        <Border x:Name="Shadow" Margin="3,3,-3,-3" Opacity="0" Background="{DynamicResource ShellBackgroundBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False" />
+                        <Grid x:Name="Face">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="FaceShift" X="0" Y="0" />
+                            </Grid.RenderTransform>
                         <!-- Subtle extending left/right amber crosshair ticks on hover -->
                         <Grid x:Name="HoverTicks" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
                             <Rectangle Width="8" Height="1" HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -93,11 +142,58 @@
                                 <StackPanel x:Name="PlayContent" Orientation="Horizontal"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Margin="{TemplateBinding Padding}">
-                                    <ContentControl x:Name="PlayGlyph" Width="13" Height="13" Margin="0,0,9,0"
-                                                    Content="{DynamicResource IconPlay}"
-                                                    ContentTemplate="{DynamicResource IconTemplate}"
-                                                    Foreground="{TemplateBinding Foreground}"
-                                                    VerticalAlignment="Center" IsHitTestVisible="False" />
+                                    <Grid x:Name="PlayGlyph" Width="13" Height="13" Margin="0,0,9,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <ContentControl x:Name="PlayArrow" Width="13" Height="13" Content="{DynamicResource IconPlay}"
+                                                        ContentTemplate="{DynamicResource IconTemplate}" Foreground="{TemplateBinding Foreground}"
+                                                        RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                                            <ContentControl.RenderTransform>
+                                                <TransformGroup>
+                                                    <ScaleTransform x:Name="PlayScale" ScaleX="1" ScaleY="1" />
+                                                    <RotateTransform x:Name="PlaySpin" Angle="0" />
+                                                </TransformGroup>
+                                            </ContentControl.RenderTransform>
+                                        </ContentControl>
+                                        <!-- Hover glyphs (scale 0 at rest, cycled by PlayGlyphLoop): GPS target reticle, GPS chevron, radar ping. -->
+                                        <Grid x:Name="ReticleLayer" Width="13" Height="13" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                                            <Grid.RenderTransform>
+                                                <TransformGroup>
+                                                    <ScaleTransform x:Name="ReticleScale" ScaleX="0" ScaleY="0" />
+                                                    <RotateTransform x:Name="ReticleSpin" Angle="0" />
+                                                </TransformGroup>
+                                            </Grid.RenderTransform>
+                                            <Rectangle Width="7" Height="7" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" />
+                                            <Path Data="M6.5,0 L6.5,3 M6.5,10 L6.5,13 M0,6.5 L3,6.5 M10,6.5 L13,6.5" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" />
+                                        </Grid>
+                                        <Grid x:Name="ChevronLayer" Width="13" Height="13" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                                            <Grid.RenderTransform>
+                                                <TransformGroup>
+                                                    <ScaleTransform x:Name="ChevronScale" ScaleX="0" ScaleY="0" />
+                                                    <RotateTransform x:Name="ChevronSpin" Angle="0" />
+                                                </TransformGroup>
+                                            </Grid.RenderTransform>
+                                            <Path Data="M6.5,0.5 L12.2,12.2 L6.5,9.2 L0.8,12.2 Z" Fill="{TemplateBinding Foreground}" />
+                                        </Grid>
+                                        <Grid x:Name="PingLayer" Width="13" Height="13" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                                            <Grid.RenderTransform>
+                                                <TransformGroup>
+                                                    <ScaleTransform x:Name="PingScale" ScaleX="0" ScaleY="0" />
+                                                    <RotateTransform x:Name="PingSpin" Angle="0" />
+                                                </TransformGroup>
+                                            </Grid.RenderTransform>
+                                            <Ellipse Width="12" Height="12" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" />
+                                            <Ellipse Width="4" Height="4" Fill="{TemplateBinding Foreground}" />
+                                        </Grid>
+                                        <!-- Launching and running: a radar dial with a sweeping needle. Spun by PlayLaunchSpin (fast) and PlayRunSpin (slow). -->
+                                        <Grid x:Name="Radar" Width="13" Height="13" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                                            <Grid.RenderTransform>
+                                                <RotateTransform x:Name="RadarSpin" Angle="0" />
+                                            </Grid.RenderTransform>
+                                            <Ellipse Width="12" Height="12" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" StrokeDashArray="1.4 0.9" />
+                                            <Path Data="M6.5,6.5 L6.5,1.4" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeEndLineCap="Round" />
+                                            <Path Data="M6.5,6.5 L10.6,8.9" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" Opacity="0.45" />
+                                            <Ellipse Width="3" Height="3" Fill="{TemplateBinding Foreground}" />
+                                        </Grid>
+                                    </Grid>
                                     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="True" />
                                 </StackPanel>
                             </Border>
@@ -112,6 +208,7 @@
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        IsHitTestVisible="False" />
                         </Grid>
+                    </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Tag" Value="ContextAction">
@@ -141,6 +238,149 @@
                                         <DoubleAnimation Storyboard.TargetName="HoverTicks" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
                                     </Storyboard>
                                 </BeginStoryboard>
+                                <BeginStoryboard Name="PlayLiftIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="X" To="-2" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="Y" To="-2" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="PlayGlyphLoop">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PlayScale" Storyboard.TargetProperty="ScaleX" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.1" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.7" Value="0" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:2.9" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PlayScale" Storyboard.TargetProperty="ScaleY" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.1" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.7" Value="0" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:2.9" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PlaySpin" Storyboard.TargetProperty="Angle" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.1" Value="90" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.7" Value="-120" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:2.9" Value="0"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ReticleScale" Storyboard.TargetProperty="ScaleX" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.1" Value="0" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.85" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.95" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ReticleScale" Storyboard.TargetProperty="ScaleY" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.1" Value="0" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.85" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.95" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ReticleSpin" Storyboard.TargetProperty="Angle" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="-120" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.1" Value="-120" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="0"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.85" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.95" Value="90" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="90" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ChevronScale" Storyboard.TargetProperty="ScaleX" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.95" Value="0" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:1.15" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.7" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.8" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ChevronScale" Storyboard.TargetProperty="ScaleY" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.95" Value="0" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:1.15" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.7" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.8" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ChevronSpin" Storyboard.TargetProperty="Angle" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="-120" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.95" Value="-120" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:1.15" Value="0"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.7" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.8" Value="90" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="90" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PingScale" Storyboard.TargetProperty="ScaleX" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.8" Value="0" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:2" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.6" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.7" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PingScale" Storyboard.TargetProperty="ScaleY" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.8" Value="0" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:2" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.6" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.7" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PingSpin" Storyboard.TargetProperty="Angle" Duration="0:0:3.6">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="-120" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.8" Value="-120" />
+                                            <EasingDoubleKeyFrame KeyTime="0:0:2" Value="0"><EasingDoubleKeyFrame.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.6" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.7" Value="90" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.6" Value="90" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="PlayBlipFadeIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BlipHost" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="BlipHost" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="PlayBlipLoop">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BlipBlue" Storyboard.TargetProperty="Opacity" Duration="0:0:1.2">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.03" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.13" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.16" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.24" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.27" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.37" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.4" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BlipRed" Storyboard.TargetProperty="Opacity" Duration="0:0:1.2">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.6" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.63" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.73" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.76" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.84" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.87" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.97" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
                             </MultiDataTrigger.EnterActions>
                             <MultiDataTrigger.ExitActions>
                                 <BeginStoryboard x:Name="PlayHoverOut">
@@ -155,6 +395,32 @@
                                         </ObjectAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </BeginStoryboard>
+                                <BeginStoryboard Name="PlayLiftOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.18" />
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.18" />
+                                        <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <RemoveStoryboard BeginStoryboardName="PlayGlyphLoop" />
+                                <BeginStoryboard Name="PlayBlipFadeOut">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="BlipHost" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BlipHost" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="PlayGlyphReturn">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="PlayScale" Storyboard.TargetProperty="ScaleX" From="0" To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="PlayScale" Storyboard.TargetProperty="ScaleY" From="0" To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><BackEase Amplitude="0.6" EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
                             </MultiDataTrigger.ExitActions>
                         </MultiDataTrigger>
                         <MultiDataTrigger>
@@ -165,6 +431,22 @@
                             </MultiDataTrigger.Conditions>
                             <Setter TargetName="PressedPlate" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PressedPlate" Property="Opacity" Value="1" />
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard Name="PlayPressIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="X" To="3" Duration="0:0:0.09" />
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="Y" To="3" Duration="0:0:0.09" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard Name="PlayPressOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.18" />
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.ExitActions>
                         </MultiDataTrigger>
 
                         <!-- RunningMarkRoom left="0" right="34" -->
@@ -176,6 +458,10 @@
                             <Setter TargetName="PlateMapEtch" Property="Opacity" Value="0.08" />
                             <Setter TargetName="RunningBreath" Property="Visibility" Value="Visible" />
                             <Setter TargetName="RunningScan" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SweepHost" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SweepHost" Property="Opacity" Value="1" />
+                            <Setter TargetName="PlayArrow" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Radar" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PlayRoom" Property="Padding" Value="0,0,34,0" />
                             <Setter TargetName="CancelLabel" Property="Margin" Value="0,0,34,0" />
                             <DataTrigger.EnterActions>
@@ -201,13 +487,59 @@
                                         </DoubleAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </BeginStoryboard>
+                                <BeginStoryboard Name="PlayLaunchSweep">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepBlueA" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.75" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.55" Value="1.15" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.15" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepBlueB" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.45" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.55" Value="1.45" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.45" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepBlueC" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.15" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.55" Value="1.75" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.75" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepRedA" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.75" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.6" Value="-0.75" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.15" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.15" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepRedB" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.45" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.6" Value="-0.45" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.45" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.45" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepRedC" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.15" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.6" Value="-0.15" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.75" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.75" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="PlayLaunchSpin">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="RadarSpin" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:0.4" />
+                                    </Storyboard>
+                                </BeginStoryboard>
                             </DataTrigger.EnterActions>
                             <DataTrigger.ExitActions>
                                 <RemoveStoryboard BeginStoryboardName="PlayLaunchingMotion" />
+                                <RemoveStoryboard BeginStoryboardName="PlayLaunchSweep" />
+                                <RemoveStoryboard BeginStoryboardName="PlayLaunchSpin" />
                             </DataTrigger.ExitActions>
                         </DataTrigger>
 
                         <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                            <Setter TargetName="PlayArrow" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Radar" Property="Visibility" Value="Visible" />
                             <Setter TargetName="HoverPlate" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="HoverTicks" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="LeftRail" Property="Fill" Value="{DynamicResource LocalRadarArmorBrightBrush}" />
@@ -228,9 +560,15 @@
                                         </DoubleAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </BeginStoryboard>
+                                <BeginStoryboard Name="PlayRunSpin">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="RadarSpin" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:2.6" />
+                                    </Storyboard>
+                                </BeginStoryboard>
                             </DataTrigger.EnterActions>
                             <DataTrigger.ExitActions>
                                 <RemoveStoryboard BeginStoryboardName="PlayRunningBreath" />
+                                <RemoveStoryboard BeginStoryboardName="PlayRunSpin" />
                             </DataTrigger.ExitActions>
                         </DataTrigger>
 

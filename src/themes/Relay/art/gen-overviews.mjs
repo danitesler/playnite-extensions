@@ -19,7 +19,8 @@ import {
 const out = resolveThemeSrcDir(import.meta.url);
 
 const fieldOptions = {
-  margin: '0,8',
+  margin: '0,4',
+  captionFontSize: 'FontSize',
   captionStackMargin: '0,2,0,0',
   valueOptions: { scoreWrap: false },
 };
@@ -28,19 +29,28 @@ const fieldOptions = {
 // rim, a faint copper rim bloom, the orange "+" marker on its top-right and a short lime tick along its top-left edge.
 // The padded Border keeps the content width at the pane width; the plate behind it draws the frame.
 const pane = (widthKey, padding) => `<Grid Grid.Column="2" VerticalAlignment="Top">
-    <Control Template="{DynamicResource GlowFrameTemplate}" Focusable="False" IsTabStop="False" IsHitTestVisible="False" Margin="-28" Opacity="0.16"
-             Foreground="{DynamicResource FrameBrush}" />
+    <Control Template="{DynamicResource GlowFrameTemplate}" Focusable="False" IsTabStop="False" IsHitTestVisible="False" Margin="-28" Opacity="0.3"
+             Foreground="{DynamicResource HighlightGlyphBrush}" />
     <Control Template="{DynamicResource ChamferTemplate}" Focusable="False" IsTabStop="False" IsHitTestVisible="False" Padding="12"
              Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource FrameBrush}" />
     <Border Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="${padding}">
         <StackPanel Width="{DynamicResource ${widthKey}}">
             <Grid ClipToBounds="True">
-                <StackPanel Margin="0,-33,0,-8">
-${indent(META_GROUPS.map(g => metadataGroup(g, 'stack', { fieldOptions })).join('\n'), 20)}
+                <StackPanel Margin="0,-21,0,-4">
+${indent(META_GROUPS.map(g => metadataGroup(g, 'stack', { fieldOptions, margin: '0,8,0,0', padding: '0,8,0,0' })).join('\n'), 20)}
                 </StackPanel>
             </Grid>
         </StackPanel>
     </Border>
+    <!-- Lit spine: a lime light bar on the left edge with a soft halo, and a lit/unlit segment row on the foot (the empty state's shield bar). -->
+    <Rectangle Width="9" Height="64" Margin="-3,26,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{DynamicResource HighlightGlyphBrush}" Opacity="0.14" IsHitTestVisible="False" />
+    <Rectangle Width="3" Height="64" Margin="0,26,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{DynamicResource HighlightGlyphBrush}" IsHitTestVisible="False" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,8" IsHitTestVisible="False">
+        <Path Data="F1M3,0H12L9,8H0Z" Margin="0,0,3,0" Fill="{DynamicResource HighlightGlyphBrush}" />
+        <Path Data="F1M3,0H12L9,8H0Z" Margin="0,0,3,0" Fill="{DynamicResource HighlightGlyphBrush}" Opacity="0.6" />
+        <Path Data="F1M3,0H12L9,8H0Z" Margin="0,0,3,0" Fill="{DynamicResource SlotBorderBrush}" />
+        <Path Data="F1M3,0H12L9,8H0Z" Margin="0,0,3,0" Fill="{DynamicResource SlotBorderBrush}" />
+    </StackPanel>
     <Path Data="F1M0,0H44L41,3H0Z" Margin="16,-1,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{DynamicResource GlyphBrush}" IsHitTestVisible="False" />
     <Path Data="{DynamicResource IconAdd}" Width="9" Height="9" Stretch="Fill" Margin="0,7,7,0" HorizontalAlignment="Right" VerticalAlignment="Top"
           Fill="{DynamicResource HeadingMarkerBrush}" IsHitTestVisible="False" />
@@ -140,9 +150,10 @@ const fade = (times, dur = 3) => `<DoubleAnimationUsingKeyFrames Storyboard.Targ
 ${times.map(([t, v]) => `    <LinearDoubleKeyFrame KeyTime="0:0:${t}" Value="${v}" />`).join('\n')}
 </DoubleAnimationUsingKeyFrames>`;
 
+
 const seg = (margin = '0,0,3,0') => `<Path Data="F1M3,0H12L9,8H0Z" Margin="${margin}" Fill="{DynamicResource SlotBorderBrush}" />`;
 
-// Empty state: a codex panel waiting for a target. The mass relay (EmptyGameIcon) breathes inside targeting brackets
+// Empty state: a codex panel waiting for a target. The relay beacon (EmptyGameIcon, hex core) breathes while its two orbit sets (LocalEmptyOrbitA/B) chase-light inside targeting brackets
 // while a scan line sweeps the panel, and a lit segment runs along a shield bar underneath. Plain properties only.
 const empty = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeight, ElementName=PART_ScrollViewHost}">
     <Grid.Style>
@@ -157,10 +168,13 @@ const empty = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeight, El
     </Grid.Style>
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40">
         <Grid Width="200" Height="168" HorizontalAlignment="Center">
-            <Control Template="{DynamicResource ChamferTemplate}" Focusable="False" IsTabStop="False" Padding="14"
-                     Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource FrameBrush}" />
-            <Control Template="{DynamicResource CornerMarksTemplate}" Focusable="False" IsTabStop="False" Margin="22" Foreground="{DynamicResource HighlightGlyphBrush}" />
             <Canvas Width="64" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Path Data="{DynamicResource LocalEmptyOrbitA}" Fill="{DynamicResource HighlightGlyphBrush}" Opacity="0.9">
+${indent(idle('Path', 'OrbitChaseA', fade([['0', 1], ['1.2', 0.18], ['2.4', 1]], 2.4)), 20)}
+                </Path>
+                <Path Data="{DynamicResource LocalEmptyOrbitB}" Fill="{DynamicResource HighlightGlyphBrush}" Opacity="0.9">
+${indent(idle('Path', 'OrbitChaseB', fade([['0', 0.18], ['1.2', 1], ['2.4', 0.18]], 2.4)), 20)}
+                </Path>
                 <Path Data="{DynamicResource EmptyGameIcon}" Fill="{DynamicResource GlyphBrush}">
 ${indent(idle('Path', 'RelayPulse', fade([['0', 1], ['1.5', 0.55], ['3', 1]])), 20)}
                 </Path>

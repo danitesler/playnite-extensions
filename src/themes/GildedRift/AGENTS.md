@@ -58,7 +58,7 @@ Keep the ThemeModifier Edit constants list focused on main backgrounds, button f
 | File | What it draws |
 |------|---------------|
 | `Views/Sidebar.xaml`, `CustomControls/SidebarItem.xaml` | 44px void rail with a double gold edge; the main menu is a 32px diamond ring holding the winged-gem mark; the current item has a gold notch on the rail edge and a gold wash |
-| `Views/TopPanel.xaml`, `CustomControls/TopPanelItem.xaml`, `SearchBox.xaml` | 52px navy bar closed by a gold hairline with a keystone diamond; search, filter, sorting, icon-only view switches; toggled cells are bronze with a gold underline; the filter mark is a gold diamond; the notification count is a teal disc |
+| `Views/TopPanel.xaml`, `CustomControls/TopPanelItem.xaml`, `SearchBox.xaml` | 52px navy bar closed by a gold hairline with a keystone diamond; search, filter, sorting, icon-only view switches; toggled cells are bronze with a gold underline; the filter mark is a gold diamond; the notification count is a teal disc; right-end progress capsule (navy well with a gold hairline, gold keystone diamond with a glinting core, n/m count, foot meter) |
 | `Views/Library.xaml`, `LibraryGridView.xaml`, `LibraryDetailsView.xaml`, `FilterPanelView.xaml` | Flat library layer, window-art layer per the shared Window background rules, grid details width mechanism per the shared rules |
 | `DerivedStyles/MainWindowStyle.xaml`, `WindowBarButton.xaml` | Hairline frame, caption buttons with a blood-red close hover |
 | `DerivedStyles/StandardWindowStyle.xaml` | 40px band: diamond-ring crest, title in Cinzel, centred wings flourish over a gold rule |

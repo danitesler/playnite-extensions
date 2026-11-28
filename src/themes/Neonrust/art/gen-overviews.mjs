@@ -47,21 +47,14 @@ const fieldOptions = {
 // Negative top margin hides the first group's break cleanly: group margin (8) + break (10 + 6) + field margin (6) = 30.
 const groupBreak = `<Control Template="{DynamicResource DividerTemplate}" Focusable="False" IsTabStop="False" IsHitTestVisible="False" Margin="0,0,0,6" />`;
 
-// WINGSTICK / CROSS rough-etched Ranger teal dossier with metal-net stains & bruised magenta-plum header glow (PROJECT DAGGER)
+// WINGSTICK / CROSS / PROJECTS rough-etched Ranger teal dossier with scratched stained texture & bruised magenta header glow
 const pane = (widthKey, padding) => `<Border Grid.Column="2" VerticalAlignment="Top" Margin="0,0,0,8"
-        Background="{DynamicResource ShellBackgroundBrush}"
+        Background="{DynamicResource PopupBackgroundBrush}"
         BorderBrush="Transparent" BorderThickness="0"
         CornerRadius="{DynamicResource ControlCornerRadius}">
     <Grid>
-        <Grid ClipToBounds="True" IsHitTestVisible="False">
-            <Rectangle Fill="{DynamicResource GlyphBrush}" Opacity="0.11"
-                       OpacityMask="{DynamicResource LocalDatapadMeshMask}" />
-            <Rectangle Fill="{DynamicResource ScrimBrush}" Opacity="0.24"
-                       OpacityMask="{DynamicResource LocalBgStainsMask}" />
-            <Rectangle Width="240" Height="96" HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                       Margin="-28,0,0,-32" Fill="{DynamicResource GlyphBrush}" Opacity="0.14"
-                       OpacityMask="{DynamicResource LocalSprayHaloMask}" />
-        </Grid>
+        <Control Template="{DynamicResource LocalNeonrustPanelTextureTemplate}"
+                 Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
         <DockPanel>
             <!-- Bruised magenta-plum scratched cap bar with atmospheric PROJECT DAGGER title glow -->
             <Border DockPanel.Dock="Top" Height="38" Background="{DynamicResource HeaderBandBrush}"
@@ -101,56 +94,76 @@ ${indent(META_GROUPS.map(g => metadataGroup(g, 'stack', { margin: '0,8,0,0', pad
     </Grid>
 </Border>`;
 
-// Subtle datapad mesh + corner glows (collapses when ShowBackgroundImageOnWindow is True)
-const pageBackdrop = `<Control Template="{DynamicResource LocalNeonrustBackdropTemplate}" IsHitTestVisible="False" Focusable="False">
-    <Control.Style>
-        <Style TargetType="Control">
-            <Style.Triggers>
-                <DataTrigger Binding="{Settings ShowBackgroundImageOnWindow}" Value="True">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-    </Control.Style>
-</Control>`;
+// Transparent PageRoot so Library.xaml's single continuous backdrop spans seamlessly across game list + overview
+// (retains ShowBackgroundImageOnWindow trigger for WindowBackground contract).
+const transparentPageRootStyle = `<Grid.Style>
+    <Style TargetType="Grid">
+        <Setter Property="Background" Value="Transparent" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Settings ShowBackgroundImageOnWindow}" Value="True">
+                <Setter Property="Background" Value="Transparent" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</Grid.Style>`;
 
-// Hero Banner: fades into petrol ground over a crisp 1px teal horizon rule + hot-magenta/yellow lead streak
+// Hero Banner: smooth S-curve alpha feather directly into the perforated metal-net & stained backdrop (zero seam)
 const hero = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
 ${indent(heroVisibilityStyle(), 4)}
     <Grid.CacheMode>
         <BitmapCache />
     </Grid.CacheMode>
+    <Grid.OpacityMask>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FF000000" Offset="0" />
+            <GradientStop Color="#FA000000" Offset="0.26" />
+            <GradientStop Color="#BD000000" Offset="0.52" />
+            <GradientStop Color="#54000000" Offset="0.76" />
+            <GradientStop Color="#16000000" Offset="0.90" />
+            <GradientStop Color="#00000000" Offset="1" />
+        </LinearGradientBrush>
+    </Grid.OpacityMask>
     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
 ${indent(bannerDarkeningFloor(), 4)}
-    <Rectangle Fill="{DynamicResource GameOverviewBackgroundBrush}">
-        <Rectangle.OpacityMask>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#00000000" Offset="0.22" />
-                <GradientStop Color="#7A000000" Offset="0.62" />
-                <GradientStop Color="#FF000000" Offset="1" />
-            </LinearGradientBrush>
-        </Rectangle.OpacityMask>
-    </Rectangle>
 </Grid>`;
 
-// Title & Icon: glowing Ranger icon + bold Solar Acid Yellow Chakra Petch display name over RAGE 2 rising magenta title glow (CROSS)
+// Title & Icon: glowing Ranger icon + bold Solar Acid Yellow title over RAGE 2 LILY PROWLEY rising glow & tapered hairline
 const titleBody = (fontSize) => `<Grid DockPanel.Dock="Left" Margin="0,0,14,0" VerticalAlignment="Center">
     <Rectangle Margin="-12" Fill="{DynamicResource GlyphBrush}" Opacity="0.46"
                OpacityMask="{DynamicResource LocalItemGlowMask}" IsHitTestVisible="False" />
     <Image x:Name="PART_ImageIcon" MaxWidth="44" MaxHeight="44" VerticalAlignment="Center"
            RenderOptions.BitmapScalingMode="Fant" Stretch="Uniform" />
 </Grid>
-<Grid VerticalAlignment="Center">
-    <!-- Atmospheric magenta-crimson rising luminescence behind the game title (like CROSS / WASTELAND CELEBRITY) -->
-    <Rectangle Margin="-12,-6,-18,-4" Fill="{DynamicResource BeamBrush}" Opacity="0.38"
+<Grid HorizontalAlignment="Left" VerticalAlignment="Center">
+    <!-- Atmospheric magenta-rose luminescence rising from the underline behind the title text (LILY PROWLEY) -->
+    <Rectangle Margin="-10,-10,-28,2" Fill="{DynamicResource BeamBrush}" Opacity="0.48"
                OpacityMask="{DynamicResource LocalTitleGlowMask}" IsHitTestVisible="False" />
     <StackPanel VerticalAlignment="Center">
         <TextBlock x:Name="PART_TextDisplayName" VerticalAlignment="Center"
                    FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="Bold" FontSize="${fontSize}"
                    Foreground="{DynamicResource HeadingForegroundBrush}" TextWrapping="Wrap" />
-        <Rectangle Height="4" Margin="0,4,0,0" HorizontalAlignment="Stretch"
-                   Fill="{DynamicResource HeadingMarkerBrush}" Opacity="0.72"
-                   OpacityMask="{DynamicResource LocalRoughEdgeHMask}" IsHitTestVisible="False" />
+        <!-- Tight LILY PROWLEY glowing gold-to-magenta hairline fading smoothly to the right -->
+        <Grid Height="5" Margin="0,2,-24,0" HorizontalAlignment="Stretch" IsHitTestVisible="False">
+            <Rectangle Height="5" VerticalAlignment="Center" Fill="{DynamicResource BeamBrush}" Opacity="0.52">
+                <Rectangle.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#CC000000" Offset="0" />
+                        <GradientStop Color="#99000000" Offset="0.55" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.OpacityMask>
+            </Rectangle>
+            <Rectangle Height="1.5" VerticalAlignment="Center" Fill="{DynamicResource GiltHotBrush}">
+                <Rectangle.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#FF000000" Offset="0" />
+                        <GradientStop Color="#E8000000" Offset="0.52" />
+                        <GradientStop Color="#66000000" Offset="0.80" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.OpacityMask>
+            </Rectangle>
+        </Grid>
     </StackPanel>
 </Grid>`;
 
@@ -303,8 +316,7 @@ const details = `<!--
                 <ControlTemplate TargetType="DetailsViewGameOverview">
                     <ScrollViewer x:Name="PART_ScrollViewHost" Visibility="Visible" Style="{DynamicResource DetailsScrollViewer}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <Grid x:Name="PageRoot" UseLayoutRounding="True">
-${indent(pageRootStyle(), 28)}
-${indent(pageBackdrop, 28)}
+${indent(transparentPageRootStyle, 28)}
 ${indent(hero, 28)}
                             <StackPanel Margin="24,0,24,24">
 ${indent(hideWhenEmpty, 32)}
@@ -392,8 +404,7 @@ const grid = `<!--
                         <Grid>
                             <ScrollViewer CanContentScroll="False" x:Name="PART_ScrollViewHost" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                 <Grid x:Name="PageRoot" UseLayoutRounding="True">
-${indent(pageRootStyle(), 36)}
-${indent(pageBackdrop, 36)}
+${indent(transparentPageRootStyle, 36)}
 ${indent(hero, 36)}
                                     <StackPanel Panel.ZIndex="2" Margin="20,0,20,24">
 ${indent(hideWhenEmpty, 40)}

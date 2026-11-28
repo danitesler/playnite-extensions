@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8" />
+<title>Enginecrash — Details View Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: var(--rc-mat-ground);
+    color: var(--rc-ink-white);
+    font-family: var(--rc-font-body);
+    font-size: 14px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Continuous concrete cutting-mat workbench backdrop (Views/Library.xaml) */
+  .app {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    display: flex;
+    background: var(--rc-mat-ground);
+    overflow: hidden;
+  }
+  .workbench-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .fx-light {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 66% 62% at 60% 48%, var(--rc-mat-light) 0%, var(--rc-mat-ground) 56%, var(--rc-mat-deep) 100%);
+  }
+  .fx-grid {
+    position: absolute;
+    inset: 0;
+    background: var(--rc-mat-grid);
+    opacity: 0.42;
+    -webkit-mask: url("../src/Images/fx/cutting-mat-grid.png") repeat 0 0 / 256px 256px;
+    mask: url("../src/Images/fx/cutting-mat-grid.png") repeat 0 0 / 256px 256px;
+  }
+  .fx-scratches {
+    position: absolute;
+    inset: 0;
+    background: var(--rc-ink-white);
+    opacity: 0.24;
+    -webkit-mask: url("../src/Images/fx/mat-scratches.png") repeat 0 0 / 512px 512px;
+    mask: url("../src/Images/fx/mat-scratches.png") repeat 0 0 / 512px 512px;
+  }
+  .fx-vignette {
+    position: absolute;
+    inset: 0;
+    background: var(--rc-sprue-void);
+    opacity: 0.26;
+    -webkit-mask: url("../src/Images/fx/workbench-vignette.png") no-repeat 0 0 / 100% 100%;
+    mask: url("../src/Images/fx/workbench-vignette.png") no-repeat 0 0 / 100% 100%;
+  }
+  /* Bottom-right MotorStorm: RC ink splatter lives ON the cutting mat behind cards (z-index: 1) */
+  .fx-corner-splat {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 320px;
+    height: 220px;
+    background: var(--rc-sprue-void);
+    opacity: 0.9;
+    -webkit-mask: url("../src/Images/fx/ink-splatter-corner.png") no-repeat right bottom / 320px 220px;
+    mask: url("../src/Images/fx/ink-splatter-corner.png") no-repeat right bottom / 320px 220px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Left 44px compact sidebar rail (Views/Sidebar.xaml) */
+  .sidebar {
+    position: relative;
+    z-index: 5;
+    width: 44px;
+    height: 720px;
+    background: var(--rc-sprue-black);
+    border-right: 1px solid var(--rc-sprue-rim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .sidebar::after {
+    content: "";
+    position: absolute;
+    top: 50px;
+    right: -13px;
+    width: 14px;
+    bottom: 0;
+    background: var(--rc-sprue-void);
+    opacity: 0.94;
+    -webkit-mask: url("../src/Images/fx/ink-splatter-v.png") repeat-y 0 0 / 14px 512px;
+    mask: url("../src/Images/fx/ink-splatter-v.png") repeat-y 0 0 / 14px 512px;
+    pointer-events: none;
+  }
+  .main-menu-btn {
+    width: 44px;
+    height: 50px;
+    background: var(--rc-sprue-void);
+    border-bottom: 2px solid var(--rc-amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .rail-items {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 44px;
+  }
+  .rail-item {
+    position: relative;
+    width: 44px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rc-ink-muted);
+  }
+  .rail-item.active {
+    color: var(--rc-amber);
+  }
+  .rail-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    background: var(--rc-amber);
+    border-radius: 0 2px 2px 0;
+  }
+  .rail-item.active .rail-plate {
+    background: var(--rc-sprue-raised);
+    border: 1px solid var(--rc-sprue-rim);
+  }
+  .rail-plate {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--rc-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rail-foot {
+    margin-top: auto;
+    margin-bottom: 12px;
+    width: 24px;
+    height: 10px;
+    background: var(--rc-ink-muted);
+    opacity: 0.5;
+    -webkit-mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 64px 16px;
+    mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 64px 16px;
+  }
+
+  /* Main right column (Top bar + Library split) */
+  .main-col {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 720px;
+  }
+
+  /* 50px Matte-Black Ink-Splatter Top Panel (Views/TopPanel.xaml) */
+  .top-panel {
+    position: relative;
+    z-index: 5;
+    height: 50px;
+    background: var(--rc-sprue-black);
+    border-bottom: 1px solid var(--rc-sprue-rim);
+    display: flex;
+    align-items: center;
+    padding: 0 0 0 12px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .top-panel::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 256px;
+    height: 2px;
+    background: var(--rc-amber);
+    z-index: 3;
+  }
+  .top-panel::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -14px;
+    height: 15px;
+    background: var(--rc-sprue-void);
+    opacity: 0.96;
+    -webkit-mask: url("../src/Images/fx/ink-splatter-h.png") repeat-x 0 0 / 512px 15px;
+    mask: url("../src/Images/fx/ink-splatter-h.png") repeat-x 0 0 / 512px 15px;
+    pointer-events: none;
+  }
+
+  /* Search box (PART_TextMainSearch) */
+  .search-box {
+    position: relative;
+    width: 244px;
+    height: 32px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-sprue-rim);
+    border-radius: var(--rc-radius-md);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .search-box::before,
+  .search-box::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    width: 2px;
+    height: 6px;
+    background: var(--rc-amber);
+  }
+  .search-box::before { left: 0; }
+  .search-box::after { right: 0; }
+  .search-box .search-focus-line {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 0;
+    height: 2px;
+    background: var(--rc-amber);
+  }
+  .search-text {
+    font-size: 13px;
+    color: var(--rc-ink-white);
+    flex: 1;
+  }
+
+  /* Filter toggle (PART_ToggleFilter) with Signal-Orange teardrop pin */
+  .tb-btn {
+    position: relative;
+    width: 34px;
+    height: 32px;
+    background: var(--rc-sprue-plate);
+    border: 1px solid var(--rc-sprue-rim);
+    border-radius: var(--rc-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rc-ink-white);
+  }
+  .tb-btn.active {
+    background: var(--rc-amber);
+    border-color: var(--rc-amber-hot);
+    color: var(--rc-ink-dark);
+  }
+  .filter-pin {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 8px;
+    height: 10px;
+  }
+
+  /* PART_PanelMainItems: Sorting first, then Group, View Settings, icon-only View switches */
+  .main-items {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+  }
+  .tb-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--rc-sprue-rim);
+    margin: 0 4px;
+  }
+
+  /* Right-aligned Top Bar ProgressCapsule (204x32) */
+  .top-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 50px;
+  }
+  .progress-capsule {
+    position: relative;
+    width: 204px;
+    height: 32px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-hud-silver);
+    border-radius: var(--rc-radius-md);
+    display: flex;
+    align-items: center;
+    padding: 0 4px 2px 8px;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .gantry-mini {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .gantry-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--rc-sprue-rim);
+  }
+  .gantry-dot.lit { background: var(--rc-amber); }
+  .gantry-dot.lit2 { background: var(--rc-amber-hot); }
+  .prog-label {
+    font-size: 12px;
+    color: var(--rc-ink-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .prog-count {
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--rc-amber);
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+  }
+  .prog-cancel {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--rc-radius-sm);
+    background: var(--rc-sprue-raised);
+    border: 1px solid var(--rc-sprue-rim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rc-ink-muted);
+    flex-shrink: 0;
+  }
+  .prog-meter {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--rc-sprue-raised);
+  }
+  .prog-meter-fill {
+    width: 44%;
+    height: 100%;
+    background: var(--rc-amber);
+  }
+
+  /* Window caption buttons */
+  .win-controls {
+    display: flex;
+    height: 50px;
+    margin-left: 4px;
+  }
+  .win-btn {
+    width: 42px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rc-ink-muted);
+  }
+
+  /* Library Workspace: Game List + Game Page */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Left Game List (data-part="game-list", darker veil over continuous full-width cutting mat) */
+  .game-list {
+    width: 256px;
+    padding: 16px 10px 12px 14px;
+    background: var(--rc-nav-shade);
+    border-right: 1px solid var(--rc-mat-divider);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .list-group-hdr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 4px 5px;
+  }
+  .list-group-pill {
+    background: var(--rc-sprue-black);
+    border-radius: var(--rc-radius-sm);
+    padding: 1px 8px;
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--rc-ink-white);
+  }
+  .list-group-hdr::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--rc-sprue-void);
+    border-radius: 1px;
+  }
+  .game-row {
+    position: relative;
+    height: 33px;
+    border-radius: var(--rc-radius-md);
+    display: flex;
+    align-items: center;
+    padding: 0 9px;
+    gap: 9px;
+    color: var(--rc-ink-white);
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid transparent;
+  }
+  .game-row .g-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    border: 1.5px solid var(--rc-sprue-void);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: var(--rc-font-heading);
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+  /* Vibrant miniature RC box-art swatches (echoing 01-main-menu-hub COLLECTION vehicles) */
+  .gi-amber { background: #D89412; color: var(--rc-ink-dark); }
+  .gi-blue  { background: #1F57A6; color: var(--rc-ink-white); }
+  .gi-green { background: #308840; color: var(--rc-ink-white); }
+  .gi-red   { background: #B83324; color: var(--rc-ink-white); }
+  .gi-org   { background: #D45F1A; color: var(--rc-ink-white); }
+  .gi-teal  { background: #1E6D75; color: var(--rc-ink-white); }
+  .gi-slate { background: var(--rc-sprue-plate); color: var(--rc-ink-white); }
+
+  .game-row .g-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  /* Hovered row: matte-black molded capsule + hover Play icon */
+  .game-row.hovered {
+    background: var(--rc-sprue-plate);
+    border-color: var(--rc-sprue-rim);
+    padding-left: 11px;
+  }
+  .game-row.hovered .hover-play {
+    color: var(--rc-ink-white);
+    opacity: 0.9;
+    display: flex;
+    align-items: center;
+  }
+  /* Selected row: solid jet-black sprue capsule, 3px Amber left gate, checkered tail, Amber text (02/03) */
+  .game-row.selected {
+    background: var(--rc-sprue-void);
+    border-color: var(--rc-sprue-rim);
+    color: var(--rc-amber);
+    font-weight: 600;
+    padding-left: 12px;
+    overflow: hidden;
+  }
+  .game-row.selected::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 3px;
+    background: var(--rc-amber);
+    border-radius: 0 2px 2px 0;
+  }
+  .game-row.selected::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 78px;
+    background: var(--rc-amber);
+    opacity: 0.16;
+    -webkit-mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 96px 34px;
+    mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 96px 34px;
+  }
+  /* Running game row: Racing Stage Emerald frame + 3-lamp start gantry mark */
+  .game-row.running {
+    background: rgba(56, 168, 76, 0.22);
+    border: 1.5px solid var(--rc-green-stage);
+    padding-right: 44px;
+    overflow: hidden;
+  }
+  .game-row.running .run-foot {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 0;
+    height: 2px;
+    background: var(--rc-green-stage);
+  }
+  .game-row.running .run-gantry {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 5px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-green-stage);
+    border-radius: 3px;
+  }
+  .run-lamp {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--rc-green-bright);
+  }
+
+  /* Right Game Page (data-part="game-page") */
+  .game-page {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Hero Banner — Molded RC Kit Box-Art Frame (thick matte-black outer sprue rim, crisp white inner hairline) */
+  .hero-sprue {
+    position: relative;
+    margin: 14px 18px 0 18px;
+    padding: 4px;
+    border-radius: var(--rc-radius-xl);
+    border: 4px solid var(--rc-sprue-void);
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .hero-sprue .gate-h {
+    position: absolute;
+    width: 5px;
+    height: 6px;
+    background: var(--rc-sprue-void);
+    z-index: 3;
+  }
+  .hero-sprue .gt1 { top: -1px; left: 96px; }
+  .hero-sprue .gt2 { top: -1px; right: 96px; }
+  .hero-sprue .gb1 { bottom: -1px; left: 96px; }
+  .hero-sprue .gb2 { bottom: -1px; right: 96px; }
+
+  .hero-wrap {
+    position: relative;
+    height: 196px;
+    border-radius: var(--rc-radius-md);
+    background: var(--rc-sprue-void);
+    border: 1.5px solid var(--rc-hud-silver);
+    overflow: hidden;
+  }
+  .hero-art {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-art svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11,12,13,0.06) 0%, rgba(16,18,17,0.34) 48%, rgba(8,9,10,0.92) 100%);
+  }
+  .hero-splat-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12px;
+    background: var(--rc-sprue-void);
+    -webkit-mask: url("../src/Images/fx/ink-splatter-h.png") repeat-x 0 0 / 512px 12px;
+    mask: url("../src/Images/fx/ink-splatter-h.png") repeat-x 0 0 / 512px 12px;
+    transform: scaleY(-1);
+  }
+
+  /* Header overlay at foot of Hero Banner: Icon + Title + Hero Focal Play CTA + More/Edit */
+  .hero-header {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .title-cluster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .game-badge-icon {
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .game-title {
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.05;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, var(--rc-logo-gold-top) 0%, var(--rc-amber) 52%, var(--rc-logo-gold-bot) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transform: skewX(-11deg);
+    transform-origin: left center;
+    filter: drop-shadow(2px 2px 0 var(--rc-sprue-void)) drop-shadow(0 2px 5px var(--rc-sprue-void));
+  }
+
+  /* HERO FOCAL PIECE 1: Molded Sprue-Collared Play CTA (staged in HOVERED END STATE) + 40x40 More / Edit */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .play-sprue-collar {
+    position: relative;
+    padding: 4px;
+    border-radius: var(--rc-radius-lg);
+    background: transparent;
+    border: 4px solid var(--rc-sprue-void);
+  }
+  /* 4 molded plastic sprue gates bridging outer collar to Play slab */
+  .play-sprue-collar .gate {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--rc-sprue-void);
+    z-index: 2;
+  }
+  .play-sprue-collar .g-tl { top: -1px; left: 26px; }
+  .play-sprue-collar .g-tr { top: -1px; right: 26px; }
+  .play-sprue-collar .g-bl { bottom: -1px; left: 26px; }
+  .play-sprue-collar .g-br { bottom: -1px; right: 26px; }
+
+  .play-btn-hovered {
+    position: relative;
+    height: 40px;
+    min-width: 148px;
+    padding: 0 22px;
+    border-radius: var(--rc-radius-md);
+    background: var(--rc-amber-hot);
+    border: 1px solid var(--rc-ink-white);
+    color: var(--rc-ink-dark);
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+    transform: translateX(1px);
+  }
+  .play-btn-hovered::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--rc-ink-dark);
+    opacity: 0.16;
+    -webkit-mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 110px 40px;
+    mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 110px 40px;
+  }
+  .play-btn-hovered::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--rc-ink-white);
+    opacity: 0.45;
+    -webkit-mask: url("../src/Images/fx/sprue-sheen.png") no-repeat center / 100% 100%;
+    mask: url("../src/Images/fx/sprue-sheen.png") no-repeat center / 100% 100%;
+  }
+  .play-btn-hovered .play-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--rc-sprue-void);
+  }
+  .play-btn-hovered span, .play-btn-hovered svg { position: relative; z-index: 2; }
+
+  /* Equal 40x40 icon-only More and Edit squares */
+  .sec-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--rc-radius-md);
+    background: var(--rc-sprue-black);
+    border: 1.5px solid var(--rc-sprue-rim-lit);
+    color: var(--rc-ink-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Two-Column Content Body: Left (Screenshots + Description), Right (Molded Sprue-Tree Metadata Dossier) */
+  .page-body {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    padding: 12px 18px 12px 18px;
+    min-height: 0;
+    align-items: flex-start;
+  }
+  .content-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sec-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .sec-pill {
+    background: var(--rc-sprue-void);
+    border-radius: var(--rc-radius-md);
+    padding: 2px 11px;
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--rc-ink-white);
+  }
+  .sec-heading::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--rc-sprue-void);
+    border-radius: 1px;
+  }
+
+  /* Screenshots strip framed like vibrant RC vehicle box-art thumbnails (01 Collection) */
+  .shots-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .shot-card {
+    height: 112px;
+    border-radius: var(--rc-radius-md);
+    background: var(--rc-sprue-void);
+    border: 3px solid var(--rc-sprue-void);
+    overflow: hidden;
+    position: relative;
+  }
+  .shot-card-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    border: 1px solid var(--rc-hud-silver);
+    overflow: hidden;
+    position: relative;
+  }
+  .shot-card.shot-active .shot-card-inner {
+    border-color: var(--rc-amber);
+  }
+  .shot-badge {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    background: var(--rc-sprue-void);
+    border-radius: 2px;
+    padding: 1px 6px;
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--rc-ink-white);
+  }
+
+  .desc-body {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--rc-ink-white);
+  }
+  .desc-body p + p { margin-top: 8px; }
+  .desc-muted { color: var(--rc-ink-muted); }
+
+  /* HERO FOCAL PIECE 2: Authentic MotorStorm: RC Two-Part Molded Sprue-Tree Metadata Dossier (02/03/06)
+     Detached solid black header bar bridged by vertical sprue gates to a chunky 5px jet-black outer tubular runner
+     with open concrete cutting-mat gutter + circular molded (<-)/(->) sprue nodes */
+  .meta-dossier {
+    width: 334px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .meta-top-bar {
+    height: 28px;
+    background: var(--rc-sprue-void);
+    border-radius: var(--rc-radius-md);
+    padding: 0 8px 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+  .meta-card-title {
+    font-family: var(--rc-font-heading);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--rc-ink-white);
+  }
+  .meta-card-count {
+    font-family: var(--rc-font-heading);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--rc-ink-muted);
+    margin-left: 8px;
+  }
+  .meta-card-count b { color: var(--rc-amber); }
+  .meta-stage-badge {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--rc-green-stage);
+    border: 2px solid var(--rc-ink-white);
+    font-family: var(--rc-font-heading);
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--rc-ink-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Open concrete gutter with 2 vertical molded black sprue gates linking header bar to outer runner (02/03!) */
+  .meta-head-gates {
+    height: 5px;
+    position: relative;
+  }
+  .meta-head-gates::before,
+  .meta-head-gates::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    width: 6px;
+    background: var(--rc-sprue-void);
+  }
+  .meta-head-gates::before { left: 42px; }
+  .meta-head-gates::after { right: 42px; }
+
+  .meta-sprue-outer {
+    position: relative;
+    padding: 5px;
+    border-radius: var(--rc-radius-xl);
+    border: 5px solid var(--rc-sprue-void);
+    background: transparent;
+  }
+  /* Bridging molded plastic sprue gates across the 5px concrete gutter */
+  .sprue-gate-v {
+    position: absolute;
+    width: 5px;
+    height: 7px;
+    background: var(--rc-sprue-void);
+    z-index: 3;
+  }
+  .sprue-gate-h {
+    position: absolute;
+    height: 5px;
+    width: 7px;
+    background: var(--rc-sprue-void);
+    z-index: 3;
+  }
+  .sg-t1 { top: -1px; left: 40px; }
+  .sg-t2 { top: -1px; right: 40px; }
+  .sg-b1 { bottom: -1px; left: 40px; }
+  .sg-b2 { bottom: -1px; right: 40px; }
+  .sg-l1 { left: -1px; top: 82px; }
+  .sg-l2 { left: -1px; bottom: 82px; }
+  .sg-r1 { right: -1px; top: 82px; }
+  .sg-r2 { right: -1px; bottom: 82px; }
+
+  /* Molded circular left/right sprue arrow nodes (01, 06, 07) */
+  .sprue-node {
+    position: absolute;
+    top: 18px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--rc-sprue-void);
+    border: 2px solid var(--rc-hud-silver);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rc-amber);
+    z-index: 4;
+  }
+  .sprue-node.left { left: -13px; }
+  .sprue-node.right { right: -13px; }
+
+  .meta-card {
+    background: var(--rc-sprue-plate);
+    border-radius: var(--rc-radius-md);
+    padding: 7px 11px 8px 11px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .meta-row {
+    display: grid;
+    grid-template-columns: 94px 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 1.5px 0;
+    font-size: 13px;
+  }
+  .meta-k {
+    color: var(--rc-ink-muted);
+    font-weight: 500;
+  }
+  .meta-v {
+    color: var(--rc-ink-white);
+    font-weight: 600;
+  }
+  .meta-v.amber { color: var(--rc-amber); }
+
+  /* Molded sprue runner group break with twin vertical gate stubs & amber center pin */
+  .meta-break {
+    position: relative;
+    height: 9px;
+    display: flex;
+    align-items: center;
+    margin: 2px 0;
+  }
+  .meta-break-line {
+    width: 100%;
+    height: 2px;
+    background: var(--rc-sprue-rim);
+    position: relative;
+  }
+  .meta-break-line::before,
+  .meta-break-line::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    width: 4px;
+    height: 6px;
+    background: var(--rc-sprue-rim-lit);
+    border-radius: 1px;
+  }
+  .meta-break-line::before { left: 16px; }
+  .meta-break-line::after { right: 16px; }
+  .meta-break-pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--rc-amber);
+  }
+
+  /* 05-HUD Stopwatch micro-mesh Score Capsules */
+  .score-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .score-cap {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-hud-silver);
+    border-radius: var(--rc-radius-md);
+    font-family: var(--rc-font-heading);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-cap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--rc-ink-white);
+    opacity: 0.1;
+    -webkit-mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 64px 20px;
+    mask: url("../src/Images/fx/checkered-mesh.png") no-repeat right center / 64px 20px;
+  }
+  .score-pos { color: var(--rc-green-bright); }
+  .score-mix { color: var(--rc-amber); }
+
+  /* 03-Control-Options detached black key-socket Chips */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .chip {
+    position: relative;
+    padding: 1px 7px 1px 9px;
+    background: var(--rc-sprue-void);
+    border: 1px solid var(--rc-sprue-rim);
+    border-radius: var(--rc-radius-md);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--rc-ink-white);
+  }
+  .chip::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 7px;
+    background: var(--rc-sprue-rim-lit);
+  }
+  .chip.chip-hover {
+    border-color: var(--rc-amber);
+    color: var(--rc-amber);
+  }
+  .chip.chip-hover::before { background: var(--rc-amber); }
+
+  .meta-links {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--rc-amber);
+  }
+  .meta-links span { text-decoration: underline; text-underline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Continuous concrete cutting-mat workbench backdrop (including bottom-right ink splatter behind cards) -->
+  <div class="workbench-fx">
+    <div class="fx-light"></div>
+    <div class="fx-grid"></div>
+    <div class="fx-scratches"></div>
+    <div class="fx-vignette"></div>
+    <div class="fx-corner-splat"></div>
+  </div>
+
+  <!-- 44px Left Compact Rail -->
+  <aside class="sidebar" data-part="sidebar">
+    <!-- Custom Animated Main Menu Mark (Enginecrash Molded Sprue + 3-Bar Start Gantry) -->
+    <div class="main-menu-btn" data-part="PART_ElemMainMenu" title="Main menu">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+        <rect x="2" y="2" width="22" height="22" rx="4" stroke="var(--rc-hud-silver)" stroke-width="2" />
+        <rect x="11.5" y="1" width="3" height="3.5" fill="var(--rc-amber)" />
+        <rect x="11.5" y="21.5" width="3" height="3.5" fill="var(--rc-hud-silver)" />
+        <rect x="6" y="7" width="14" height="2.6" rx="1" fill="var(--rc-amber)" />
+        <rect x="6" y="11.7" width="14" height="2.6" rx="1" fill="var(--rc-ink-white)" />
+        <rect x="6" y="16.4" width="10" height="2.6" rx="1" fill="var(--rc-ink-white)" />
+      </svg>
+    </div>
+    <div class="rail-items">
+      <div class="rail-item active">
+        <div class="rail-plate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4zm10 0a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V4zM3 14a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6zm10 0a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="rail-item">
+        <div class="rail-plate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 19h16v2H4v-2zm1-7h3v6H5v-6zm5.5-5h3v11h-3V7zM16 3h3v15h-3V3z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="rail-item">
+        <div class="rail-plate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zm-1.5 2h3v7h-3v-7zm-2 2h7v3h-7v-3z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="rail-foot"></div>
+  </aside>
+
+  <!-- Right Main Column -->
+  <div class="main-col">
+    <!-- 50px Top Bar -->
+    <header class="top-panel" data-part="top-panel">
+      <div class="search-box" data-part="PART_TextMainSearch">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--rc-amber)" stroke-width="2.5">
+          <circle cx="10.5" cy="10.5" r="6.5"/>
+          <path d="M15.5 15.5L21 21" stroke-linecap="square"/>
+        </svg>
+        <span class="search-text">Canyon</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--rc-ink-muted)" stroke-width="2.5">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+        <div class="search-focus-line"></div>
+      </div>
+
+      <div class="tb-btn" data-part="PART_ToggleFilter" title="Filter">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 4h18l-7 8.2V20l-4-2v-5.8L3 4z"/>
+        </svg>
+        <svg class="filter-pin" viewBox="0 0 10 12" fill="none">
+          <path d="M5 11.5C5 11.5 9.5 7.2 9.5 4.5C9.5 2 7.5 0.5 5 0.5C2.5 0.5 0.5 2 0.5 4.5C0.5 7.2 5 11.5 5 11.5Z" fill="var(--rc-orange-pin)" stroke="var(--rc-sprue-void)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="main-items" data-part="PART_PanelMainItems">
+        <div class="tb-btn" title="Sorting">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 6h14v2.4H3V6zm0 4.8h10v2.4H3v-2.4zm0 4.8h6V18H3v-2.4zm15-6.6h2.4v7.6l2-2 1.6 1.6-4.8 4.8-4.8-4.8 1.6-1.6 2 2V9z"/>
+          </svg>
+        </div>
+        <div class="tb-btn" title="Grouping">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 4h8v7H3V4zm10 0h8v7h-8V4zM3 13h18v7H3v-7z"/>
+          </svg>
+        </div>
+        <div class="tb-btn" title="View settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 6h16v2.2H4V6zm0 5h16v2.2H4V11zm0 5h16v2.2H4V16z"/>
+            <rect x="7" y="4.5" width="3.5" height="5.2" rx="1" fill="var(--rc-amber)"/>
+            <rect x="14" y="9.5" width="3.5" height="5.2" rx="1" fill="var(--rc-amber)"/>
+          </svg>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-btn active" title="Details view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 4h6v16H3V4zm8 0h10v6H11V4zm0 8h10v8H11v-8z"/>
+          </svg>
+        </div>
+        <div class="tb-btn" title="Grid view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/>
+          </svg>
+        </div>
+        <div class="tb-btn" title="List view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 5h18v3H3V5zm0 5.5h18v3H3v-3zM3 16h18v3H3v-3z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="progress-capsule" title="Downloading metadata...">
+          <div class="gantry-mini">
+            <span class="gantry-dot lit"></span>
+            <span class="gantry-dot lit2"></span>
+            <span class="gantry-dot"></span>
+          </div>
+          <span class="prog-label">Downloading metadata…</span>
+          <span class="prog-count">14/36</span>
+          <div class="prog-cancel">
+            <svg width="10" height="10" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 3l10 10M13 3L3 13"/>
+            </svg>
+          </div>
+          <div class="prog-meter"><div class="prog-meter-fill"></div></div>
+        </div>
+
+        <div class="tb-btn" data-part="PART_ToggleNotifications" title="Notifications">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6v-5c0-3.3-2-6-5-6.7V3a2 2 0 1 0-4 0v1.3C7 5 5 7.7 5 11v5l-2 2v1h18v-1l-2-2z"/>
+          </svg>
+        </div>
+
+        <div class="win-controls">
+          <div class="win-btn">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="8" width="12" height="2"/></svg>
+          </div>
+          <div class="win-btn">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
+          </div>
+          <div class="win-btn">
+            <svg width="12" height="12" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace: Game List + Game Page -->
+    <div class="workspace">
+      <section class="game-list" data-part="game-list">
+        <div class="list-group-hdr"><span class="list-group-pill">Festival Cup · 16</span></div>
+
+        <div class="game-row selected">
+          <div class="g-icon gi-amber">CT</div>
+          <span class="g-name">Canyon Torque: Scale Cup</span>
+        </div>
+
+        <div class="game-row hovered">
+          <div class="g-icon gi-blue">AR</div>
+          <span class="g-name">Arctic Ridge RC</span>
+          <span class="hover-play">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 14,8 4,14"/></svg>
+          </span>
+        </div>
+
+        <div class="game-row running">
+          <div class="g-icon gi-green">PR</div>
+          <span class="g-name">Pacific Rift 1:10</span>
+          <div class="run-gantry">
+            <span class="run-lamp"></span>
+            <span class="run-lamp"></span>
+            <span class="run-lamp"></span>
+          </div>
+          <div class="run-foot"></div>
+        </div>
+
+        <div class="game-row">
+          <div class="g-icon gi-org">MR</div>
+          <span class="g-name">Monument Valley Rally</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-red">DR</div>
+          <span class="g-name">Dune Rig: Pro-Am</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-amber">SR</div>
+          <span class="g-name">Sprueworks Time Attack</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-teal">SH</div>
+          <span class="g-name">Scrap Heap Stunt Park</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-blue">IB</div>
+          <span class="g-name">Ice Breaker Circuit</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-red">RB</div>
+          <span class="g-name">Road Block Pursuit</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-amber">TR</div>
+          <span class="g-name">Typhoon Buggy Trials</span>
+        </div>
+
+        <div class="list-group-hdr" style="margin-top: 6px;"><span class="list-group-pill">Garage · 6</span></div>
+        <div class="game-row">
+          <div class="g-icon gi-green">WB</div>
+          <span class="g-name">Wulff GRXii Tuning</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-red">IS</div>
+          <span class="g-name">Italia Strano Cup</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-org">PT</div>
+          <span class="g-name">Patriot P10 Drift</span>
+        </div>
+        <div class="game-row">
+          <div class="g-icon gi-slate">BT</div>
+          <span class="g-name">Bobtail Heavy Haul</span>
+        </div>
+      </section>
+
+      <!-- Game Details Page -->
+      <main class="game-page" data-part="game-page">
+        <!-- Molded RC Box-Art Hero Banner inside chunky black tubular sprue runner -->
+        <div class="hero-sprue">
+          <span class="gate-h gt1"></span>
+          <span class="gate-h gt2"></span>
+          <span class="gate-h gb1"></span>
+          <span class="gate-h gb2"></span>
+          <div class="hero-wrap">
+            <div class="hero-art">
+              <svg viewBox="0 0 960 220" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="canyonSky" x1="0" y1="0" x2="1" y2="0.8">
+                    <stop offset="0%" stop-color="#201916"/>
+                    <stop offset="42%" stop-color="#6B3718"/>
+                    <stop offset="76%" stop-color="#D17418"/>
+                    <stop offset="100%" stop-color="#291E16"/>
+                  </linearGradient>
+                  <radialGradient id="sunBurst" cx="74%" cy="32%" r="42%">
+                    <stop offset="0%" stop-color="#FFCA38" stop-opacity="0.72"/>
+                    <stop offset="45%" stop-color="#E86A17" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#201916" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="960" height="220" fill="url(#canyonSky)"/>
+                <rect width="960" height="220" fill="url(#sunBurst)"/>
+                <!-- Layered sunlit desert canyon ridges -->
+                <polygon points="0,140 85,78 190,104 315,52 440,98 575,44 710,82 840,36 960,72 960,220 0,220" fill="#2E1C13"/>
+                <polygon points="0,160 150,114 310,142 500,98 690,126 880,82 960,105 960,220 0,220" fill="#1C1613"/>
+                <!-- Sunlit banked dirt berm + red-white RC track kerbing -->
+                <path d="M-20,205 Q290,118 650,148 T980,96" fill="none" stroke="#E86A17" stroke-width="8" stroke-dasharray="22 14" opacity="0.82"/>
+                <path d="M-20,213 Q290,126 650,156 T980,104" fill="none" stroke="#F4F6F7" stroke-width="2.5" stroke-dasharray="22 14" opacity="0.62"/>
+                <!-- Dramatic dust & gravel spray streaks behind RC buggy -->
+                <path d="M475,145 Q570,115 680,110 L690,136 Q585,146 485,165 Z" fill="#F2B418" opacity="0.28"/>
+                <circle cx="575" cy="128" r="24" fill="#FFCA38" opacity="0.18"/>
+                <circle cx="628" cy="116" r="18" fill="#E86A17" opacity="0.24"/>
+                <!-- Bold RC desert rally buggy silhouette -->
+                <g transform="translate(650, 42) rotate(-8) scale(1.16)">
+                  <path d="M16,52 L40,22 L96,18 L126,34 L152,40 L158,56 L10,56 Z" fill="#0B0C0D" stroke="#F2B418" stroke-width="2.6"/>
+                  <polygon points="48,26 88,23 106,36 40,36" fill="#FFCA38"/>
+                  <polygon points="108,36 138,42 134,49 102,49" fill="#E86A17"/>
+                  <!-- RC whip antenna -->
+                  <line x1="38" y1="24" x2="22" y2="-14" stroke="#F4F6F7" stroke-width="2.2"/>
+                  <circle cx="22" cy="-14" r="3.4" fill="#E86A17"/>
+                  <!-- Chunky off-road tires -->
+                  <circle cx="38" cy="60" r="19" fill="#0B0C0D" stroke="#C2C6C8" stroke-width="3.6"/>
+                  <circle cx="38" cy="60" r="8" fill="#F2B418"/>
+                  <circle cx="124" cy="60" r="20" fill="#0B0C0D" stroke="#C2C6C8" stroke-width="3.6"/>
+                  <circle cx="124" cy="60" r="8" fill="#F2B418"/>
+                </g>
+              </svg>
+            </div>
+            <div class="hero-scrim"></div>
+            <div class="hero-splat-bottom"></div>
+
+            <!-- Banner Header Overlay -->
+            <div class="hero-header">
+              <div class="title-cluster">
+                <div class="game-badge-icon">
+                  <svg width="28" height="28" viewBox="0 0 64 64">
+                    <path fill="var(--rc-amber)" fill-rule="evenodd" d="M32 10 A22 22 0 1 1 31.99 10 Z M32 18 A14 14 0 1 0 32.01 18 Z"/>
+                    <path fill="var(--rc-ink-white)" fill-rule="evenodd" d="M22 22 L28 19 L32 26 L36 19 L42 22 L37 32 L42 42 L36 45 L32 38 L28 45 L22 42 L27 32 Z M32 28 A4 4 0 1 0 32.01 28 Z"/>
+                  </svg>
+                </div>
+                <h1 class="game-title">Canyon Torque: Scale Cup</h1>
+              </div>
+
+              <!-- Hero Focal Play CTA (HOVERED END STATE) + Equal 40x40 More & Edit -->
+              <div class="actions">
+                <div class="play-sprue-collar">
+                  <span class="gate g-tl"></span>
+                  <span class="gate g-tr"></span>
+                  <span class="gate g-bl"></span>
+                  <span class="gate g-br"></span>
+                  <div class="play-btn-hovered">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><polygon points="3,1.5 14.5,8 3,14.5"/></svg>
+                    <span>PLAY</span>
+                    <div class="play-foot"></div>
+                  </div>
+                </div>
+                <div class="sec-btn" title="More">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/>
+                  </svg>
+                </div>
+                <div class="sec-btn" title="Edit">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 17.2V21h3.8L18.4 9.4l-3.8-3.8L3 17.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8L20.7 7z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Responsive Body -->
+        <div class="page-body">
+          <!-- Left: Screenshots + Description -->
+          <div class="content-col">
+            <div>
+              <div class="sec-heading"><span class="sec-pill">Screenshots</span></div>
+              <div class="shots-row">
+                <div class="shot-card shot-active">
+                  <div class="shot-card-inner">
+                    <svg width="100%" height="100%" viewBox="0 0 200 108" preserveAspectRatio="xMidYMid slice">
+                      <rect width="200" height="108" fill="#4E311A"/>
+                      <path d="M0,66 Q95,34 200,62 L200,108 L0,108 Z" fill="#8C4B1B"/>
+                      <path d="M0,78 Q95,46 200,74" fill="none" stroke="#FFCA38" stroke-width="4" stroke-dasharray="11 7"/>
+                      <!-- 5-Light Start Gantry HUD motif -->
+                      <rect x="46" y="18" width="108" height="22" rx="4" fill="#0B0C0D" stroke="#C2C6C8" stroke-width="1.5"/>
+                      <circle cx="62" cy="29" r="5.5" fill="#1E2123" stroke="#5E6366"/>
+                      <circle cx="81" cy="29" r="5.5" fill="#F2B418"/>
+                      <circle cx="100" cy="29" r="5.5" fill="#FFCA38"/>
+                      <circle cx="119" cy="29" r="5.5" fill="#1E2123" stroke="#5E6366"/>
+                      <circle cx="138" cy="29" r="5.5" fill="#1E2123" stroke="#5E6366"/>
+                    </svg>
+                    <span class="shot-badge">Start Gantry</span>
+                  </div>
+                </div>
+                <div class="shot-card">
+                  <div class="shot-card-inner">
+                    <svg width="100%" height="100%" viewBox="0 0 200 108" preserveAspectRatio="xMidYMid slice">
+                      <rect width="200" height="108" fill="#2A4052"/>
+                      <path d="M0,58 Q105,88 200,44 L200,108 L0,108 Z" fill="#6F8A9E"/>
+                      <path d="M12,68 C62,88 132,72 188,44" fill="none" stroke="#F4F6F7" stroke-width="5" stroke-dasharray="10 8"/>
+                      <path d="M120,44 C120,37 132,37 132,44 C132,50 126,56 126,56 C126,56 120,50 120,44 Z" fill="#E86A17" stroke="#0B0C0D" stroke-width="1.5"/>
+                    </svg>
+                    <span class="shot-badge">Arctic Ridge</span>
+                  </div>
+                </div>
+                <div class="shot-card">
+                  <div class="shot-card-inner">
+                    <svg width="100%" height="100%" viewBox="0 0 200 108" preserveAspectRatio="xMidYMid slice">
+                      <rect width="200" height="108" fill="#4B4E4C"/>
+                      <rect x="20" y="14" width="160" height="76" rx="6" fill="none" stroke="#070809" stroke-width="5"/>
+                      <rect x="28" y="22" width="68" height="26" rx="2" fill="#2466B8"/>
+                      <rect x="102" y="22" width="70" height="26" rx="2" fill="#F2B418"/>
+                      <rect x="28" y="54" width="68" height="26" rx="2" fill="#D45F1A"/>
+                      <rect x="102" y="54" width="70" height="26" rx="2" fill="#38A84C"/>
+                    </svg>
+                    <span class="shot-badge">Kit Collection</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="sec-heading"><span class="sec-pill">Description</span></div>
+              <div class="desc-body">
+                <p>Snap eight miniature off-road classes off the molded plastic sprue and tear across 16 compact tabletop tracks spanning desert mesas, arctic ice sheets, and storm-drenched harbor pits.</p>
+                <p class="desc-muted">Chase millisecond ghost runs under the 5-light start gantry, unlock 274 scale liveries across four championship festivals, and dial in dual-stick steering sensitivity for razor-sharp hairpin drifts.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: HERO FOCAL PIECE 2 — Authentic Two-Part Molded RC Sprue-Tree Metadata Dossier -->
+          <aside class="meta-dossier" data-part="metadata">
+            <!-- Detached jet-black sprue header bar + Racing Green stage badge '3' (06 Apocalypse!) -->
+            <div class="meta-top-bar">
+              <div>
+                <span class="meta-card-title">Spec Sheet</span>
+                <span class="meta-card-count"><b>28</b>/36</span>
+              </div>
+              <span class="meta-stage-badge">3</span>
+            </div>
+            <!-- Open concrete gutter with 2 vertical molded black plastic sprue gates (02/03!) -->
+            <div class="meta-head-gates"></div>
+
+            <!-- Chunky 5px jet-black outer tubular sprue runner with visible concrete gutter + circular arrow nodes -->
+            <div class="meta-sprue-outer">
+              <span class="sprue-gate-v sg-t1"></span>
+              <span class="sprue-gate-v sg-t2"></span>
+              <span class="sprue-gate-v sg-b1"></span>
+              <span class="sprue-gate-v sg-b2"></span>
+              <span class="sprue-gate-h sg-l1"></span>
+              <span class="sprue-gate-h sg-l2"></span>
+              <span class="sprue-gate-h sg-r1"></span>
+              <span class="sprue-gate-h sg-r2"></span>
+
+              <span class="sprue-node left">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="8,2 3,6 8,10"/></svg>
+              </span>
+              <span class="sprue-node right">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="4,2 9,6 4,10"/></svg>
+              </span>
+
+              <div class="meta-card">
+                <!-- Group 1: MetaProgress -->
+                <div class="meta-row"><span class="meta-k">Completion</span><span class="meta-v amber">Playing</span></div>
+                <div class="meta-row"><span class="meta-k">Time Played</span><span class="meta-v">42h 18m</span></div>
+                <div class="meta-row"><span class="meta-k">Last Played</span><span class="meta-v">Today</span></div>
+
+                <div class="meta-break"><div class="meta-break-line"></div><span class="meta-break-pin"></span></div>
+
+                <!-- Group 2: MetaScores (05 HUD Stopwatch capsules) -->
+                <div class="meta-row">
+                  <span class="meta-k">Scores</span>
+                  <div class="score-row">
+                    <span class="score-cap score-pos">88</span>
+                    <span class="score-cap score-mix">79</span>
+                    <span class="score-cap score-pos">92</span>
+                  </div>
+                </div>
+
+                <div class="meta-break"><div class="meta-break-line"></div><span class="meta-break-pin"></span></div>
+
+                <!-- Group 3: MetaAbout -->
+                <div class="meta-row"><span class="meta-k">Developers</span><span class="meta-v">Apex Scale Works</span></div>
+                <div class="meta-row"><span class="meta-k">Release Date</span><span class="meta-v">Feb 22, 2012</span></div>
+                <div class="meta-row"><span class="meta-k">Series</span><span class="meta-v">Scale Cup</span></div>
+
+                <div class="meta-break"><div class="meta-break-line"></div><span class="meta-break-pin"></span></div>
+
+                <!-- Group 4: MetaTags (03 Control-Options detached black key sockets) -->
+                <div class="meta-row" style="align-items: start;">
+                  <span class="meta-k" style="padding-top: 2px;">Genres</span>
+                  <div class="chips">
+                    <span class="chip chip-hover">RC Racing</span>
+                    <span class="chip">Arcade</span>
+                    <span class="chip">Time Trial</span>
+                  </div>
+                </div>
+                <div class="meta-row" style="align-items: start; margin-top: 2px;">
+                  <span class="meta-k" style="padding-top: 2px;">Features</span>
+                  <div class="chips">
+                    <span class="chip">Split-Screen</span>
+                    <span class="chip">Leaderboards</span>
+                  </div>
+                </div>
+
+                <div class="meta-break"><div class="meta-break-line"></div><span class="meta-break-pin"></span></div>
+
+                <!-- Group 5: MetaLibrary -->
+                <div class="meta-row"><span class="meta-k">Source</span><span class="meta-v">PlayStation</span></div>
+                <div class="meta-row"><span class="meta-k">Install Size</span><span class="meta-v">1.42 GB</span></div>
+
+                <div class="meta-break"><div class="meta-break-line"></div><span class="meta-break-pin"></span></div>
+
+                <!-- Group 6: MetaLinks -->
+                <div class="meta-row">
+                  <span class="meta-k">Links</span>
+                  <div class="meta-links">
+                    <span>Leaderboards</span>
+                    <span>Track Guide</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

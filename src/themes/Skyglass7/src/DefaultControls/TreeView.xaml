@@ -1,0 +1,189 @@
+<!--
+    Skyglass 7: DefaultControls/TreeView.xaml.
+    Windows 7 Explorer / Control Panel section navigation tree:
+    - Clean #FFFFFF pane; calm bare 28px body-font rows at rest (zero idle box/border).
+    - Opacity-animated whisper-soft #EAF6FD hover wash (110ms in, 180ms out).
+    - Selected: glossy pale sky-glass Aero pill (LocalAeroSelectPillBrush) + 3px #1B75C9 cerulean left bar + #0B2542 ink.
+    - WindowSettings (244px) & WindowExtensions (280px) triggers reserve VerticalScrollBarVisibility="Visible"
+      and disable horizontal scrollbar so expanding nodes never jumps layout.
+    - Aero triangle expanders (IconSubmenu / IconDropDown) hidden on leaves for aligned labels; Separator items non-selectable.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="LocalAeroTreeExpanderStyle" TargetType="ToggleButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent" SnapsToDevicePixels="True">
+                        <ContentControl x:Name="Arrow" Width="9" Height="9"
+                                        Content="{DynamicResource IconSubmenu}"
+                                        ContentTemplate="{DynamicResource IconSmallTemplate}"
+                                        Foreground="{DynamicResource GlyphBrush}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Arrow" Property="Content" Value="{DynamicResource IconDropDown}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Arrow" Property="Foreground" Value="{DynamicResource HighlightGlyphBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type TreeView}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Background" Value="{DynamicResource ContentBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PanelSeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="Padding" Value="4,6" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Path=(AutomationProperties.AutomationId), RelativeSource={RelativeSource AncestorType=Window}}" Value="WindowSettings">
+                <Setter Property="Width" Value="244" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Visible" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Name, RelativeSource={RelativeSource AncestorType=Window}}" Value="WindowSettings">
+                <Setter Property="Width" Value="244" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Visible" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Path=(AutomationProperties.AutomationId), RelativeSource={RelativeSource AncestorType=Window}}" Value="WindowExtensions">
+                <Setter Property="Width" Value="280" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Visible" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Name, RelativeSource={RelativeSource AncestorType=Window}}" Value="WindowExtensions">
+                <Setter Property="Width" Value="280" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Visible" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusVisual}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TreeViewItem}">
+                    <ControlTemplate.Resources>
+                        <Style TargetType="Separator">
+                            <Setter Property="Tag" Value="TreeSeparator" />
+                            <Setter Property="Margin" Value="6,4" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Separator">
+                                        <Control Template="{DynamicResource DividerTemplate}" Focusable="False" IsTabStop="False" />
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ControlTemplate.Resources>
+                    <StackPanel>
+                        <Grid x:Name="Row" MinHeight="28" Background="Transparent" Margin="0,1">
+                            <!-- Opacity-animated pale Aero hover wash -->
+                            <Border x:Name="HoverPlate" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                    Background="{DynamicResource ListItemHoverBrush}"
+                                    BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1"
+                                    Opacity="0" IsHitTestVisible="False" />
+
+                            <!-- Selected glossy Aero sky-glass pill + 2px cerulean accent bar -->
+                            <Border x:Name="SelectedPlate" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                    Background="{DynamicResource LocalAeroSelectPillBrush}"
+                                    BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1"
+                                    Opacity="0" IsHitTestVisible="False">
+                                <Border CornerRadius="2" BorderBrush="{DynamicResource LocalAeroWhiteBevelBrush}" BorderThickness="1" />
+                            </Border>
+                            <Border x:Name="SelectedBar" Width="2.5" HorizontalAlignment="Left" Margin="1,4,0,4"
+                                    CornerRadius="1" Background="{DynamicResource GlyphBrush}"
+                                    Opacity="0" IsHitTestVisible="False" />
+
+                            <Grid Margin="6,2,8,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="Expander" Grid.Column="0" Width="14" Height="14"
+                                              Style="{StaticResource LocalAeroTreeExpanderStyle}"
+                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ClickMode="Press" VerticalAlignment="Center" />
+                                <ContentPresenter x:Name="PART_Header" Grid.Column="1" ContentSource="Header"
+                                                  Margin="4,0,0,0" VerticalAlignment="Center" MaxWidth="190"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                        </Style>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Grid>
+                        </Grid>
+                        <ItemsPresenter x:Name="ItemsHost" Margin="18,0,0,0" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <Trigger Property="IsExpanded" Value="False">
+                            <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Header.Tag, RelativeSource={RelativeSource Self}}" Value="TreeSeparator">
+                            <Setter Property="IsEnabled" Value="False" />
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter TargetName="Row" Property="MinHeight" Value="10" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" SourceName="Row" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="TreeHoverIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Opacity" To="0.72" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="TreeHoverOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.20" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="TreeSelIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                                        <DoubleAnimation Storyboard.TargetName="SelectedBar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="TreeSelOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="SelectedPlate" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
+                                        <DoubleAnimation Storyboard.TargetName="SelectedBar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -152,6 +152,55 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Grid>
+                        <!-- Launching: a police light bar behind the slab, a blurred siren-blue band and then a red one sweeping across it from left to right. -->
+                        <Grid x:Name="SweepHost" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Grid x:Name="SweepBlue" Margin="-26,-20,-26,-20" Opacity="0.9" IsHitTestVisible="False">
+                                <Grid.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop x:Name="SweepBlueA" Color="#00000000" Offset="-0.75" />
+                                        <GradientStop x:Name="SweepBlueB" Color="#FF000000" Offset="-0.45" />
+                                        <GradientStop x:Name="SweepBlueC" Color="#00000000" Offset="-0.15" />
+                                    </LinearGradientBrush>
+                                </Grid.OpacityMask>
+                                <Border Margin="22,17,22,17" Background="{DynamicResource RunningIndicatorBrush}" CornerRadius="{DynamicResource ControlCornerRadius}">
+                                    <Border.Effect><BlurEffect Radius="16" KernelType="Gaussian" /></Border.Effect>
+                                </Border>
+                            </Grid>
+                            <Grid x:Name="SweepRed" Margin="-26,-20,-26,-20" Opacity="0.9" IsHitTestVisible="False">
+                                <Grid.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop x:Name="SweepRedA" Color="#00000000" Offset="-0.75" />
+                                        <GradientStop x:Name="SweepRedB" Color="#FF000000" Offset="-0.45" />
+                                        <GradientStop x:Name="SweepRedC" Color="#00000000" Offset="-0.15" />
+                                    </LinearGradientBrush>
+                                </Grid.OpacityMask>
+                                <Border Margin="22,17,22,17" Background="{DynamicResource DangerBrush}" CornerRadius="{DynamicResource ControlCornerRadius}">
+                                    <Border.Effect><BlurEffect Radius="16" KernelType="Gaussian" /></Border.Effect>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                        <!-- Police car roof lamps behind the hovered slab: a siren-blue lamp blips at the left end, a red one at the right end, taking turns. Only while hovered. -->
+                        <Grid x:Name="BlipHost" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Grid Margin="-4,-3,-4,-3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.42*" />
+                                    <ColumnDefinition Width="0.16*" />
+                                    <ColumnDefinition Width="0.42*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="BlipBlue" Grid.Column="0" Background="{DynamicResource RunningIndicatorBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" Opacity="0">
+                                    <Border.Effect><BlurEffect Radius="16" KernelType="Gaussian" /></Border.Effect>
+                                </Border>
+                                <Border x:Name="BlipRed" Grid.Column="2" Background="{DynamicResource DangerBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" Opacity="0">
+                                    <Border.Effect><BlurEffect Radius="16" KernelType="Gaussian" /></Border.Effect>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                        <!-- Joyride port: the plate lifts off a hard shadow on hover; the roof lamps and the launch light bar sit behind it. -->
+                        <Border x:Name="Shadow" Margin="3,3,-3,-3" Opacity="0" Background="{DynamicResource ShellBackgroundBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False" />
+                        <Grid x:Name="Face">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="FaceShift" X="0" Y="0" />
+                            </Grid.RenderTransform>
                         <Grid x:Name="BracketPulse" Margin="-4" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
                             <Grid.RenderTransform>
                                 <ScaleTransform x:Name="PulseScale" ScaleX="1" ScaleY="1" />
@@ -204,11 +253,14 @@
                         </Border>
                         <TextBlock x:Name="CancelLabel" Text="{DynamicResource LOCCancelLabel}" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" Foreground="{TemplateBinding Foreground}" />
                     </Grid>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsLaunching}" Value="True">
                             <Setter TargetName="HoverFx" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="BracketPulse" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="RunningScan" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SweepHost" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SweepHost" Property="Opacity" Value="1" />
                             <Setter TargetName="RunningBreath" Property="Opacity" Value="0.9" />
                             <DataTrigger.EnterActions>
                                 <BeginStoryboard Name="PlayFillLaunching">
@@ -250,9 +302,47 @@
                                         </DoubleAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </BeginStoryboard>
+                                <BeginStoryboard Name="PlayLaunchSweep">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepBlueA" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.75" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.55" Value="1.15" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.15" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepBlueB" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.45" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.55" Value="1.45" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.45" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepBlueC" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.15" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.55" Value="1.75" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.75" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepRedA" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.75" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.6" Value="-0.75" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.15" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.15" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepRedB" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.45" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.6" Value="-0.45" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.45" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.45" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SweepRedC" Storyboard.TargetProperty="Offset" Duration="0:0:1.2">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.15" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.6" Value="-0.15" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.75" KeySpline="0.35,0 0.65,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.2" Value="1.75" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
                             </DataTrigger.EnterActions>
                             <DataTrigger.ExitActions>
                                 <RemoveStoryboard BeginStoryboardName="PlayFillLaunching" />
+                                <RemoveStoryboard BeginStoryboardName="PlayLaunchSweep" />
                             </DataTrigger.ExitActions>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsRunning}" Value="True">
@@ -291,6 +381,102 @@
                             </MultiDataTrigger.EnterActions>
                             <MultiDataTrigger.ExitActions>
                                 <RemoveStoryboard BeginStoryboardName="RunningCancelIn" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                        <!-- Joyride port, idle only: lift off a hard shadow and blip the roof lamps behind. -->
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding IsRunning, FallbackValue=False}" Value="False" />
+                                <Condition Binding="{Binding IsLaunching, FallbackValue=False}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard Name="PlayLiftIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="X" To="-2" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="Y" To="-2" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="PlayBlipFadeIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BlipHost" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="BlipHost" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="PlayBlipLoop">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BlipBlue" Storyboard.TargetProperty="Opacity" Duration="0:0:1.2">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.03" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.13" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.16" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.24" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.27" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.37" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.4" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BlipRed" Storyboard.TargetProperty="Opacity" Duration="0:0:1.2">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.6" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.63" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.73" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.76" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.84" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.87" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.97" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1" Value="0" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard Name="PlayLiftOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.18" />
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.18" />
+                                        <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="PlayBlipFadeOut">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="BlipHost" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BlipHost" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding IsRunning, FallbackValue=False}" Value="False" />
+                                <Condition Binding="{Binding IsLaunching, FallbackValue=False}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard Name="PlayPressIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="X" To="3" Duration="0:0:0.09" />
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="Y" To="3" Duration="0:0:0.09" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard Name="PlayPressOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.18" />
+                                        <DoubleAnimation Storyboard.TargetName="FaceShift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
                             </MultiDataTrigger.ExitActions>
                         </MultiDataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">

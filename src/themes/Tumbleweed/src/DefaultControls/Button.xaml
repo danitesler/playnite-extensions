@@ -1,10 +1,10 @@
 <!--
-    Overlay on Playnite Default/DefaultControls/Button.xaml. A Red Dead Redemption prompt keycap stretched to a label:
-    flat ButtonBackgroundBrush plate (button 1c1c1c, the keycap dimmed for rest), no edge, square, the keycap's light
-    glyph color for text (ButtonForegroundBrush, key-glyph cecece), ButtonPadding (34 tall). Hover: the full keycap
-    (ButtonHoverBackgroundBrush, key 383838) and the text turns white (SelectedForegroundBrush), the game's one
-    selection cue. Pressed: ButtonPressedBackgroundBrush.
-    A default button (IsDefault, the OK of a dialog) is the maroon slab of the Weapons panels: PrimaryButton* brushes.
+    Overlay on Playnite Default/DefaultControls/Button.xaml. The grey key of the Play slab family stretched to a label (the same build
+    as the More and Edit keys on the game page, LocalGameActionKeyButton): a 6px torn end on each side, a flat ButtonBackgroundBrush plate
+    (button 1c1c1c), the neutral grey dry-brush grain over the straight middle, the keycap's light glyph color for text
+    (ButtonForegroundBrush), ButtonPadding. Hover: the full keycap grey (ButtonHoverBackgroundBrush, key 383838) is wiped on from the left
+    (0.24s) and the text turns white (SelectedForegroundBrush). Pressed: the darker key fades in (0.05s). Nothing runs while the pointer is away.
+    A default button (IsDefault, the OK of a dialog) is the maroon slab: PrimaryButton* brushes, wipe and press in maroon, red grain.
     Keyboard focus: FocusVisual (1px white frame just outside). Disabled: BaseStyle opacity.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -21,37 +21,113 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Grid>
-                        <Border x:Name="Border" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{DynamicResource ControlCornerRadius}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" />
-                        </Border>
+                    <ControlTemplate.Resources>
+                        <!-- The torn end of the Play slab as an opacity mask. A Border has no size of its own, unlike a Path with Stretch=Fill, which
+                             takes all the room it is offered: in a docked bar that made the Save and Cancel keys as tall as the Settings window. -->
+                        <DrawingBrush x:Key="LocalTornEndL" Stretch="Fill">
+                            <DrawingBrush.Drawing>
+                                <GeometryDrawing Brush="Black" Geometry="M 6,0 L 2.2,0 L 3.6,3.5 L 0.6,8 L 2.8,12.5 L 0.2,17 L 2.4,21 L 1,25.5 L 3.4,30 L 0.4,35 L 2,40 L 6,40 Z" />
+                            </DrawingBrush.Drawing>
+                        </DrawingBrush>
+                        <DrawingBrush x:Key="LocalTornEndR" Stretch="Fill">
+                            <DrawingBrush.RelativeTransform>
+                                <ScaleTransform ScaleX="-1" ScaleY="-1" CenterX="0.5" CenterY="0.5" />
+                            </DrawingBrush.RelativeTransform>
+                            <DrawingBrush.Drawing>
+                                <GeometryDrawing Brush="Black" Geometry="M 6,0 L 2.2,0 L 3.6,3.5 L 0.6,8 L 2.8,12.5 L 0.2,17 L 2.4,21 L 1,25.5 L 3.4,30 L 0.4,35 L 2,40 L 6,40 Z" />
+                            </DrawingBrush.Drawing>
+                        </DrawingBrush>
+                    </ControlTemplate.Resources>
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="EndL" Grid.Column="0" IsHitTestVisible="False" Background="{TemplateBinding Background}" OpacityMask="{StaticResource LocalTornEndL}" />
+                        <Border x:Name="Plate" Grid.Column="1" SnapsToDevicePixels="True" IsHitTestVisible="False" Background="{TemplateBinding Background}" />
+                        <Border x:Name="EndR" Grid.Column="2" IsHitTestVisible="False" Background="{TemplateBinding Background}" OpacityMask="{StaticResource LocalTornEndR}" />
+                    <Grid x:Name="HoverLayer" Grid.ColumnSpan="3" IsHitTestVisible="False">
+                        <Grid.Clip>
+                            <RectangleGeometry x:Name="WipeClip" Rect="0,0,0,4000" />
+                        </Grid.Clip>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="HoverEndL" Grid.Column="0" Background="{DynamicResource ButtonHoverBackgroundBrush}" OpacityMask="{StaticResource LocalTornEndL}" />
+                        <Border x:Name="HoverPlate" Grid.Column="1" SnapsToDevicePixels="True" Background="{DynamicResource ButtonHoverBackgroundBrush}" />
+                        <Border x:Name="HoverEndR" Grid.Column="2" Background="{DynamicResource ButtonHoverBackgroundBrush}" OpacityMask="{StaticResource LocalTornEndR}" />
+                    </Grid>
+                    <Grid x:Name="PressLayer" Grid.ColumnSpan="3" Opacity="0" IsHitTestVisible="False">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="PressEndL" Grid.Column="0" Background="{DynamicResource ButtonPressedBackgroundBrush}" OpacityMask="{StaticResource LocalTornEndL}" />
+                        <Border x:Name="PressPlate" Grid.Column="1" SnapsToDevicePixels="True" Background="{DynamicResource ButtonPressedBackgroundBrush}" />
+                        <Border x:Name="PressEndR" Grid.Column="2" Background="{DynamicResource ButtonPressedBackgroundBrush}" OpacityMask="{StaticResource LocalTornEndR}" />
+                    </Grid>
+                        <Rectangle x:Name="GrainLayer" Grid.Column="1" IsHitTestVisible="False" Fill="{DynamicResource LocalPlayGrainGreyBrush}" SnapsToDevicePixels="False">
+                            <Rectangle.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#00000000" Offset="0" />
+                                    <GradientStop Color="#FF000000" Offset="0.1" />
+                                    <GradientStop Color="#FF000000" Offset="0.9" />
+                                    <GradientStop Color="#00000000" Offset="1" />
+                                </LinearGradientBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <ContentPresenter x:Name="ButtonContent" Grid.Column="1" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource ButtonHoverBackgroundBrush}" TargetName="Border" />
-                            <Setter Property="TextElement.Foreground" Value="{DynamicResource SelectedForegroundBrush}" TargetName="Border" />
+                            <Setter Property="TextElement.Foreground" Value="{DynamicResource SelectedForegroundBrush}" TargetName="ButtonContent" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <RectAnimation Storyboard.TargetName="WipeClip" Storyboard.TargetProperty="Rect" To="0,0,3000,4000" Duration="0:0:0.24" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <RectAnimation Storyboard.TargetName="WipeClip" Storyboard.TargetProperty="Rect" To="0,0,0,4000" Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource ButtonPressedBackgroundBrush}" TargetName="Border" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.05" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsDefault" Value="True" />
-                                <Condition Property="IsMouseOver" Value="True" />
-                            </MultiTrigger.Conditions>
-                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonHoverBackgroundBrush}" TargetName="Border" />
-                        </MultiTrigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsDefault" Value="True" />
-                                <Condition Property="IsPressed" Value="True" />
-                            </MultiTrigger.Conditions>
-                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonPressedBackgroundBrush}" TargetName="Border" />
-                        </MultiTrigger>
+                        <!-- A default button (the OK of a dialog) is the maroon slab: its wipe and press are maroon, its grain the red dry brush. -->
+                        <Trigger Property="IsDefault" Value="True">
+                            <Setter TargetName="HoverEndL" Property="Background" Value="{DynamicResource PrimaryButtonHoverBackgroundBrush}" />
+                            <Setter TargetName="HoverPlate" Property="Background" Value="{DynamicResource PrimaryButtonHoverBackgroundBrush}" />
+                            <Setter TargetName="HoverEndR" Property="Background" Value="{DynamicResource PrimaryButtonHoverBackgroundBrush}" />
+                            <Setter TargetName="PressEndL" Property="Background" Value="{DynamicResource PrimaryButtonPressedBackgroundBrush}" />
+                            <Setter TargetName="PressPlate" Property="Background" Value="{DynamicResource PrimaryButtonPressedBackgroundBrush}" />
+                            <Setter TargetName="PressEndR" Property="Background" Value="{DynamicResource PrimaryButtonPressedBackgroundBrush}" />
+                            <Setter TargetName="GrainLayer" Property="Fill" Value="{DynamicResource LocalPlayGrainBrush}" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

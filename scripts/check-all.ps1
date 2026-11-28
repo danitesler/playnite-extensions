@@ -99,9 +99,11 @@ if ($onWindows -and $themes.Count -gt 0 -and -not $failed.Contains("build themes
     }
     $requiresPlaynite = @(
         'DetailsViewLayoutRegressionTests.ps1'
+        'DialogSizeRegressionTests.ps1'
         'GamePageBreakpointsRegressionTests.ps1'
         'GridDetailsPanelWidthRegressionTests.ps1'
         'GridOverviewLayoutRegressionTests.ps1'
+        'ProgressWindowRegressionTests.ps1'
         'SidePanelCloseButtonRegressionTests.ps1'
         'ThemeLoadRegressionTests.ps1'
     )
