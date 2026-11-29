@@ -4,7 +4,7 @@
  * - Hero banner (GameBannerHeight=320, proportional MathConverter spacer + minimum top gutter floor,
  *   GameBannerDarken + 50% floor using GameBannerTintBrush, smooth fade into PageRoot.Background).
  * - Header: Aero glass-mounted game icon + Segoe UI Semibold display title (flips to WindowArtForegroundBrush
- *   when ShowBackgroundImageOnWindow=True) + cerulean Explorer Command accent rule + Sapphire Glass PlayButton +
+ *   when ShowBackgroundImageOnWindow=True) + Sapphire Glass PlayButton +
  *   Aero Taskbar Emerald RunningActionIndicator + equal 40x40 glossy silver More & Edit squares.
  * - Body: SteamScreenshotsGameScope + Description/Notes alongside Windows 7 Explorer Details Pane glass card
  *   (#F1F7FD -> #E6F0FA, 300px usable inner width, glossy header, etched double hairlines,
@@ -24,7 +24,6 @@ import {
   bannerSpacer,
   heroVisibilityStyle,
   hideWhenNoGame,
-  hideWhenNoTitle,
   indent,
   inlineCloseButton,
   metadataValue,
@@ -217,7 +216,7 @@ ${indent(sectionHeading('LOCNotesLabel'), 8)}
     </StackPanel>
 </StackPanel>`;
 
-const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
+const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
 ${indent(heroVisibilityStyle(), 4)}
     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
 ${indent(bannerDarkeningFloor(), 4)}
@@ -230,6 +229,9 @@ ${indent(bannerDarkeningFloor(), 4)}
             </LinearGradientBrush>
         </Rectangle.Fill>
     </Rectangle>
+    <!-- Cover the last device pixels. UniformToFill otherwise leaves a hairline of art that reads as a rule under the title. -->
+    <Rectangle Height="6" VerticalAlignment="Bottom" IsHitTestVisible="False"
+               Fill="{Binding Background, ElementName=PageRoot}" />
 </Grid>`;
 
 const actionsRow = `<Grid MinWidth="164" Height="40">
@@ -258,16 +260,6 @@ const titleStack = `<StackPanel VerticalAlignment="Center">
             </Style>
         </TextBlock.Style>
     </TextBlock>
-    <Border Height="2" Margin="0,6,0,0" Background="{DynamicResource GlyphBrush}" IsHitTestVisible="False">
-${indent(hideWhenNoTitle('Border'), 8)}
-        <Border.OpacityMask>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#FF000000" Offset="0" />
-                <GradientStop Color="#CC000000" Offset="0.35" />
-                <GradientStop Color="#22000000" Offset="1" />
-            </LinearGradientBrush>
-        </Border.OpacityMask>
-    </Border>
 </StackPanel>`;
 
 const emptyState = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeight, ElementName=PART_ScrollViewHost}">

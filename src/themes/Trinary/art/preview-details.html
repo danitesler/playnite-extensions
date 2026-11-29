@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<!--
+  Trinary - details view preview (1280x720). StarCraft-inspired console: Terran gunmetal chassis (rail, top bar),
+  black screens (list, search, page), Protoss enamel + gold (banner sweep, metadata), Zerg tendril seam.
+  Colours are var(--token) from src/tokens.css (injected by the renderer). Icons come from art/icons.py.
+  Unofficial fan theme: no game art, logo or font. Sample games and art are invented placeholders.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1280px; height: 720px; overflow: hidden; background: var(--screen); color: var(--unit-white);
+         font-family: "Titillium Web", "Segoe UI"; font-size: 14px; position: relative; }
+  svg.i { width: 16px; height: 16px; fill: currentColor; display: block; }
+  .disp { font-family: Michroma, Bahnschrift; letter-spacing: .04em; }
+
+  /* gunmetal chassis: base, brushed grain, top light */
+  .metal { background: linear-gradient(180deg, var(--gunmetal-bevel) 0, var(--gunmetal) 3px, var(--gunmetal) 70%, var(--gunmetal-deep)); position: relative; }
+  .metal > *:not(.fx) { position: relative; z-index: 1; }
+  .metal > .rivet, .metal > .rail-foot, .metal > .lamprow { position: absolute; }
+  .metal::before { content: ""; position: absolute; inset: 0; background: var(--gunmetal-edge); opacity: .10;
+                   -webkit-mask: url("../src/Images/fx/metal-grain.png") 0 0 / 128px 128px repeat; pointer-events: none; }
+
+  /* ---------------- rail ---------------- */
+  .rail { position: absolute; left: 0; top: 0; width: 44px; height: 720px; z-index: 3;
+          box-shadow: inset -1px 0 0 var(--gunmetal-seam), inset -2px 0 0 var(--gunmetal-lit), inset -4px 0 0 var(--gunmetal-deep), inset -5px 0 0 var(--gunmetal-seam); }
+  .rivet { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--gunmetal-edge); box-shadow: 0 1px 0 var(--gunmetal-seam); }
+  .vent { display: flex; flex-direction: column; gap: 3px; padding: 4px 5px; border-radius: 2px; background: var(--gunmetal-deep); box-shadow: inset 0 1px 0 var(--gunmetal-seam), 0 1px 0 var(--gunmetal-lit); }
+  .vent i { display: block; width: 22px; height: 2px; background: var(--gunmetal-seam); box-shadow: 0 1px 0 var(--gunmetal-bevel); }
+  .mm { position: relative; width: 44px; height: 48px; display: flex; align-items: center; justify-content: center; }
+  .mm .scr { width: 34px; height: 30px; background: var(--screen); border-radius: 2px;
+             box-shadow: inset 1px 1px 0 var(--gunmetal-seam), inset -1px -1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam);
+             display: flex; align-items: center; justify-content: center; }
+  .mm svg { width: 26px; height: 18px; fill: var(--command); }
+  .ri { position: relative; width: 44px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--unit-dim); }
+  .ri.cur .cell { width: 32px; height: 32px; background: var(--screen); border-radius: 3px; display: flex; align-items: center; justify-content: center;
+                  box-shadow: inset 1px 1px 0 var(--gunmetal-seam), inset -1px -1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); color: var(--command); }
+  .ri.hov { color: var(--unit-white); }
+  .rail-sep { height: 2px; margin: 6px 8px; background: var(--gunmetal-seam); box-shadow: 0 1px 0 var(--gunmetal-lit); }
+  .rail-foot { position: absolute; left: 0; right: 5px; bottom: 0; height: 150px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .lamps { display: flex; gap: 4px; padding: 3px 4px; background: var(--gunmetal-seam); border-radius: 2px; }
+  .lamp { width: 7px; height: 5px; border-radius: 1px; background: var(--lamp); box-shadow: inset 0 1px 0 var(--lamp-lit); }
+  .hz { width: 30px; height: 60px; border-radius: 2px; box-shadow: 0 0 0 1px var(--gunmetal-seam), inset 0 1px 0 var(--gunmetal-lit);
+        background: repeating-linear-gradient(-45deg, var(--hazard) 0 5px, var(--gunmetal-seam) 5px 10px); opacity: .9; }
+
+  /* ---------------- top bar ---------------- */
+  .top { position: absolute; left: 44px; top: 0; right: 0; height: 50px; display: flex; align-items: center; padding: 0 0 4px 10px; gap: 6px; z-index: 2;
+         box-shadow: inset 0 -1px 0 var(--gunmetal-seam), inset 0 -2px 0 var(--gunmetal-lit), inset 0 -5px 0 var(--gunmetal-deep), inset 0 -6px 0 var(--gunmetal-seam); }
+  .topvent { flex-direction: row; gap: 3px; padding: 5px 6px; margin-left: 8px; }
+  .topvent i { width: 2px; height: 16px; box-shadow: 1px 0 0 var(--gunmetal-bevel); }
+  .lamprow { position: absolute; right: 0; width: 138px; bottom: 7px; display: flex; justify-content: space-around; }
+  .lamprow .lamps { padding: 2px 3px; gap: 3px; }
+  .lamprow .lamp { width: 6px; height: 4px; }
+  .well { background: var(--screen); border-radius: 3px; box-shadow: inset 1px 1px 0 var(--gunmetal-seam), inset 2px 2px 0 #000, inset -1px -1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); }
+  .search { width: 244px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--unit-dim); font-size: 13px; position: relative; }
+  .search .tick { position: absolute; left: 3px; top: 9px; width: 2px; height: 14px; background: var(--wire-dim); }
+  .tool { width: 34px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--unit-dim); position: relative; border-radius: 3px; }
+  .tool.on { background: var(--screen); color: var(--command); box-shadow: inset 1px 1px 0 var(--gunmetal-seam), inset -1px -1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); }
+  .tool .notif { position: absolute; right: 5px; top: 5px; width: 8px; height: 6px; border-radius: 1px; background: var(--lamp-lit); box-shadow: 0 0 0 1px var(--gunmetal-seam); }
+  .items { display: flex; gap: 4px; padding-left: 6px; }
+  .vsep { width: 2px; height: 22px; background: var(--gunmetal-seam); box-shadow: 1px 0 0 var(--gunmetal-lit); margin: 0 4px; }
+  .grow { flex: 1; }
+  .cap { width: 204px; height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 4px 0 8px; position: relative; overflow: hidden; }
+  .cap .crys { width: 14px; height: 16px; }
+  .cap .t { flex: 1; font-size: 12px; color: var(--unit-white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cap .n { font-size: 12px; color: var(--resource); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .cap .x { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--unit-dim); border-radius: 2px; background: var(--gunmetal-deep); }
+  .cap .x svg { width: 12px; height: 12px; }
+  .cap .meter { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 3px; display: flex; gap: 1px; }
+  .cap .meter i { flex: 1; background: var(--wire-deep); }
+  .cap .meter i.f { background: var(--wire); }
+  .winbtns { display: flex; height: 46px; align-items: flex-start; position: relative; }
+  .wb { width: 46px; height: 34px; display: flex; align-items: center; justify-content: center; color: var(--unit-dim); }
+  .wb svg { width: 12px; height: 12px; }
+
+  /* ---------------- library ---------------- */
+  .list { position: absolute; left: 44px; top: 50px; width: 292px; bottom: 0; background: var(--gunmetal); }
+  .grp { display: flex; align-items: center; gap: 8px; height: 30px; margin: 2px 0 4px; }
+  .grp .plate { font-size: 9px; color: var(--label); padding: 4px 8px 3px; border-radius: 2px; background: var(--gunmetal);
+                box-shadow: inset 0 1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); }
+  .grp .cnt { font-size: 12px; color: var(--resource); font-variant-numeric: tabular-nums; }
+  .grp .rule { flex: 1; height: 1px; background: var(--screen-line); }
+  .row { height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 6px; margin-bottom: 2px; border-radius: 2px; font-size: 14px; position: relative; white-space: nowrap; }
+  .row .ic { width: 20px; height: 20px; border-radius: 2px; flex: none; }
+  .row .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .row.sel { background: var(--wire-deep); box-shadow: inset 0 0 0 1px var(--wire); }
+  .row.sel::before { content: ""; position: absolute; left: -1px; top: 6px; bottom: 6px; width: 3px; background: var(--wire-lit); }
+  .row.sel .nm { color: var(--unit-white); }
+  .row.hov { background: var(--screen-lift); box-shadow: inset 0 0 0 1px var(--screen-line); }
+  .row .hp { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; color: var(--unit-white); opacity: .8; }
+  .row .hp svg { width: 14px; height: 14px; }
+  .row.run { box-shadow: inset 0 0 0 1px var(--warp); background: linear-gradient(90deg, var(--warp-deep), transparent 85%); }
+  .row.run .pips { display: flex; gap: 3px; }
+  .row.run .pips i { width: 4px; height: 8px; background: var(--warp); opacity: .5; }
+  .row.run .pips i:nth-child(2) { opacity: 1; }
+  .scroll { position: absolute; right: 2px; top: 8px; width: 8px; height: 170px; }
+  .scroll .thumb { position: absolute; inset: 0; }
+  .scroll .t-body, .scroll .t-mid, .scroll .t-lit { -webkit-mask-size: 8px 32px; }
+  .t-body, .t-mid, .t-lit { position: absolute; inset: 0; }
+  .t-body { background: var(--flesh-crease); -webkit-mask: url("../src/Images/fx/tendril-body.png") 0 0 / 100% 26px repeat-y; }
+  .t-mid { background: var(--flesh); -webkit-mask: url("../src/Images/fx/tendril-mid.png") 0 0 / 100% 26px repeat-y; }
+  .t-lit { background: var(--flesh-lit); -webkit-mask: url("../src/Images/fx/tendril-lit.png") 0 0 / 100% 26px repeat-y; }
+
+  /* Zerg seam between list and page */
+  .seam { position: absolute; left: 336px; top: 44px; width: 26px; bottom: 0; background: var(--gunmetal-deep); z-index: 2;
+          box-shadow: inset 1px 0 0 var(--gunmetal-lit), inset 2px 0 0 var(--gunmetal-seam), inset -1px 0 0 var(--gunmetal-lit), inset -2px 0 0 var(--gunmetal-seam); overflow: hidden; }
+  .seam .tw { position: absolute; left: 2px; right: 2px; top: 0; bottom: 0; }
+  .seam .t-body, .seam .t-mid, .seam .t-lit { -webkit-mask-size: 22px 88px; }
+  .seam .ffx .fv { opacity: .35; } .seam .ffx .fw { opacity: .4; }
+  .seam .t-mid { opacity: .85; }
+  .seam .t-lit { opacity: .8; }
+  .knot { position: absolute; left: 318px; top: 34px; width: 62px; height: 42px; z-index: 3; }
+  .knot i { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
+  .knot .kb { background: var(--flesh-crease); -webkit-mask-image: url("../src/Images/fx/creep-body.png"); }
+  .knot .km { background: var(--flesh); -webkit-mask-image: url("../src/Images/fx/creep-mid.png"); }
+  .knot .kl { background: var(--flesh-lit); -webkit-mask-image: url("../src/Images/fx/creep-lit.png"); }
+
+  /* ---------------- game page ---------------- */
+  .page { position: absolute; left: 362px; top: 50px; right: 0; bottom: 0; background: var(--screen); overflow: hidden; }
+  .banner { position: absolute; left: 0; right: 0; top: 0; height: 224px;
+            background:
+              radial-gradient(ellipse 260px 120px at 72% 34%, rgba(255,190,120,.55), transparent 70%),
+              radial-gradient(ellipse 500px 160px at 30% 80%, rgba(140,60,30,.9), transparent 70%),
+              linear-gradient(180deg, #2a1736 0%, #5a2a3a 38%, #9a4a28 62%, #3a1a10 100%);
+            -webkit-mask: linear-gradient(180deg, #000 45%, transparent 100%); }
+  .banner .ridge { position: absolute; left: 0; right: 0; bottom: 40px; height: 70px;
+                   background: linear-gradient(170deg, transparent 40%, rgba(20,8,10,.85) 41%), linear-gradient(195deg, transparent 55%, rgba(30,12,12,.8) 56%); }
+  .head { position: absolute; left: 24px; right: 24px; top: 150px; display: flex; align-items: center; gap: 14px; }
+  .portrait { width: 52px; height: 52px; padding: 3px; border-radius: 3px; background: var(--gunmetal);
+              box-shadow: inset 0 1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); }
+  .portrait div { width: 100%; height: 100%; border-radius: 1px; background: linear-gradient(135deg, #c86a2a, #4a1c50 70%); box-shadow: inset 0 0 0 1px #000; }
+  .title { font-size: 22px; color: var(--unit-white); flex: 1; white-space: nowrap; text-shadow: 0 2px 0 #000; }
+  .acts { display: flex; gap: 8px; align-items: center; }
+  .play { display: flex; height: 40px; border-radius: 3px; background: var(--gunmetal); position: relative;
+          box-shadow: inset 0 1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); }
+  .play .cell { width: 40px; height: 40px; background: var(--screen); border-radius: 3px; display: flex; align-items: center; justify-content: center; color: var(--command-lit);
+                box-shadow: inset 1px 1px 0 var(--gunmetal-seam), inset -1px -1px 0 var(--gunmetal-lit), inset 0 0 0 2px var(--screen), inset 0 0 0 3px var(--command-dim); }
+  .play .cell svg { width: 26px; height: 26px; filter: drop-shadow(0 0 3px rgba(252,252,95,.55)); }
+  .play .lbl { font-size: 13px; color: var(--command-lit); padding: 0 18px 0 14px; display: flex; align-items: center; }
+  .play::after { content: ""; position: absolute; left: 44px; right: 8px; bottom: 5px; height: 2px; background: var(--command); opacity: .8; }
+  .sq { width: 40px; height: 40px; border-radius: 3px; background: var(--screen); display: flex; align-items: center; justify-content: center; color: var(--command-dim);
+        box-shadow: inset 1px 1px 0 var(--gunmetal-seam), inset -1px -1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam), 0 0 0 3px var(--gunmetal); }
+  .sq svg { width: 20px; height: 20px; }
+
+  /* Protoss gold sweep */
+  .sweep { position: absolute; left: 0; right: 0; top: 214px; height: 40px; z-index: 2; }
+  .sweep .rail-g { position: absolute; left: 14px; right: 14px; top: 7px; height: 6px; border-radius: 3px;
+                   background: linear-gradient(180deg, var(--gold-lit), var(--gold) 45%, var(--gold-deep)); box-shadow: 0 1px 0 #000, 0 -1px 0 rgba(0,0,0,.6); }
+  .sweep .gem { position: absolute; top: 4px; width: 12px; height: 12px; border-radius: 50%;
+                background: radial-gradient(circle at 40% 35%, var(--gem-core) 0 18%, var(--gem) 45%, var(--enamel) 100%); box-shadow: 0 0 0 2px var(--gold-deep), 0 0 0 3px #000; }
+  .sweep .nose { position: absolute; left: 50%; top: 3px; width: 168px; margin-left: -84px; height: 38px; }
+  .sweep .gem { width: 14px; height: 14px; top: 3px; }
+
+  .body { position: absolute; left: 24px; right: 24px; top: 256px; bottom: 0; display: flex; gap: 22px; }
+  .main { flex: 1; min-width: 0; }
+  .shots { display: flex; gap: 12px; margin: 4px 4px 16px; }
+  .shot { flex: 1; height: 84px; border-radius: 3px; padding: 3px; background: var(--screen); box-shadow: 0 0 0 1px var(--gunmetal-seam), 0 0 0 3px var(--gunmetal-deep), 0 0 0 4px var(--gunmetal-seam); }
+  .shot div { width: 100%; height: 100%; }
+  .hdg { display: inline-block; font-size: 10px; color: var(--label); padding: 5px 10px 4px; border-radius: 2px; background: var(--gunmetal);
+         box-shadow: inset 0 1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); margin-bottom: 10px; }
+  .desc { font-size: 14px; line-height: 1.55; color: var(--unit-white); }
+  .desc p { margin-bottom: 9px; }
+  .desc .dim { color: var(--unit-dim); }
+
+  .meta { width: 318px; flex: none; position: relative; background: var(--enamel-deep); border-radius: 6px; padding: 12px 9px 12px 14px; align-self: flex-start;
+          box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--inlay), inset 0 0 0 3px var(--enamel-deep), inset 0 0 0 4px var(--inlay); }
+  .meta .cc { position: absolute; width: 16px; height: 16px; border: 3px solid var(--gold); }
+  .meta .cc.tl { left: -3px; top: -3px; border-right: 0; border-bottom: 0; border-radius: 7px 0 0 0; }
+  .meta .cc.tr { right: -3px; top: -3px; border-left: 0; border-bottom: 0; border-radius: 0 7px 0 0; }
+  .meta .cc.bl { left: -3px; bottom: -3px; border-right: 0; border-top: 0; border-radius: 0 0 0 7px; }
+  .meta .cc.br { right: -3px; bottom: -3px; border-left: 0; border-top: 0; border-radius: 0 0 7px 0; }
+  .meta .mgem { position: absolute; left: 50%; top: -6px; margin-left: -6px; width: 12px; height: 12px; border-radius: 50%;
+                background: radial-gradient(circle at 40% 35%, var(--gem-core) 0 18%, var(--gem) 45%, var(--enamel) 100%); box-shadow: 0 0 0 2px var(--gold), 0 0 0 3px #000; }
+  .meta > .mr, .meta > .zb { position: relative; z-index: 1; }
+  .mr { display: flex; gap: 10px; padding: 4px 0; font-size: 13px; line-height: 1.35; }
+  .mr .k { width: 104px; flex: none; color: var(--inlay-lit); }
+  .mr .v { flex: 1; color: var(--unit-white); }
+  .mr .num { color: var(--resource); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .gb { position: relative; height: 13px; margin: 3px 0; }
+  .gb::before { content: ""; position: absolute; left: 0; right: 6px; top: 4px; height: 4px; border-top: 1px solid var(--inlay); border-bottom: 1px solid var(--inlay); }
+  .gb i { position: absolute; left: 50%; top: 2px; margin-left: -4px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--gem); box-shadow: 0 0 0 1px var(--enamel-deep), 0 0 0 2px var(--inlay-lit); }
+  .scores { display: flex; gap: 6px; }
+  .res { display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 5px; background: var(--screen); border-radius: 2px; box-shadow: 0 0 0 1px var(--inlay); }
+  .res svg { width: 12px; height: 13px; }
+  .res b { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 12px; padding: 1px 7px 2px; border-radius: 2px; background: var(--screen); color: var(--unit-white); box-shadow: inset 0 0 0 1px var(--wire-dim); }
+  .chip.h { box-shadow: inset 0 0 0 1px var(--wire-lit); background: var(--wire-deep); }
+  .lnk { color: var(--gold-pale); }
+
+  /* ---- console materials (art/sprites.py masks; the XAML stacks the same layers) ---- */
+  .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+  .fx i { position: absolute; inset: 0; -webkit-mask-repeat: repeat; }
+  .fx .gd { background: #000; opacity: .55; -webkit-mask-image: url("../src/Images/fx/plate-grime-dark.png"); -webkit-mask-size: 256px 256px; }
+  .fx .gl { background: var(--gunmetal-edge); opacity: .30; -webkit-mask-image: url("../src/Images/fx/plate-grime-lit.png"); -webkit-mask-size: 256px 256px; }
+  .fx .sd { background: #000; opacity: .85; -webkit-mask-image: url("../src/Images/fx/plate-seams.png"); -webkit-mask-size: 256px 256px; }
+  .fx .sl { background: var(--gunmetal-edge); opacity: .55; -webkit-mask-image: url("../src/Images/fx/plate-seams-lit.png"); -webkit-mask-size: 256px 256px; }
+  .fx.quiet .sd { opacity: .45; } .fx.quiet .sl { opacity: .3; } .fx.quiet .gd { opacity: .4; }
+  .grl { position: relative; overflow: hidden; border-radius: 2px; background: var(--gunmetal-deep); box-shadow: inset 0 1px 0 var(--gunmetal-seam), 0 1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); }
+  .grl i { position: absolute; inset: 0; -webkit-mask-repeat: repeat; -webkit-mask-size: 48px 8px; }
+  .grl .a { background: #000; -webkit-mask-image: url("../src/Images/fx/grille-dark.png"); }
+  .grl .b { background: var(--gunmetal-lit); -webkit-mask-image: url("../src/Images/fx/grille-lit.png"); }
+  .efx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+  .efx i { position: absolute; inset: 0; -webkit-mask-repeat: repeat; -webkit-mask-size: 256px 256px; }
+  .efx .ec { background: var(--enamel); opacity: .75; -webkit-mask-image: url("../src/Images/fx/enamel-cloud.png"); }
+  .efx .es { background: #000; opacity: .35; -webkit-mask-image: url("../src/Images/fx/enamel-scan.png"); }
+  .efx .eg { background: #000; opacity: .55; -webkit-mask-image: url("../src/Images/fx/enamel-grooves.png"); }
+  .efx .el { background: var(--inlay-lit); opacity: .35; -webkit-mask-image: url("../src/Images/fx/enamel-grooves-lit.png"); }
+  .ffx { position: absolute; inset: 0; pointer-events: none; }
+  .ffx i { position: absolute; inset: 0; -webkit-mask-repeat: repeat; -webkit-mask-size: 256px 256px; }
+  .ffx .fv { background: var(--flesh-crease); opacity: .7; -webkit-mask-image: url("../src/Images/fx/flesh-veins.png"); }
+  .ffx .fw { background: var(--flesh-lit); opacity: .6; -webkit-mask-image: url("../src/Images/fx/flesh-wet.png"); }
+
+  /* screens: recessed black wells with faint CRT lines and a vignette */
+  .crt { position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+         background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px),
+                     radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
+  .lw { position: absolute; left: 6px; right: 6px; top: 6px; bottom: 6px; background: var(--screen); border-radius: 3px; padding: 6px 12px 0 6px; overflow: hidden;
+        box-shadow: inset 1px 1px 0 var(--gunmetal-seam), inset 2px 2px 0 #000, inset -1px -1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam); }
+  .deck { position: absolute; left: 0; right: 0; top: 236px; bottom: 0; background: linear-gradient(180deg, var(--gunmetal-deep), var(--gunmetal) 40px);
+          box-shadow: inset 0 1px 0 var(--gunmetal-lit), inset 0 2px 0 var(--gunmetal-seam); }
+  .dscreen { position: relative; background: var(--screen); border-radius: 3px; padding: 12px 16px 6px;
+             box-shadow: inset 1px 1px 0 var(--gunmetal-seam), inset 2px 2px 0 #000, inset -1px -1px 0 var(--gunmetal-lit), 0 0 0 1px var(--gunmetal-seam), 0 0 0 3px var(--gunmetal-deep), 0 0 0 4px var(--gunmetal-seam); }
+  .dscreen > * { position: relative; }
+
+  /* ===== Zone rework: Protoss secondary navigation, Zerg game page ===== */
+  /* Protoss list: enamel surface around a black screen framed by lit inlay lines */
+  .list { background: var(--enamel-deep); }
+  .lw { border-radius: 6px; box-shadow: inset 0 0 0 1px var(--inlay-lit), inset 0 0 0 2px #000, 0 0 0 2px var(--inlay), 0 0 0 3px #000; }
+  .grp .plate { background: linear-gradient(180deg, var(--enamel-lit), var(--enamel)); color: var(--label); border-radius: 6px;
+                box-shadow: inset 0 1px 0 var(--enamel-glint), 0 0 0 1px var(--inlay-lit); }
+  .grp .rule { background: var(--inlay); }
+  /* Protoss scroll thumb: an enamel pill with a lit inlay edge and a centre groove */
+  .scroll .thumb { border-radius: 4px; background: linear-gradient(90deg, var(--enamel), var(--enamel-lit) 50%, var(--enamel));
+                   box-shadow: inset 0 0 0 1px var(--inlay-lit); }
+  .scroll .thumb::after { content: ""; position: absolute; left: 3px; width: 2px; top: 10px; bottom: 10px; border-radius: 1px; background: var(--inlay); }
+  /* Protoss pylon column between list and page: enamel, gold edges, gems */
+  .seam { left: 336px; width: 26px; background: var(--enamel-deep); overflow: hidden;
+          box-shadow: inset 2px 0 0 var(--gold-deep), inset 3px 0 0 #000, inset -2px 0 0 var(--gold-deep), inset -3px 0 0 #000; }
+  .seam .groove { position: absolute; left: 11px; width: 4px; top: 0; bottom: 0; background: #000; box-shadow: 0 0 0 1px var(--inlay-lit); border-radius: 2px; }
+  .seam .pg { position: absolute; left: 6px; width: 14px; height: 14px; border-radius: 50%;
+              background: radial-gradient(circle at 40% 35%, var(--gem-core) 0 18%, var(--gem) 45%, var(--enamel) 100%); box-shadow: 0 0 0 2px var(--gold), 0 0 0 3px #000; }
+  /* Zerg flesh deck */
+  .zfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+  .zfx i { position: absolute; inset: 0; -webkit-mask-repeat: repeat; -webkit-mask-size: 256px 256px; }
+  .zfx .zm { background: #000; opacity: .7; -webkit-mask-image: url("../src/Images/fx/flesh-mottle.png"); }
+  .zfx .zs { background: #000; opacity: .6; -webkit-mask-image: url("../src/Images/fx/flesh-sinew.png"); }
+  .zfx .zl { background: var(--flesh-lit); opacity: .45; -webkit-mask-image: url("../src/Images/fx/flesh-sinew-lit.png"); }
+  .zfx .zv { background: #000; opacity: .35; -webkit-mask-image: url("../src/Images/fx/flesh-veins.png"); }
+  .zfx .zw { background: var(--flesh-lit); opacity: .25; -webkit-mask-image: url("../src/Images/fx/flesh-wet.png"); }
+  .deck { background: linear-gradient(180deg, var(--flesh) 0, var(--flesh-deep) 60px, var(--flesh-crease) 100%); box-shadow: none; top: 220px; }
+  /* thorned ridge capping the banner */
+  .ridge { position: absolute; left: 0; right: 0; top: 196px; height: 48px; z-index: 2; }
+  .ridge i { position: absolute; inset: 0; -webkit-mask-repeat: repeat-x; -webkit-mask-size: 256px 48px; }
+  .ridge .rb { background: var(--flesh-crease); -webkit-mask-image: url("../src/Images/fx/ridge-body.png"); }
+  .ridge .rm { background: var(--flesh); opacity: .9; -webkit-mask-image: url("../src/Images/fx/ridge-mid.png"); }
+  .ridge .rl { background: var(--flesh-lit); opacity: .85; -webkit-mask-image: url("../src/Images/fx/ridge-lit.png"); }
+  /* Zerg sockets: black cell in an organic flesh rim */
+  .portrait { background: radial-gradient(ellipse at 40% 30%, var(--flesh-lit), var(--flesh) 55%, var(--flesh-crease)); border-radius: 10px; padding: 4px;
+              box-shadow: 0 0 0 1px var(--flesh-crease), inset 0 1px 0 var(--flesh-pale); }
+  .portrait div { border-radius: 6px; }
+  .play { background: radial-gradient(ellipse at 50% 20%, var(--flesh-lit), var(--flesh) 50%, var(--flesh-deep)); border-radius: 12px;
+          box-shadow: 0 0 0 1px var(--flesh-crease), inset 0 1px 0 var(--flesh-pale); }
+  .play .cell { border-radius: 10px; box-shadow: inset 0 0 0 1px var(--flesh-crease), inset 2px 2px 0 #000, inset 0 0 0 3px var(--screen), inset 0 0 0 4px var(--command-dim); }
+  .play::after { background: var(--command); }
+  .sq { border-radius: 12px; box-shadow: inset 2px 2px 0 #000, 0 0 0 1px var(--flesh-crease), 0 0 0 4px var(--flesh), 0 0 0 5px var(--flesh-crease); }
+  /* Zerg screens: black, thick organic rim */
+  .shot { border-radius: 10px; box-shadow: 0 0 0 1px var(--flesh-crease), 0 0 0 4px var(--flesh), 0 0 0 5px var(--flesh-crease); }
+  .shot div { border-radius: 7px; }
+  .dscreen { border-radius: 12px; box-shadow: inset 2px 2px 0 #000, 0 0 0 1px var(--flesh-crease), 0 0 0 4px var(--flesh), 0 0 0 5px var(--flesh-crease); }
+  .hdg { background: radial-gradient(ellipse at 50% 0%, var(--flesh-lit), var(--flesh) 60%, var(--flesh-deep)); border-radius: 8px;
+         box-shadow: 0 0 0 1px var(--flesh-crease), inset 0 1px 0 var(--flesh-pale); }
+  .tv { position: absolute; left: 22px; right: 22px; height: 10px; z-index: 2; }
+  .tv i { position: absolute; inset: 0; -webkit-mask-repeat: repeat-x; -webkit-mask-size: 40px 10px; }
+  .tv .tb { background: var(--flesh-crease); -webkit-mask-image: url("../src/Images/fx/tendril-h-body.png"); }
+  .tv .tm { background: var(--flesh); -webkit-mask-image: url("../src/Images/fx/tendril-h-mid.png"); }
+  .tv .tl { background: var(--flesh-lit); opacity: .85; -webkit-mask-image: url("../src/Images/fx/tendril-h-lit.png"); }
+  /* Zerg metadata screen */
+  .meta { background: var(--screen); border-radius: 12px; box-shadow: inset 2px 2px 0 #000, 0 0 0 1px var(--flesh-crease), 0 0 0 4px var(--flesh), 0 0 0 5px var(--flesh-crease); }
+  .mr .k { color: var(--flesh-pale); }
+  .zb { position: relative; height: 12px; margin: 3px 0; }
+  .zb i { position: absolute; left: 0; right: 0; top: 1px; height: 10px; -webkit-mask-repeat: repeat-x; -webkit-mask-size: 40px 10px; }
+  .res { box-shadow: 0 0 0 1px var(--flesh); border-radius: 6px; }
+  .chip { box-shadow: inset 0 0 0 1px var(--flesh-lit); border-radius: 6px; }
+  .chip.h { box-shadow: inset 0 0 0 1px var(--ember); background: var(--flesh-deep); }
+  .lnk { color: var(--flesh-pale); text-decoration: underline; text-decoration-color: var(--flesh); }
+  .foot { position: absolute; right: 12px; bottom: 6px; font-size: 10px; color: var(--unit-dim); opacity: .7; z-index: 5; }
+</style>
+</head>
+<body>
+<!-- ICONS:BEGIN (art/icons.py) -->
+<svg width="0" height="0" style="position:absolute">
+<symbol id="IconSearch" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.4,10 A7.6,7.6 0 1 1 17.6,10 A7.6,7.6 0 1 1 2.4,10 Z M5,10 A5,5 0 1 1 15,10 A5,5 0 1 1 5,10 Z M14.26,16.94 L20.06,22.74 L22.74,20.06 L16.94,14.26 Z"/></symbol>
+<symbol id="IconClear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.5,6.69 L6.69,4.5 L12,9.81 L17.31,4.5 L19.5,6.69 L14.19,12 L19.5,17.31 L17.31,19.5 L12,14.19 L6.69,19.5 L4.5,17.31 L9.81,12 Z"/></symbol>
+<symbol id="IconViewSettings" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3,4.5 L5.6,4.5 L5.6,6.5 L3,6.5 Z M6.5,2.9 L9.5,2.9 L10.4,3.8 L10.4,7.2 L9.5,8.1 L6.5,8.1 L5.6,7.2 L5.6,3.8 Z M10.4,4.5 L21,4.5 L21,6.5 L10.4,6.5 Z M3,11 L13.1,11 L13.1,13 L3,13 Z M14,9.4 L17,9.4 L17.9,10.3 L17.9,13.7 L17,14.6 L14,14.6 L13.1,13.7 L13.1,10.3 Z M17.9,11 L21,11 L21,13 L17.9,13 Z M3,17.5 L8.1,17.5 L8.1,19.5 L3,19.5 Z M9,15.9 L12,15.9 L12.9,16.8 L12.9,20.2 L12,21.1 L9,21.1 L8.1,20.2 L8.1,16.8 Z M12.9,17.5 L21,17.5 L21,19.5 L12.9,19.5 Z"/></symbol>
+<symbol id="IconFilterPresets" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.5,3.5 L16.5,3.5 L11,10.6 L11,17.2 L8,19.4 L8,10.6 Z M15.7,13 L20.3,13 L21.5,14.2 L21.5,19.3 L20.3,20.5 L15.7,20.5 L14.5,19.3 L14.5,14.2 Z M16.4,15.4 L19.6,15.4 L19.6,18.1 L16.4,18.1 Z"/></symbol>
+<symbol id="IconGroup" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3,4 L8,4 L8,6.2 L5.3,6.2 L5.3,17.8 L8,17.8 L8,20 L3,20 Z M10.2,5 L21,5 L21,7.6 L10.2,7.6 Z M10.2,10.7 L21,10.7 L21,13.3 L10.2,13.3 Z M10.2,16.4 L21,16.4 L21,19 L10.2,19 Z"/></symbol>
+<symbol id="IconSort" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.9,3 L7.5,3 L7.5,14.6 L4.9,14.6 Z M2,14.6 L10.4,14.6 L6.2,20.6 Z M12,4 L21.5,4 L21.5,6.6 L12,6.6 Z M12,9.4 L19,9.4 L19,12 L12,12 Z M12,14.8 L16.4,14.8 L16.4,17.4 L12,17.4 Z"/></symbol>
+<symbol id="IconDetailsView" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3.8,3.5 L6.8,3.5 L7.6,4.3 L7.6,7.3 L6.8,8.1 L3.8,8.1 L3,7.3 L3,4.3 Z M10,4.6 L21,4.6 L21,7 L10,7 Z M3.8,10 L6.8,10 L7.6,10.8 L7.6,13.8 L6.8,14.6 L3.8,14.6 L3,13.8 L3,10.8 Z M10,11.1 L21,11.1 L21,13.5 L10,13.5 Z M3.8,16.5 L6.8,16.5 L7.6,17.3 L7.6,20.3 L6.8,21.1 L3.8,21.1 L3,20.3 L3,17.3 Z M10,17.6 L21,17.6 L21,20 L10,20 Z"/></symbol>
+<symbol id="IconGridView" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.2,3 L9.6,3 L10.8,4.2 L10.8,9.6 L9.6,10.8 L4.2,10.8 L3,9.6 L3,4.2 Z M14.4,3 L19.8,3 L21,4.2 L21,9.6 L19.8,10.8 L14.4,10.8 L13.2,9.6 L13.2,4.2 Z M4.2,13.2 L9.6,13.2 L10.8,14.4 L10.8,19.8 L9.6,21 L4.2,21 L3,19.8 L3,14.4 Z M14.4,13.2 L19.8,13.2 L21,14.4 L21,19.8 L19.8,21 L14.4,21 L13.2,19.8 L13.2,14.4 Z"/></symbol>
+<symbol id="IconListView" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3,4 L21,4 L21,6.4 L3,6.4 Z M3,9.2 L21,9.2 L21,11.6 L3,11.6 Z M3,14.4 L21,14.4 L21,16.8 L3,16.8 Z M3,19.6 L15,19.6 L15,22 L3,22 Z"/></symbol>
+<symbol id="IconUpdate" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M20.14,7.3 L20.82,8.76 L21.25,10.31 L21.4,11.91 L21.28,13.52 L20.88,15.08 L20.23,16.55 L19.33,17.88 L18.22,19.05 L16.93,20.01 L15.49,20.73 L13.95,21.2 L12.35,21.39 L10.74,21.32 L9.17,20.96 L7.69,20.35 L6.32,19.49 L5.13,18.42 L4.14,17.15 L3.37,15.73 L2.86,14.21 L2.62,12.61 L2.65,11.01 L2.96,9.43 L3.53,7.92 L4.35,6.54 L5.39,5.31 L6.63,4.28 L8.03,3.48 L9.13,5.84 L8.12,6.42 L7.22,7.16 L6.47,8.05 L5.87,9.05 L5.46,10.14 L5.24,11.28 L5.21,12.44 L5.39,13.6 L5.76,14.7 L6.31,15.72 L7.03,16.64 L7.89,17.42 L8.88,18.04 L9.96,18.49 L11.09,18.74 L12.25,18.8 L13.41,18.65 L14.52,18.31 L15.56,17.79 L16.5,17.1 L17.3,16.26 L17.95,15.29 L18.43,14.23 L18.71,13.1 L18.8,11.94 L18.69,10.78 L18.38,9.65 L17.89,8.6 Z M14.5,2.2 L21.4,3.6 L17.5,9.6 Z"/></symbol>
+<symbol id="IconExplorer" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4,2 L9,2 L10,3 L10,8 L9,9 L4,9 L3,8 L3,3 Z M5.4,9 L7.6,9 L7.6,19.4 L5.4,19.4 Z M7.6,11.4 L12.6,11.4 L12.6,13.6 L7.6,13.6 Z M7.6,17.2 L12.6,17.2 L12.6,19.4 L7.6,19.4 Z M13.6,9.8 L20,9.8 L21,10.8 L21,14.2 L20,15.2 L13.6,15.2 L12.6,14.2 L12.6,10.8 Z M13.6,15.8 L20,15.8 L21,16.8 L21,20 L20,21 L13.6,21 L12.6,20 L12.6,16.8 Z"/></symbol>
+<symbol id="IconRandom" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.4,3 L18.6,3 L21,5.4 L21,18.6 L18.6,21 L5.4,21 L3,18.6 L3,5.4 Z M6.7,5.3 L17.3,5.3 L18.7,6.7 L18.7,17.3 L17.3,18.7 L6.7,18.7 L5.3,17.3 L5.3,6.7 Z M7,7 L10,7 L10,10 L7,10 Z M10.5,10.5 L13.5,10.5 L13.5,13.5 L10.5,13.5 Z M14,14 L17,14 L17,17 L14,17 Z"/></symbol>
+<symbol id="IconViewRandom" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.4,3 L18.6,3 L21,5.4 L21,18.6 L18.6,21 L5.4,21 L3,18.6 L3,5.4 Z M6.5,6.5 L9.7,6.5 L9.7,9.7 L6.5,9.7 Z M14.3,6.5 L17.5,6.5 L17.5,9.7 L14.3,9.7 Z M10.4,10.4 L13.6,10.4 L13.6,13.6 L10.4,13.6 Z M6.5,14.3 L9.7,14.3 L9.7,17.5 L6.5,17.5 Z M14.3,14.3 L17.5,14.3 L17.5,17.5 L14.3,17.5 Z"/></symbol>
+<symbol id="IconFilter" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3,4 L21,4 L14,12.4 L14,19.2 L10,21.4 L10,12.4 Z"/></symbol>
+<symbol id="IconNotifications" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7,15 L7,9.4 L9.4,5 L14.6,5 L17,9.4 L17,15 Z M4,16.4 L20,16.4 L20,19.2 L4,19.2 Z M10.6,1.6 L13.4,1.6 L13.4,3.6 L10.6,3.6 Z M9.5,20.4 L14.5,20.4 L14.5,22.4 L9.5,22.4 Z"/></symbol>
+<symbol id="IconMainMenu" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2,18 L6,9 L9.2,14.2 L12,6 L14.8,14.2 L18,9 L22,18 Z"/></symbol>
+<symbol id="IconLibrary" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3.3,4 L6.2,4 L7,4.8 L7,20.2 L6.2,21 L3.3,21 L2.5,20.2 L2.5,4.8 Z M9.4,6.5 L12.3,6.5 L13.1,7.3 L13.1,20.2 L12.3,21 L9.4,21 L8.6,20.2 L8.6,7.3 Z M18.55,6.5 L22.92,7.58 L19.43,21.56 L15.07,20.47 Z"/></symbol>
+<symbol id="IconStatistics" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3,12 L7,12 L7,18.4 L3,18.4 Z M9,6 L13,6 L13,18.4 L9,18.4 Z M15,9 L19,9 L19,18.4 L15,18.4 Z M2,20 L22,20 L22,22 L2,22 Z"/></symbol>
+<symbol id="IconWindowMinimize" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5,16.6 L19,16.6 L19,19.2 L5,19.2 Z"/></symbol>
+<symbol id="IconWindowMaximize" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.2,5 L17.8,5 L19,6.2 L19,17.8 L17.8,19 L6.2,19 L5,17.8 L5,6.2 Z M7.2,9 L16.8,9 L16.8,16.8 L7.2,16.8 Z"/></symbol>
+<symbol id="IconWindowRestore" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5,8 L15,8 L16,9 L16,19 L15,20 L5,20 L4,19 L4,9 Z M6.2,11.6 L13.8,11.6 L13.8,17.8 L6.2,17.8 Z M8,4 L20,4 L20,16 L17.6,16 L17.6,6.4 L8,6.4 Z"/></symbol>
+<symbol id="IconWindowClose" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5,7.05 L7.05,5 L12,9.95 L16.95,5 L19,7.05 L14.05,12 L19,16.95 L16.95,19 L12,14.05 L7.05,19 L5,16.95 L9.95,12 Z"/></symbol>
+<symbol id="IconDropDown" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.5,8.5 L19.5,8.5 L12,17 Z"/></symbol>
+<symbol id="IconSubmenu" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.5,4.5 L17,12 L8.5,19.5 Z"/></symbol>
+<symbol id="IconCheck" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.8,12.6 L5.4,10 L9.4,14 L18.6,4.8 L21.2,7.4 L9.4,19.2 Z"/></symbol>
+<symbol id="IconAdd" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.5,3.5 L13.5,3.5 L13.5,10.5 L20.5,10.5 L20.5,13.5 L13.5,13.5 L13.5,20.5 L10.5,20.5 L10.5,13.5 L3.5,13.5 L3.5,10.5 L10.5,10.5 Z"/></symbol>
+<symbol id="IconEdit" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.35,16.67 L13.98,8.04 L15.96,10.02 L7.33,18.65 Z M14.83,7.19 L18.79,5.21 L16.81,9.17 Z M3.37,18.65 L4.5,17.52 L6.48,19.5 L5.35,20.63 Z M3,20 L12,20 L12,22 L3,22 Z"/></symbol>
+<symbol id="IconRemove" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.8,12 A10.2,10.2 0 1 1 22.2,12 A10.2,10.2 0 1 1 1.8,12 Z M4.1,12 A7.9,7.9 0 1 1 19.9,12 A7.9,7.9 0 1 1 4.1,12 Z M7,10.7 L17,10.7 L17,13.3 L7,13.3 Z"/></symbol>
+<symbol id="IconOptions" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.9,9.2 L6.7,9.2 L7.6,10.1 L7.6,13.9 L6.7,14.8 L2.9,14.8 L2,13.9 L2,10.1 Z M10.1,9.2 L13.9,9.2 L14.8,10.1 L14.8,13.9 L13.9,14.8 L10.1,14.8 L9.2,13.9 L9.2,10.1 Z M17.3,9.2 L21.1,9.2 L22,10.1 L22,13.9 L21.1,14.8 L17.3,14.8 L16.4,13.9 L16.4,10.1 Z"/></symbol>
+<symbol id="IconPlay" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.4,12 A10.6,10.6 0 1 1 22.6,12 A10.6,10.6 0 1 1 1.4,12 Z M3.7,12 A8.3,8.3 0 1 1 20.3,12 A8.3,8.3 0 1 1 3.7,12 Z M9.4,7.2 L17.4,12 L9.4,16.8 Z"/></symbol>
+<symbol id="IconInfo" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.4,12 A10.6,10.6 0 1 1 22.6,12 A10.6,10.6 0 1 1 1.4,12 Z M3.7,12 A8.3,8.3 0 1 1 20.3,12 A8.3,8.3 0 1 1 3.7,12 Z M10.7,6.2 L13.3,6.2 L13.3,8.8 L10.7,8.8 Z M10.7,10.4 L13.3,10.4 L13.3,17.8 L10.7,17.8 Z"/></symbol>
+<symbol id="IconDownload" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.6,2.5 L13.4,2.5 L13.4,11.5 L10.6,11.5 Z M5.6,11.5 L18.4,11.5 L12,17.6 Z M3.5,19.4 L20.5,19.4 L20.5,22 L3.5,22 Z"/></symbol>
+<symbol id="LocalTrinaryMark" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1,12 A11,11 0 1 1 23,12 A11,11 0 1 1 1,12 Z M12.58,11 L12.81,10.47 L13,9.96 L13.15,9.46 L13.27,8.98 L13.35,8.51 L13.42,8.07 L13.46,7.64 L13.49,7.25 L13.5,6.87 L13.51,6.52 L13.51,6.19 L13.51,5.89 L13.5,5.61 L13.5,5.35 L13.5,5.12 L13.5,4.91 L13.51,4.72 L13.52,4.55 L13.54,4.41 L13.57,4.28 L13.6,4.18 L13.64,4.09 L13.69,4.03 L13.75,3.98 L13.81,3.95 L13.87,3.93 L13.94,3.93 L14.01,3.95 L14.08,3.96 L14.15,3.98 L14.22,4 L14.29,4.02 L14.36,4.04 L14.43,4.06 L14.5,4.08 L14.56,4.11 L14.63,4.13 L14.7,4.15 L14.77,4.18 L14.84,4.2 L14.91,4.23 L14.97,4.25 L15.04,4.28 L15.11,4.3 L15.18,4.33 L15.24,4.36 L15.31,4.39 L15.38,4.42 L15.44,4.45 L15.51,4.48 L15.57,4.51 L15.64,4.54 L15.7,4.57 L15.77,4.6 L15.83,4.64 L15.9,4.67 L15.96,4.71 L16.02,4.74 L16.09,4.78 L16.15,4.81 L16.21,4.85 L16.27,4.89 L16.34,4.92 L16.4,4.96 L16.46,5 L16.52,5.04 L16.58,5.08 L16.64,5.12 L16.7,5.16 L16.76,5.2 L16.82,5.24 L16.88,5.29 L16.94,5.33 L17,5.37 L17.05,5.42 L17.11,5.46 L17.17,5.5 L17.22,5.55 L17.28,5.6 L17.34,5.64 L17.39,5.69 L17.45,5.74 L17.5,5.78 L17.55,5.83 L17.61,5.88 L17.66,5.93 L17.71,5.98 L17.77,6.03 L17.82,6.08 L17.87,6.13 L17.92,6.18 L17.97,6.23 L18.02,6.29 L18.07,6.34 L18.12,6.39 L18.17,6.45 L18.22,6.5 L18.26,6.55 L18.31,6.61 L18.36,6.66 L18.4,6.72 L18.45,6.78 L18.5,6.83 L18.54,6.89 L18.58,6.95 L18.63,7 L18.67,7.06 L18.71,7.12 L18.76,7.18 L18.8,7.24 L18.84,7.3 L18.88,7.36 L18.92,7.42 L18.96,7.48 L19,7.54 L19.04,7.6 L19.08,7.66 L19.11,7.73 L19.15,7.79 L19.19,7.85 L19.22,7.91 L19.26,7.98 L19.29,8.04 L19.33,8.1 L19.36,8.17 L19.4,8.23 L19.43,8.3 L19.46,8.36 L19.49,8.43 L19.52,8.49 L19.55,8.56 L19.58,8.62 L19.61,8.69 L19.64,8.76 L19.67,8.82 L19.7,8.89 L19.72,8.96 L19.75,9.03 L19.77,9.09 L19.8,9.16 L19.82,9.23 L19.85,9.3 L19.87,9.37 L19.89,9.44 L19.92,9.5 L19.94,9.57 L19.96,9.64 L19.98,9.71 L20,9.78 L20.02,9.85 L20.04,9.92 L20.05,9.99 L20.07,10.06 L20.09,10.13 L20.1,10.2 L20.12,10.27 L20.13,10.35 L20.15,10.42 L20.16,10.49 L20.17,10.56 L20.19,10.63 L20.2,10.7 L20.21,10.77 L20.22,10.84 L20.23,10.92 L20.24,10.99 L20.25,11.06 L20.25,11.13 L20.26,11.2 L20.27,11.28 L20.27,11.35 L20.28,11.42 L20.28,11.49 L20.29,11.57 L20.29,11.64 L20.29,11.71 L20.3,11.78 L20.3,11.86 L20.3,11.93 L20.3,12 L20.3,12.07 L20.3,12.14 L20.3,12.22 L20.29,12.29 L20.29,12.36 L20.29,12.43 L20.28,12.51 L20.28,12.58 L20.27,12.65 L20.27,12.72 L20.26,12.8 L20.25,12.87 L20.25,12.94 L20.24,13.01 L20.23,13.08 L20.22,13.16 L20.21,13.23 L20.2,13.3 L20.19,13.37 L20.17,13.44 L20.16,13.51 L20.15,13.58 L20.13,13.65 L20.12,13.73 L20.1,13.8 L20.09,13.87 L20.07,13.94 L20.05,14.01 L20.04,14.08 L20.02,14.15 L20,14.22 L19.98,14.29 L19.95,14.36 L19.91,14.43 L19.86,14.5 L19.78,14.57 L19.68,14.64 L19.57,14.72 L19.43,14.79 L19.27,14.86 L19.09,14.93 L18.89,15 L18.67,15.06 L18.42,15.12 L18.15,15.17 L17.86,15.2 L17.54,15.23 L17.21,15.24 L16.86,15.22 L16.49,15.19 L16.11,15.13 L15.71,15.05 L15.31,14.93 L14.9,14.78 L14.49,14.59 L14.08,14.37 L13.67,14.09 L13.29,13.78 L12.92,13.41 L12.58,13 L12.92,13.47 L13.27,13.89 L13.63,14.27 L13.99,14.61 L14.34,14.92 L14.7,15.19 L15.04,15.44 L15.37,15.67 L15.69,15.87 L15.99,16.05 L16.28,16.21 L16.54,16.36 L16.79,16.5 L17.01,16.62 L17.21,16.74 L17.39,16.84 L17.55,16.95 L17.69,17.04 L17.81,17.13 L17.9,17.22 L17.97,17.3 L18.03,17.38 L18.06,17.45 L18.07,17.52 L18.07,17.59 L18.05,17.65 L18.02,17.71 L17.97,17.77 L17.92,17.82 L17.87,17.87 L17.82,17.92 L17.77,17.97 L17.71,18.02 L17.66,18.07 L17.61,18.12 L17.55,18.17 L17.5,18.22 L17.45,18.26 L17.39,18.31 L17.34,18.36 L17.28,18.4 L17.22,18.45 L17.17,18.5 L17.11,18.54 L17.05,18.58 L17,18.63 L16.94,18.67 L16.88,18.71 L16.82,18.76 L16.76,18.8 L16.7,18.84 L16.64,18.88 L16.58,18.92 L16.52,18.96 L16.46,19 L16.4,19.04 L16.34,19.08 L16.27,19.11 L16.21,19.15 L16.15,19.19 L16.09,19.22 L16.02,19.26 L15.96,19.29 L15.9,19.33 L15.83,19.36 L15.77,19.4 L15.7,19.43 L15.64,19.46 L15.57,19.49 L15.51,19.52 L15.44,19.55 L15.38,19.58 L15.31,19.61 L15.24,19.64 L15.18,19.67 L15.11,19.7 L15.04,19.72 L14.97,19.75 L14.91,19.77 L14.84,19.8 L14.77,19.82 L14.7,19.85 L14.63,19.87 L14.56,19.89 L14.5,19.92 L14.43,19.94 L14.36,19.96 L14.29,19.98 L14.22,20 L14.15,20.02 L14.08,20.04 L14.01,20.05 L13.94,20.07 L13.87,20.09 L13.8,20.1 L13.73,20.12 L13.65,20.13 L13.58,20.15 L13.51,20.16 L13.44,20.17 L13.37,20.19 L13.3,20.2 L13.23,20.21 L13.16,20.22 L13.08,20.23 L13.01,20.24 L12.94,20.25 L12.87,20.25 L12.8,20.26 L12.72,20.27 L12.65,20.27 L12.58,20.28 L12.51,20.28 L12.43,20.29 L12.36,20.29 L12.29,20.29 L12.22,20.3 L12.14,20.3 L12.07,20.3 L12,20.3 L11.93,20.3 L11.86,20.3 L11.78,20.3 L11.71,20.29 L11.64,20.29 L11.57,20.29 L11.49,20.28 L11.42,20.28 L11.35,20.27 L11.28,20.27 L11.2,20.26 L11.13,20.25 L11.06,20.25 L10.99,20.24 L10.92,20.23 L10.84,20.22 L10.77,20.21 L10.7,20.2 L10.63,20.19 L10.56,20.17 L10.49,20.16 L10.42,20.15 L10.35,20.13 L10.27,20.12 L10.2,20.1 L10.13,20.09 L10.06,20.07 L9.99,20.05 L9.92,20.04 L9.85,20.02 L9.78,20 L9.71,19.98 L9.64,19.96 L9.57,19.94 L9.5,19.92 L9.44,19.89 L9.37,19.87 L9.3,19.85 L9.23,19.82 L9.16,19.8 L9.09,19.77 L9.03,19.75 L8.96,19.72 L8.89,19.7 L8.82,19.67 L8.76,19.64 L8.69,19.61 L8.62,19.58 L8.56,19.55 L8.49,19.52 L8.43,19.49 L8.36,19.46 L8.3,19.43 L8.23,19.4 L8.17,19.36 L8.1,19.33 L8.04,19.29 L7.98,19.26 L7.91,19.22 L7.85,19.19 L7.79,19.15 L7.73,19.11 L7.66,19.08 L7.6,19.04 L7.54,19 L7.48,18.96 L7.42,18.92 L7.36,18.88 L7.3,18.84 L7.24,18.8 L7.18,18.76 L7.12,18.71 L7.06,18.67 L7,18.63 L6.95,18.58 L6.89,18.54 L6.83,18.5 L6.78,18.45 L6.72,18.4 L6.66,18.36 L6.61,18.31 L6.55,18.26 L6.5,18.22 L6.45,18.17 L6.39,18.12 L6.34,18.07 L6.29,18.02 L6.23,17.97 L6.18,17.92 L6.13,17.87 L6.08,17.82 L6.03,17.77 L5.98,17.71 L5.94,17.64 L5.91,17.55 L5.88,17.45 L5.87,17.33 L5.86,17.2 L5.87,17.04 L5.88,16.87 L5.91,16.68 L5.96,16.47 L6.01,16.24 L6.09,16 L6.18,15.74 L6.3,15.47 L6.43,15.19 L6.59,14.9 L6.78,14.6 L6.99,14.3 L7.23,13.99 L7.5,13.69 L7.81,13.4 L8.14,13.12 L8.51,12.86 L8.91,12.62 L9.35,12.4 L9.82,12.23 L10.32,12.09 L10.84,12 L10.27,12.06 L9.73,12.15 L9.22,12.27 L8.75,12.42 L8.3,12.57 L7.89,12.74 L7.5,12.91 L7.14,13.09 L6.81,13.26 L6.5,13.43 L6.21,13.6 L5.95,13.75 L5.71,13.9 L5.49,14.03 L5.29,14.15 L5.11,14.25 L4.94,14.34 L4.79,14.41 L4.65,14.46 L4.53,14.5 L4.42,14.52 L4.33,14.53 L4.25,14.52 L4.18,14.5 L4.12,14.46 L4.08,14.41 L4.05,14.35 L4.02,14.29 L4,14.22 L3.98,14.15 L3.96,14.08 L3.95,14.01 L3.93,13.94 L3.91,13.87 L3.9,13.8 L3.88,13.73 L3.87,13.65 L3.85,13.58 L3.84,13.51 L3.83,13.44 L3.81,13.37 L3.8,13.3 L3.79,13.23 L3.78,13.16 L3.77,13.08 L3.76,13.01 L3.75,12.94 L3.75,12.87 L3.74,12.8 L3.73,12.72 L3.73,12.65 L3.72,12.58 L3.72,12.51 L3.71,12.43 L3.71,12.36 L3.71,12.29 L3.7,12.22 L3.7,12.14 L3.7,12.07 L3.7,12 L3.7,11.93 L3.7,11.86 L3.7,11.78 L3.71,11.71 L3.71,11.64 L3.71,11.57 L3.72,11.49 L3.72,11.42 L3.73,11.35 L3.73,11.28 L3.74,11.2 L3.75,11.13 L3.75,11.06 L3.76,10.99 L3.77,10.92 L3.78,10.84 L3.79,10.77 L3.8,10.7 L3.81,10.63 L3.83,10.56 L3.84,10.49 L3.85,10.42 L3.87,10.35 L3.88,10.27 L3.9,10.2 L3.91,10.13 L3.93,10.06 L3.95,9.99 L3.96,9.92 L3.98,9.85 L4,9.78 L4.02,9.71 L4.04,9.64 L4.06,9.57 L4.08,9.5 L4.11,9.44 L4.13,9.37 L4.15,9.3 L4.18,9.23 L4.2,9.16 L4.23,9.09 L4.25,9.03 L4.28,8.96 L4.3,8.89 L4.33,8.82 L4.36,8.76 L4.39,8.69 L4.42,8.62 L4.45,8.56 L4.48,8.49 L4.51,8.43 L4.54,8.36 L4.57,8.3 L4.6,8.23 L4.64,8.17 L4.67,8.1 L4.71,8.04 L4.74,7.98 L4.78,7.91 L4.81,7.85 L4.85,7.79 L4.89,7.73 L4.92,7.66 L4.96,7.6 L5,7.54 L5.04,7.48 L5.08,7.42 L5.12,7.36 L5.16,7.3 L5.2,7.24 L5.24,7.18 L5.29,7.12 L5.33,7.06 L5.37,7 L5.42,6.95 L5.46,6.89 L5.5,6.83 L5.55,6.78 L5.6,6.72 L5.64,6.66 L5.69,6.61 L5.74,6.55 L5.78,6.5 L5.83,6.45 L5.88,6.39 L5.93,6.34 L5.98,6.29 L6.03,6.23 L6.08,6.18 L6.13,6.13 L6.18,6.08 L6.23,6.03 L6.29,5.98 L6.34,5.93 L6.39,5.88 L6.45,5.83 L6.5,5.78 L6.55,5.74 L6.61,5.69 L6.66,5.64 L6.72,5.6 L6.78,5.55 L6.83,5.5 L6.89,5.46 L6.95,5.42 L7,5.37 L7.06,5.33 L7.12,5.29 L7.18,5.24 L7.24,5.2 L7.3,5.16 L7.36,5.12 L7.42,5.08 L7.48,5.04 L7.54,5 L7.6,4.96 L7.66,4.92 L7.73,4.89 L7.79,4.85 L7.85,4.81 L7.91,4.78 L7.98,4.74 L8.04,4.71 L8.1,4.67 L8.17,4.64 L8.23,4.6 L8.3,4.57 L8.36,4.54 L8.43,4.51 L8.49,4.48 L8.56,4.45 L8.62,4.42 L8.69,4.39 L8.76,4.36 L8.82,4.33 L8.89,4.3 L8.96,4.28 L9.03,4.25 L9.09,4.23 L9.16,4.2 L9.23,4.18 L9.3,4.15 L9.37,4.13 L9.44,4.11 L9.5,4.08 L9.57,4.06 L9.64,4.04 L9.71,4.02 L9.78,4 L9.85,3.98 L9.92,3.96 L9.99,3.95 L10.07,3.93 L10.15,3.93 L10.24,3.95 L10.34,3.98 L10.45,4.02 L10.57,4.09 L10.7,4.17 L10.84,4.27 L10.99,4.39 L11.15,4.53 L11.32,4.7 L11.49,4.88 L11.67,5.09 L11.85,5.33 L12.02,5.59 L12.2,5.87 L12.36,6.18 L12.52,6.51 L12.66,6.87 L12.78,7.26 L12.88,7.67 L12.96,8.1 L13,8.55 L13.01,9.02 L12.98,9.5 L12.9,10 L12.77,10.5 Z"/></symbol>
+<symbol id="LocalTrinaryDrop" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.4,12 A10.6,10.6 0 1 1 22.6,12 A10.6,10.6 0 1 1 1.4,12 Z M3.7,12 A8.3,8.3 0 1 1 20.3,12 A8.3,8.3 0 1 1 3.7,12 Z M7.2,9.4 L16.8,9.4 L12,17.4 Z"/></symbol>
+</svg>
+<!-- ICONS:END -->
+
+<!-- rail -->
+<div class="rail metal" data-part="sidebar"><b class="fx"><i class="gd"></i><i class="gl"></i><i class="sd"></i><i class="sl"></i></b>
+  <i class="rivet" style="left:4px;top:3px"></i><i class="rivet" style="right:8px;top:3px"></i>
+  <div class="mm" data-part="PART_ElemMainMenu"><div class="scr">
+    <svg viewBox="0 0 26 18"><path d="M1 15 L6 6 L9.5 11 L13 2.5 L16.5 11 L20 6 L25 15 Z"/><rect x="1" y="16" width="24" height="1.4" fill="var(--command-dim)"/></svg>
+  </div></div>
+  <div class="rail-sep"></div>
+  <div class="ri cur"><div class="cell"><svg class="i"><use href="#IconLibrary"/></svg></div></div>
+  <div class="ri hov"><svg class="i"><use href="#IconStatistics"/></svg></div>
+  <div class="ri"><svg class="i"><use href="#IconExplorer"/></svg></div>
+  <div class="ri"><svg class="i"><use href="#IconRandom"/></svg></div>
+  <div class="rail-foot">
+    <div class="grl" style="width:30px;height:34px;"><i class="a"></i><i class="b"></i></div>
+    <div class="lamps"><i class="lamp"></i><i class="lamp"></i></div>
+    <div class="hz"></div>
+  </div>
+</div>
+
+<!-- top bar -->
+<div class="top metal" data-part="top-panel"><b class="fx"><i class="gd"></i><i class="gl"></i><i class="sd"></i><i class="sl"></i></b>
+  <div class="search well" data-part="PART_TextMainSearch"><i class="tick"></i><svg class="i"><use href="#IconSearch"/></svg>Search library</div>
+  <div class="tool" data-part="PART_ToggleFilter" title="Filter"><svg class="i"><use href="#IconFilter"/></svg><i class="notif"></i></div>
+  <div class="items" data-part="PART_PanelMainItems">
+    <div class="tool" title="Sort"><svg class="i"><use href="#IconSort"/></svg></div>
+    <div class="tool" title="Group"><svg class="i"><use href="#IconGroup"/></svg></div>
+    <div class="vsep"></div>
+    <div class="tool on" title="Details view"><svg class="i"><use href="#IconDetailsView"/></svg></div>
+    <div class="tool" title="Grid view"><svg class="i"><use href="#IconGridView"/></svg></div>
+    <div class="tool" title="List view"><svg class="i"><use href="#IconListView"/></svg></div>
+    <div class="tool" title="View settings"><svg class="i"><use href="#IconViewSettings"/></svg></div>
+  </div>
+  <div class="grl" style="width:54px;height:26px;margin-left:8px"><i class="a"></i><i class="b"></i></div>
+  <div class="grow"></div>
+  <div class="cap well">
+    <svg class="crys" viewBox="0 0 14 16"><path d="M2 6 L5 1 L8 5 L7 15 L3 13 Z" fill="var(--gem)"/><path d="M8 5 L11 2 L13 7 L10 14 L7 15 Z" fill="var(--enamel-glint)"/><path d="M5 1 L8 5 L7 15 L6 6 Z" fill="var(--gem-core)" opacity=".7"/></svg>
+    <span class="t">Downloading metadata: Ashen Expanse</span><span class="n">12/48</span>
+    <span class="x"><svg class="i"><use href="#IconClear"/></svg></span>
+    <div class="meter"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="tool" data-part="PART_ToggleNotifications" title="Notifications"><svg class="i"><use href="#IconNotifications"/></svg></div>
+  <div class="winbtns">
+    <div class="wb"><svg class="i"><use href="#IconWindowMinimize"/></svg></div>
+    <div class="wb"><svg class="i"><use href="#IconWindowMaximize"/></svg></div>
+    <div class="wb"><svg class="i"><use href="#IconWindowClose"/></svg></div>
+  </div>
+  <div class="lamprow"><div class="lamps"><i class="lamp"></i><i class="lamp"></i></div><div class="lamps"><i class="lamp"></i><i class="lamp"></i></div><div class="lamps"><i class="lamp"></i><i class="lamp"></i></div></div>
+</div>
+
+<!-- game list: a selection screen -->
+<div class="list" data-part="game-list"><b class="efx"><i class="ec"></i><i class="es"></i><i class="eg"></i><i class="el"></i></b><div class="lw"><i class="crt"></i>
+  <div class="grp"><span class="plate disp">Installed</span><span class="cnt">9</span><span class="rule"></span></div>
+  <div class="row"><i class="ic" style="background:linear-gradient(135deg,#3a6a9a,#0c1a30)"></i><span class="nm">Abyssal Relay</span></div>
+  <div class="row sel"><i class="ic" style="background:linear-gradient(135deg,#c86a2a,#4a1c50)"></i><span class="nm">Ashen Expanse</span></div>
+  <div class="row hov"><i class="ic" style="background:linear-gradient(135deg,#6a8a3a,#1a2410)"></i><span class="nm">Brood Harrow</span><span class="hp"><svg class="i"><use href="#IconPlay"/></svg></span></div>
+  <div class="row run"><i class="ic" style="background:linear-gradient(135deg,#d0a050,#3a2410)"></i><span class="nm">Cinder Lattice</span><span class="pips"><i></i><i></i><i></i></span></div>
+  <div class="row"><i class="ic" style="background:linear-gradient(135deg,#8a3a6a,#200c1a)"></i><span class="nm">Dustwake Garrison</span></div>
+  <div class="row"><i class="ic" style="background:linear-gradient(135deg,#4a9a9a,#0c2020)"></i><span class="nm">Gauss Meridian</span></div>
+  <div class="row"><i class="ic" style="background:linear-gradient(135deg,#9a8a3a,#201c0c)"></i><span class="nm">Hollow Sovereign</span></div>
+  <div class="row"><i class="ic" style="background:linear-gradient(135deg,#5a5aaa,#10102a)"></i><span class="nm">Iron Bastion Tactics</span></div>
+  <div class="row"><i class="ic" style="background:linear-gradient(135deg,#aa5a3a,#2a100c)"></i><span class="nm">Khaos Drift</span></div>
+  <div class="grp"><span class="plate disp">Not installed</span><span class="cnt">31</span><span class="rule"></span></div>
+  <div class="row" style="color:var(--unit-dim)"><i class="ic" style="background:linear-gradient(135deg,#3a3a4a,#101014)"></i><span class="nm">Lumen Outpost</span></div>
+  <div class="row" style="color:var(--unit-dim)"><i class="ic" style="background:linear-gradient(135deg,#6a4a2a,#18100a)"></i><span class="nm">Mire of Carapaces</span></div>
+  <div class="row" style="color:var(--unit-dim)"><i class="ic" style="background:linear-gradient(135deg,#2a5a4a,#0a1810)"></i><span class="nm">Nova Sentinel</span></div>
+  <div class="row" style="color:var(--unit-dim)"><i class="ic" style="background:linear-gradient(135deg,#7a7a8a,#1a1a20)"></i><span class="nm">Overcast Frontier</span></div>
+  <div class="scroll"><div class="thumb"><i class="t-body"></i><i class="t-mid"></i><i class="t-lit"></i></div></div></div>
+
+</div>
+<div class="seam"><i class="groove"></i><i class="pg" style="top:20px"></i><i class="pg" style="top:300px"></i><i class="pg" style="top:580px"></i></div>
+
+<!-- game page -->
+<div class="page" data-part="game-page">
+  <div class="banner"><div class="ridge"></div></div>
+  <div class="head">
+    <div class="portrait"><div></div></div>
+    <div class="title disp">Ashen Expanse</div>
+    <div class="acts">
+      <div class="play"><div class="cell"><svg class="i"><use href="#IconPlay"/></svg></div><div class="lbl disp">Play</div></div>
+      <div class="sq" title="More"><svg class="i"><use href="#IconOptions"/></svg></div>
+      <div class="sq" title="Edit"><svg class="i"><use href="#IconEdit"/></svg></div>
+    </div>
+  </div>
+  <div class="ridge"><i class="rb"></i><i class="rm"></i><i class="rl"></i></div>
+
+  <div class="deck"><b class="zfx"><i class="zm"></i><i class="zs"></i><i class="zl"></i><i class="zv"></i><i class="zw"></i></b></div>
+  <div class="body">
+    <div class="main">
+      <div class="shots">
+        <div class="shot"><div style="background:linear-gradient(160deg,#9a4a28,#3a1a10 60%,#120808)"></div></div>
+        <div class="shot"><div style="background:linear-gradient(200deg,#3a5a8a,#101a30 60%,#060810)"></div></div>
+        <div class="shot"><div style="background:linear-gradient(140deg,#5a6a2a,#202810 60%,#080a04)"></div></div>
+      </div>
+      <div class="dscreen"><i class="crt"></i><div class="tv" style="top:-7px"><i class="tb"></i><i class="tm"></i><i class="tl"></i></div><div class="hdg disp">Description</div>
+      <div class="desc">
+        <p>Hold the last refinery on a burning moon while three fleets argue over its ruins. Build outward from a single command post, wire your outposts together and decide which of the factions you can afford to betray.</p>
+        <p class="dim">Twenty-four missions, a skirmish mode with eight maps and a map editor that ships with the game.</p>
+      </div></div>
+    </div>
+
+    <div class="meta" data-part="metadata">
+      <div class="tv" style="top:-7px"><i class="tb"></i><i class="tm"></i><i class="tl"></i></div>
+      <div class="mr"><span class="k">Completion</span><span class="v">Playing</span></div>
+      <div class="mr"><span class="k">Time played</span><span class="v num">38h 12m</span></div>
+      <div class="mr"><span class="k">Last played</span><span class="v">Yesterday</span></div>
+      <div class="zb"><i class="tb" style="background:var(--flesh-crease);-webkit-mask-image:url(../src/Images/fx/tendril-h-body.png)"></i><i class="tm" style="background:var(--flesh);-webkit-mask-image:url(../src/Images/fx/tendril-h-mid.png)"></i><i class="tl" style="background:var(--flesh-lit);opacity:.85;-webkit-mask-image:url(../src/Images/fx/tendril-h-lit.png)"></i></div>
+      <div class="mr"><span class="k">Scores</span><span class="v scores">
+        <span class="res"><svg viewBox="0 0 12 13"><ellipse cx="6" cy="7" rx="4.2" ry="5.4" fill="var(--flesh)"/><ellipse cx="5" cy="5.4" rx="1.6" ry="2.2" fill="var(--ember)"/></svg><b style="color:var(--resource)">92</b></span>
+        <span class="res"><svg viewBox="0 0 12 13"><ellipse cx="6" cy="7" rx="4.2" ry="5.4" fill="var(--flesh)"/><ellipse cx="5" cy="5.4" rx="1.6" ry="2.2" fill="var(--ember)"/></svg><b style="color:var(--resource)">87</b></span>
+      </span></div>
+      <div class="zb"><i class="tb" style="background:var(--flesh-crease);-webkit-mask-image:url(../src/Images/fx/tendril-h-body.png)"></i><i class="tm" style="background:var(--flesh);-webkit-mask-image:url(../src/Images/fx/tendril-h-mid.png)"></i><i class="tl" style="background:var(--flesh-lit);opacity:.85;-webkit-mask-image:url(../src/Images/fx/tendril-h-lit.png)"></i></div>
+      <div class="mr"><span class="k">Developer</span><span class="v lnk">Corvid Forge</span></div>
+      <div class="mr"><span class="k">Release date</span><span class="v">12/03/2021</span></div>
+      <div class="zb"><i class="tb" style="background:var(--flesh-crease);-webkit-mask-image:url(../src/Images/fx/tendril-h-body.png)"></i><i class="tm" style="background:var(--flesh);-webkit-mask-image:url(../src/Images/fx/tendril-h-mid.png)"></i><i class="tl" style="background:var(--flesh-lit);opacity:.85;-webkit-mask-image:url(../src/Images/fx/tendril-h-lit.png)"></i></div>
+      <div class="mr"><span class="k">Genres</span><span class="v chips"><span class="chip">Strategy</span><span class="chip h">RTS</span><span class="chip">Sci-fi</span></span></div>
+      <div class="mr"><span class="k">Features</span><span class="v chips"><span class="chip">Single player</span><span class="chip">Online PvP</span></span></div>
+      <div class="zb"><i class="tb" style="background:var(--flesh-crease);-webkit-mask-image:url(../src/Images/fx/tendril-h-body.png)"></i><i class="tm" style="background:var(--flesh);-webkit-mask-image:url(../src/Images/fx/tendril-h-mid.png)"></i><i class="tl" style="background:var(--flesh-lit);opacity:.85;-webkit-mask-image:url(../src/Images/fx/tendril-h-lit.png)"></i></div>
+      <div class="mr"><span class="k">Library</span><span class="v">Steam</span></div>
+      <div class="mr"><span class="k">Install size</span><span class="v num">7.4 GB</span></div>
+    </div>
+  </div>
+</div>
+<div class="foot">Unofficial StarCraft-inspired fan theme. No game art.</div>
+</body>
+</html>

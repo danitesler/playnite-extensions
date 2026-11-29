@@ -226,7 +226,6 @@ ${indent(bannerSpacer('x * 150 / 340', 18, 'DetailsBannerSpacer'), 32)}
 ${indent(actions('16,0,0,0').replace('<StackPanel Orientation="Horizontal"', '<StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center"'), 36)}
 ${indent(title, 36)}
                                 </DockPanel>
-${indent(panelCut, 32)}
                                 <Grid Margin="0,16,0,0">
 ${indent(columns, 36)}
 ${indent(textColumn, 36)}
@@ -282,7 +281,6 @@ ${indent(bannerSpacer('x * 120 / 340', 14, 'GridBannerSpacer'), 40)}
 ${indent(gridTitle, 44)}
 ${indent(actions('0,14,0,0'), 44)}
                                         </StackPanel>
-${indent(panelCut, 40)}
                                         <Grid Margin="0,16,0,0">
 ${indent(columns, 44)}
 ${indent(textColumn, 44)}

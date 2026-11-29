@@ -4,6 +4,7 @@ import {
   META_GROUPS,
   bannerDarkeningFloor,
   bannerSpacer,
+  gameActivityCard,
   heroVisibilityStyle,
   hideWhenNoGame,
   indent,
@@ -63,11 +64,31 @@ const groupBreak = `<Grid Height="${BREAK}" Margin="0" IsHitTestVisible="False">
     <Border Height="${CAP}" VerticalAlignment="Top" CornerRadius="0,0,${CAP},${CAP}" Background="{DynamicResource LocalSectionBrush}" />
     <Border Height="${CAP}" VerticalAlignment="Bottom" CornerRadius="${CAP},${CAP},0,0" Background="{DynamicResource LocalSectionBrush}" />
 </Grid>`;
+// GameActivity summary card: matches Baylight's macOS grouped section card right above the metadata groups.
+const activityCard = gameActivityCard({
+  name: 'GameActivityPanel',
+  backgroundBrush: 'LocalSectionBrush',
+  borderBrush: '',
+  borderThickness: '0',
+  cornerRadius: `${CAP}`,
+  padding: `${SIDE},10`,
+  margin: `0,0,0,${GAP}`,
+  headerFontFamily: 'HeadingFontFamily',
+  headerFontSize: '13',
+  headerFontWeight: 'SemiBold',
+  headerForeground: 'HeadingForegroundBrush',
+  dividerBrush: 'WindowPanelSeparatorBrush',
+  labelFontSize: '13',
+  valueFontSize: '13',
+  buttonFontSize: '13',
+  rowSpacing: '6',
+});
 // The metadata pane: System Settings grouped sections. An opening cap, the groups (clipped along the top so the first break
 // hides), and a closing cap.
 const pane = (widthKey) => `<Grid Grid.Column="2" VerticalAlignment="Top">
     <Border Padding="0">
         <StackPanel Width="{DynamicResource ${widthKey}}">
+${indent(activityCard, 12)}
             <Border Height="${CAP}" Margin="0" CornerRadius="${CAP},${CAP},0,0" Background="{DynamicResource LocalSectionBrush}" IsHitTestVisible="False" />
             <Grid>
                 <Grid.Clip><RectangleGeometry Rect="0,0,100000,100000" /></Grid.Clip>
@@ -81,7 +102,8 @@ ${indent(META_GROUPS.map(g => sectionRows(metadataGroup(g, 'stack', { margin: '0
 </Grid>`;
 
 // Hero: the scroll edge effect. The art keeps its upper half sharp; a blurred copy of it takes over through a gradient mask
-// toward the bottom, the banner darkening sits over both, and the window colour fades in last.
+// toward the bottom, the banner darkening sits over both, and the window colour fades in last. The fade fill is the opaque
+// window brush: GameOverviewBackgroundBrush is transparent, so filling with it erases the bottom-to-top cover transition.
 const hero = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
 ${indent(heroVisibilityStyle(), 4)}
     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
@@ -101,7 +123,7 @@ ${indent(heroVisibilityStyle(), 4)}
         </Image>
     </Grid>
 ${indent(bannerDarkeningFloor(), 4)}
-    <Rectangle Fill="{DynamicResource GameOverviewBackgroundBrush}">
+    <Rectangle Fill="{DynamicResource WindowBackgourndBrush}">
         <Rectangle.OpacityMask>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                 <GradientStop Color="#00000000" Offset="0.4" />
@@ -169,7 +191,8 @@ const empty = `<Grid Height="{Binding ViewportHeight, ElementName=PART_ScrollVie
     </StackPanel>
 </Grid>`;
 const ns = `xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"`;
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"`;
 const columns = `<Grid.ColumnDefinitions>
     <ColumnDefinition Width="*" />
     <ColumnDefinition Width="24" />

@@ -1,0 +1,112 @@
+<!--
+    Subway360: CustomControls/SidebarItem.xaml.
+    44x40 flat rail cell: a bare 16px glyph in a fixed box (never stacked with IconPadding), a white wash that fades in on hover
+    (110ms), and for the current item a full-cell SelectedBrush tile with the green sheen and a white glyph.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    mc:Ignorable="d">
+
+    <Style TargetType="{x:Type SidebarItem}">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource SidebarItemForegroundBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ToolTip" Value="{Binding Title}" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type SidebarItem}">
+                    <Grid Background="Transparent" SnapsToDevicePixels="True">
+                        <!-- Hover wash -->
+                        <Rectangle x:Name="HoverPlate" Fill="{DynamicResource TopPanelItemHoverBackgroundBrush}"
+                                   Visibility="Collapsed" Opacity="0" IsHitTestVisible="False" />
+
+                        <!-- Current item: the green tile with its sheen, over the wash -->
+                        <Grid x:Name="SelectedPlate" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Rectangle Fill="{DynamicResource TopPanelItemCheckedBackgroundBrush}" />
+                            <Control Template="{DynamicResource LocalSheenTemplate}" Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
+                        </Grid>
+
+                        <!-- Icon content: fixed 16x16 box (never stacks with IconPadding) -->
+                        <Grid x:Name="IconHost" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Viewbox x:Name="ItemIcon" Stretch="Uniform">
+                                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                            </Viewbox>
+                            <ContentControl x:Name="SetIcon" Visibility="Collapsed" Focusable="False" IsTabStop="False"
+                                            ContentTemplate="{DynamicResource IconTemplate}"
+                                            Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+
+                        <ProgressBar x:Name="PART_ProgressStatus" Height="2" MinHeight="0" Margin="6,0,6,3"
+                                     BorderThickness="0" Background="Transparent"
+                                     Foreground="{DynamicResource ProgressBarForegroundBrush}"
+                                     HorizontalAlignment="Stretch" VerticalAlignment="Bottom">
+                            <ProgressBar.Template>
+                                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                                    <Border x:Name="PART_Track" Background="{TemplateBinding Background}">
+                                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left"
+                                                Background="{TemplateBinding Foreground}" />
+                                    </Border>
+                                </ControlTemplate>
+                            </ProgressBar.Template>
+                        </ProgressBar>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding SideItem.Icon}" Value="SidebarLibraryIcon">
+                            <Setter Property="Visibility" Value="Collapsed" TargetName="ItemIcon" />
+                            <Setter Property="Visibility" Value="Visible" TargetName="SetIcon" />
+                            <Setter Property="Content" Value="{DynamicResource IconLibrary}" TargetName="SetIcon" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding SideItem.Icon}" Value="SidebarStatisticsIcon">
+                            <Setter Property="Visibility" Value="Collapsed" TargetName="ItemIcon" />
+                            <Setter Property="Visibility" Value="Visible" TargetName="SetIcon" />
+                            <Setter Property="Content" Value="{DynamicResource IconStatistics}" TargetName="SetIcon" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Selected}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" TargetName="SelectedPlate" />
+                            <Setter Property="Foreground" Value="{DynamicResource SidebarItemSelectedForegroundBrush}" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="SubSideHoverIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.11">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="SubSideHoverOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.11">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.11" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <DataTrigger Binding="{Settings SidebarPosition}" Value="Top">
+                            <Setter Property="Width" Value="40" />
+                            <Setter Property="Height" Value="44" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Settings SidebarPosition}" Value="Bottom">
+                            <Setter Property="Width" Value="40" />
+                            <Setter Property="Height" Value="44" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

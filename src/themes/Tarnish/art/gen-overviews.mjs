@@ -24,11 +24,25 @@ const fieldOptions = {
   valueOptions: { scoreWrap: false },
 };
 
-// The metadata pane: the status panel of the Inventory screen. A dark panel in a dim outline, closed along its top by
-// a brighter hairline that fades toward both ends, with a small gold diamond at the hairline's middle.
+// The metadata pane: the status panel of the Inventory/Status screen. A softly translucent smoky plate with a
+// subtle mist wash, a ghostly Tarnish crest watermark behind the stats, corner ticks, and tapered top and bottom
+// parchment hairlines crowned by gold diamonds.
 // The padded Border keeps the content width at the pane width; the plate behind it draws the frame.
 const pane = (widthKey, padding) => `<Grid Grid.Column="2" VerticalAlignment="Top">
-    <Border IsHitTestVisible="False" Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource FrameInnerBrush}" BorderThickness="1" />
+    <Border IsHitTestVisible="False" Background="{DynamicResource ExpanderBackgroundBrush}" Opacity="0.82" BorderBrush="{DynamicResource FrameInnerBrush}" BorderThickness="1" />
+    <Rectangle IsHitTestVisible="False" Fill="{DynamicResource ArtTintBrush}" Opacity="0.14">
+        <Rectangle.OpacityMask>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#00FFFFFF" />
+                <GradientStop Offset="0.6" Color="#44FFFFFF" />
+                <GradientStop Offset="1" Color="#FFFFFFFF" />
+            </LinearGradientBrush>
+        </Rectangle.OpacityMask>
+    </Rectangle>
+    <Rectangle Width="176" Height="176" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+               Fill="{DynamicResource SelectedBorderBrush}" Opacity="0.06" OpacityMask="{DynamicResource LocalTarnishCrestMask}" />
+    <Control Template="{DynamicResource CornerMarksTemplate}" Focusable="False" IsTabStop="False" IsHitTestVisible="False"
+             Margin="3" Foreground="{DynamicResource HeadingRuleBrush}" Opacity="0.45" />
     <Border Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="${padding}">
         <StackPanel Width="{DynamicResource ${widthKey}}">
             <Grid ClipToBounds="True">
@@ -49,22 +63,44 @@ ${indent(META_GROUPS.map(g => metadataGroup(g, 'stack', { fieldOptions })).join(
     </Rectangle>
     <Path Data="F1M3.5,0L7,3.5L3.5,7L0,3.5Z" Margin="0,-3,0,0" HorizontalAlignment="Center" VerticalAlignment="Top"
           Fill="{DynamicResource HeadingMarkerAltBrush}" IsHitTestVisible="False" />
+    <Rectangle Height="1" VerticalAlignment="Bottom" Fill="{DynamicResource HeadingRuleBrush}" Opacity="0.55" IsHitTestVisible="False">
+        <Rectangle.OpacityMask>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#00FFFFFF" />
+                <GradientStop Offset="0.5" Color="#FFFFFFFF" />
+                <GradientStop Offset="1" Color="#00FFFFFF" />
+            </LinearGradientBrush>
+        </Rectangle.OpacityMask>
+    </Rectangle>
+    <Path Data="F1M2.5,0L5,2.5L2.5,5L0,2.5Z" Margin="0,0,0,-2" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+          Fill="{DynamicResource HeadingRuleBrush}" Opacity="0.7" IsHitTestVisible="False" />
 </Grid>`;
 
-// Banner: art under a faint olive haze, then a plain gradient into the page color.
-// No OpacityMask: the banner sits behind the animated Play button.
+// Banner: art under a faint olive haze, dissolving smoothly into the continuous foggy backdrop high enough
+// that the game title always sits over a dark, high-contrast transition.
 const hero = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
 ${indent(heroVisibilityStyle(), 4)}
+    <Grid.OpacityMask>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FFFFFFFF" Offset="0" />
+            <GradientStop Color="#F2FFFFFF" Offset="0.16" />
+            <GradientStop Color="#88FFFFFF" Offset="0.38" />
+            <GradientStop Color="#2EFFFFFF" Offset="0.56" />
+            <GradientStop Color="#0AFFFFFF" Offset="0.74" />
+            <GradientStop Color="#00FFFFFF" Offset="0.90" />
+        </LinearGradientBrush>
+    </Grid.OpacityMask>
     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
 ${indent(bannerDarkeningFloor(), 4)}
-    <Border Background="{DynamicResource ArtTintBrush}" Opacity="0.1" />
-    <Rectangle>
-        <Rectangle.Fill>
+    <Border Background="{DynamicResource ArtTintBrush}" Opacity="0.14" />
+    <Rectangle Fill="{DynamicResource ScrimBrush}" IsHitTestVisible="False">
+        <Rectangle.OpacityMask>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#00000000" Offset="0.3" />
-                <GradientStop Color="{Binding Background.Color, ElementName=PageRoot}" Offset="0.96" />
+                <GradientStop Color="#00FFFFFF" Offset="0.14" />
+                <GradientStop Color="#99FFFFFF" Offset="0.50" />
+                <GradientStop Color="#D8FFFFFF" Offset="0.82" />
             </LinearGradientBrush>
-        </Rectangle.Fill>
+        </Rectangle.OpacityMask>
     </Rectangle>
 <!-- Tarnish detail: gold diamonds on the banner corners -->
     <Path HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,14,0,0" Fill="{DynamicResource HeadingMarkerBrush}" Opacity="0.8" IsHitTestVisible="False" Data="F1M3.5,0L7,3.5L3.5,7L0,3.5Z" />
@@ -203,8 +239,7 @@ const details = `<!--
             <Setter.Value>
                 <ControlTemplate TargetType="DetailsViewGameOverview">
                     <ScrollViewer x:Name="PART_ScrollViewHost" Visibility="Visible" Style="{DynamicResource DetailsScrollViewer}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <Grid x:Name="PageRoot" UseLayoutRounding="True">
-${indent(pageRootStyle(), 28)}
+                        <Grid x:Name="PageRoot" Background="Transparent" UseLayoutRounding="True">
 ${indent(hero, 28)}
                             <StackPanel Margin="28,0,28,28">
 ${indent(hideWhenEmpty, 32)}
@@ -256,8 +291,7 @@ const grid = `<!--
                         </Border.Style>
                         <Grid>
                             <ScrollViewer CanContentScroll="False" x:Name="PART_ScrollViewHost" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                                <Grid x:Name="PageRoot" UseLayoutRounding="True">
-${indent(pageRootStyle(), 36)}
+                                <Grid x:Name="PageRoot" Background="Transparent" UseLayoutRounding="True">
 ${indent(hero, 36)}
                                     <StackPanel Panel.ZIndex="2" Margin="22,0,22,24">
 ${indent(hideWhenEmpty, 40)}

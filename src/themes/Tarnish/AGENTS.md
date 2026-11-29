@@ -46,7 +46,7 @@ Radii are all 0. Fonts: `FontFamily` = Palatino Linotype, Book Antiqua, Georgia;
 | `GroupBoxPadding` | 16,12,16,14 | status panel insets |
 | `GameBannerHeight` | 340 | default banner |
 
-Shared shapes, all without a desired size: `SelectionBarTemplate` (olive bar fading over 14px left and up to 64px right, hairlines along top and bottom), `FramedPlateTemplate` (plate, 1px outline, faint second line 3px inside), `GlowLineTemplate` (the light streak: elliptical bloom and 1px hot core), `DividerTemplate` (hairline fading right, led by a 7px diamond), `CornerMarksTemplate` (9px corner ticks), `GlowFrameTemplate` (9-slice bloom from `Images/fx/glow-frame.png`).
+Shared shapes, all without a desired size: `SelectionBarTemplate` (olive bar fading over 18px left and up to 72px right with subtle central mist bloom, hairlines along top and bottom), `FramedPlateTemplate` (plate, 1px outline, faint second line 3px inside), `GlowLineTemplate` (the light streak: elliptical bloom and 1px hot core), `DividerTemplate` (hairline fading right, led by a 7px diamond), `CornerMarksTemplate` (9px corner ticks), `GlowFrameTemplate` (9-slice bloom from `Images/fx/glow-frame.png`), `LocalCardHaloTemplate` (9-slice smoky inner+outer mist halo from `Images/fx/card-halo.png` for Grid View covers), `LocalDustHeaderOverlayTemplate` (gold-speckled tarnished dust strip from `Images/fx/dust-banner.png`), and `LocalAtmosphericBackdropTemplate` (smooth olive fog, reflective water-sheen floor from `Images/fx/mist-floor.png`, and ghostly astrolabe crest watermark from `Images/fx/tarnish-crest.png`, shared across `Views/Library.xaml` and `StandardWindowStyle.xaml`).
 
 ## Shell
 

@@ -1,0 +1,223 @@
+<!--
+    Subway360: DerivedStyles/PlayButton.xaml.
+    Hero Focal Piece — Xbox 360 Metro "Open Tray" Play Tile (Height=56, MinWidth=180, 0 radius):
+    - Rest: flat tile green (SelectedBrush) with the 8% left-to-right tile sheen (LocalSheenTemplate).
+    - Hover (idle): tile raises 2px (TranslateTransform Y=-2), reveals the three-step raise shadow (LocalRaiseTemplate)
+      and a crisp 2px white selection outline (LocalOutlineTemplate).
+    - Pressed: settles back to Y=0 with a dark press wash.
+    - Launching / Running: turns X-orb blue (RunningIndicatorBrush), reserves PlayRoom padding (0,0,34,0) for
+      RunningActionIndicator, and swaps to LOCCancelLabel on self-hover.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Height" Value="56" />
+        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLarger}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent" SnapsToDevicePixels="True">
+                        <!-- Three-step raise shadow (visible on hover) -->
+                        <Control x:Name="RaiseShadow" Template="{DynamicResource LocalRaiseTemplate}"
+                                 Opacity="0" Focusable="False" IsHitTestVisible="False" />
+
+                        <!-- Moving tile host -->
+                        <Grid x:Name="TileHost" SnapsToDevicePixels="True">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="TileLift" Y="0" />
+                            </Grid.RenderTransform>
+
+                            <Border x:Name="PlayFill" Background="{TemplateBinding Background}">
+                                <Grid ClipToBounds="True">
+                                    <Control Template="{DynamicResource LocalSheenTemplate}" Focusable="False" IsHitTestVisible="False" />
+                                    <Border x:Name="HoverWash" Background="#1AFFFFFF" Opacity="0" IsHitTestVisible="False" />
+                                    <Border x:Name="PressedWash" Background="#30000000" Visibility="Collapsed" IsHitTestVisible="False" />
+                                    <Border x:Name="RunningScan" Width="64" HorizontalAlignment="Left" Background="#38FFFFFF"
+                                            Visibility="Collapsed" IsHitTestVisible="False">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform x:Name="ScanX" X="-64" />
+                                        </Border.RenderTransform>
+                                    </Border>
+                                    <Border x:Name="RunningHoverDim" Background="{DynamicResource ScrimBrush}" Opacity="0" IsHitTestVisible="False" />
+                                </Grid>
+                            </Border>
+
+                            <!-- 2px white selection outline -->
+                            <Control x:Name="HoverOutline" Template="{DynamicResource LocalOutlineTemplate}"
+                                     Opacity="0" Focusable="False" IsHitTestVisible="False" />
+
+                            <!-- Content wrapped in PlayRoom so RunningActionIndicator never overlaps text -->
+                            <Border x:Name="PlayRoom" Padding="0">
+                                <StackPanel x:Name="PlayContent" Orientation="Horizontal"
+                                            Margin="{TemplateBinding Padding}"
+                                            HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <ContentControl x:Name="PlayGlyph" Width="18" Height="18" Margin="0,0,10,0"
+                                                    Content="{DynamicResource IconPlay}"
+                                                    ContentTemplate="{DynamicResource IconTemplate}"
+                                                    Foreground="{TemplateBinding Foreground}"
+                                                    VerticalAlignment="Center" />
+                                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                      RecognizesAccessKey="True" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Cancel overlay shown ONLY when IsRunning + Self IsMouseOver -->
+                            <TextBlock x:Name="CancelLabel" Text="{DynamicResource LOCCancelLabel}"
+                                       Visibility="Collapsed" Opacity="0"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       FontFamily="{DynamicResource HeadingFontFamily}"
+                                       FontSize="{DynamicResource FontSizeLarger}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       IsHitTestVisible="False" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="ContextAction">
+                            <Setter TargetName="PlayGlyph" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding IsRunning, FallbackValue=False}" Value="False" />
+                                <Condition Binding="{Binding IsLaunching, FallbackValue=False}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="PlayHoverIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="TileLift" Storyboard.TargetProperty="Y" To="-2" Duration="0:0:0.14">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="RaiseShadow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14" />
+                                        <DoubleAnimation Storyboard.TargetName="HoverOutline" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.11" />
+                                        <DoubleAnimation Storyboard.TargetName="HoverWash" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.11" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard x:Name="PlayHoverOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="TileLift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.14">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="RaiseShadow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14" />
+                                        <DoubleAnimation Storyboard.TargetName="HoverOutline" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.11" />
+                                        <DoubleAnimation Storyboard.TargetName="HoverWash" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.11" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressedWash" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsLaunching}" Value="True">
+                            <Setter TargetName="PlayFill" Property="Background" Value="{DynamicResource RunningIndicatorBrush}" />
+                            <Setter TargetName="PlayRoom" Property="Padding" Value="0,0,34,0" />
+                            <Setter TargetName="RunningScan" Property="Visibility" Value="Visible" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="LaunchScan">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="ScanX" Storyboard.TargetProperty="X" From="-64" To="240" Duration="0:0:1.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="LaunchScan" />
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                            <Setter TargetName="PlayFill" Property="Background" Value="{DynamicResource RunningIndicatorBrush}" />
+                            <Setter TargetName="PlayRoom" Property="Padding" Value="0,0,34,0" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsRunning}" Value="True" />
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="PlayContent" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="CancelLabel" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="CancelLabel" Property="Opacity" Value="1" />
+                            <Setter TargetName="RunningHoverDim" Property="Opacity" Value="0.35" />
+                        </MultiDataTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RunningActionIndicator" TargetType="Control">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Grid x:Name="RunningIndicator" Visibility="Collapsed" IsHitTestVisible="False" SnapsToDevicePixels="True">
+                        <Border x:Name="RunningWash" Background="{DynamicResource RunningIndicatorBrush}" Opacity="0.12" />
+                        <Border x:Name="RunningFrame" BorderBrush="{DynamicResource RunningIndicatorBrush}" BorderThickness="2" />
+                        <Viewbox Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Stretch="Uniform">
+                            <Canvas Width="24" Height="24" SnapsToDevicePixels="True">
+                                <Ellipse Canvas.Left="2" Canvas.Top="2" Width="20" Height="20" Stroke="{DynamicResource SelectedBorderBrush}" StrokeThickness="2.8" Opacity="0.22" />
+                                <Ellipse Canvas.Left="8.5" Canvas.Top="8.5" Width="7" Height="7" Fill="{DynamicResource SelectedBorderBrush}" Opacity="0.22" />
+                                <Path x:Name="Pip1" Data="M 3.2,10.4 A 9,9 0 0 1 10.4,3.2" Stroke="{DynamicResource SelectedBorderBrush}" StrokeThickness="3.2" Opacity="0.25" />
+                                <Path x:Name="Pip2" Data="M 13.6,3.2 A 9,9 0 0 1 20.8,10.4" Stroke="{DynamicResource SelectedBorderBrush}" StrokeThickness="3.2" Opacity="0.25" />
+                                <Path x:Name="Pip3" Data="M 20.8,13.6 A 9,9 0 0 1 13.6,20.8" Stroke="{DynamicResource SelectedBorderBrush}" StrokeThickness="3.2" Opacity="0.25" />
+                                <Path x:Name="Pip4" Data="M 10.4,20.8 A 9,9 0 0 1 3.2,13.6" Stroke="{DynamicResource SelectedBorderBrush}" StrokeThickness="3.2" Opacity="0.25" />
+                            </Canvas>
+                        </Viewbox>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                            <Setter TargetName="RunningIndicator" Property="Visibility" Value="Visible" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard Name="RunActionPulse">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="Pip1" Storyboard.TargetProperty="Opacity" From="0.35" To="1" Duration="0:0:0.4" AutoReverse="True" />
+                                        <DoubleAnimation Storyboard.TargetName="Pip2" Storyboard.TargetProperty="Opacity" From="0.35" To="1" BeginTime="0:0:0.15" Duration="0:0:0.4" AutoReverse="True" />
+                                        <DoubleAnimation Storyboard.TargetName="Pip3" Storyboard.TargetProperty="Opacity" From="0.25" To="1" BeginTime="0:0:0.30" Duration="0:0:0.4" AutoReverse="True" />
+                                        <DoubleAnimation Storyboard.TargetName="Pip4" Storyboard.TargetProperty="Opacity" From="0.25" To="1" BeginTime="0:0:0.45" Duration="0:0:0.4" AutoReverse="True" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="RunActionPulse" />
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsLaunching}" Value="True">
+                            <Setter TargetName="RunningIndicator" Property="Visibility" Value="Visible" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard Name="LaunchActionPulse">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="Pip1" Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.28" AutoReverse="True" />
+                                        <DoubleAnimation Storyboard.TargetName="Pip2" Storyboard.TargetProperty="Opacity" From="0.25" To="1" BeginTime="0:0:0.10" Duration="0:0:0.28" AutoReverse="True" />
+                                        <DoubleAnimation Storyboard.TargetName="Pip3" Storyboard.TargetProperty="Opacity" From="0.25" To="1" BeginTime="0:0:0.20" Duration="0:0:0.28" AutoReverse="True" />
+                                        <DoubleAnimation Storyboard.TargetName="Pip4" Storyboard.TargetProperty="Opacity" From="0.25" To="1" BeginTime="0:0:0.30" Duration="0:0:0.28" AutoReverse="True" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="LaunchActionPulse" />
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

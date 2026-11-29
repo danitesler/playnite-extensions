@@ -1,6 +1,6 @@
 <!--
     Overlay on Playnite Default/DerivedStyles/GridViewItemTemplate.xaml: collectible card tile in grid view.
-    - Hover fades in the scrim smoothly and springs up two 48x48 circular Hero Power / Coin medallions
+    - Hover fades in the scrim smoothly and springs up two 56x56 circular Hero Power / Coin medallions
       (staggered BackEase coin bounce: Play first, Info 55ms later).
     - Hovering each medallion pops it (Scale 1.10, BackEase) with a radial lantern/emerald halo; press sinks (0.93).
 -->
@@ -10,10 +10,11 @@
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     mc:Ignorable="d">
 
-    <!-- 48x48 sculpted round Hero Power / Coin medallion button with springy hover pop + radial halo -->
+    <!-- 56x56 sculpted round Hero Power / Coin medallion button with springy hover pop + radial halo.
+         Tag="Orb" (the Play coin) adds the Play button swirl, core flare and sheen sweep. -->
     <Style x:Key="GridTileButton" TargetType="Button">
-        <Setter Property="Width" Value="48" />
-        <Setter Property="Height" Value="48" />
+        <Setter Property="Width" Value="56" />
+        <Setter Property="Height" Value="56" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{DynamicResource BevelLightBrush}" />
@@ -33,6 +34,19 @@
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2"
                                 CornerRadius="{DynamicResource CornerRadiusFull}">
                             <Grid>
+                                <!-- Orb only: turning arcane swirl + hot core (0x0 canvas: no desired size) -->
+                                <Canvas x:Name="OrbSwirl" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Visibility="Collapsed" IsHitTestVisible="False">
+                                    <Rectangle Canvas.Left="-26" Canvas.Top="-26" Width="52" Height="52" Opacity="0.8"
+                                               Fill="{DynamicResource LocalChooseCoreBrush}" OpacityMask="{DynamicResource LocalArcaneSwirlMaskBrush}"
+                                               RenderTransformOrigin="0.5,0.5">
+                                        <Rectangle.RenderTransform>
+                                            <RotateTransform x:Name="OrbSwirlSpin" Angle="0" />
+                                        </Rectangle.RenderTransform>
+                                    </Rectangle>
+                                    <Rectangle x:Name="OrbCore" Canvas.Left="-18" Canvas.Top="-18" Width="36" Height="36" Opacity="0.35"
+                                               Fill="{DynamicResource LocalChooseCoreBrush}" OpacityMask="{DynamicResource LocalHearthHaloMaskBrush}" />
+                                </Canvas>
                                 <Border CornerRadius="{DynamicResource CornerRadiusFull}" Background="{DynamicResource BevelShadowBrush}"
                                         Opacity="0.32" IsHitTestVisible="False">
                                     <Border.OpacityMask>
@@ -51,15 +65,86 @@
                                         </RadialGradientBrush>
                                     </Border.OpacityMask>
                                 </Border>
+                                <Border x:Name="OrbSweep" CornerRadius="{DynamicResource CornerRadiusFull}" Visibility="Collapsed" Opacity="0.5"
+                                        Background="{DynamicResource LocalChooseCoreBrush}" IsHitTestVisible="False">
+                                    <Border.OpacityMask>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.35">
+                                            <GradientStop x:Name="OrbSweepTail" Color="#00000000" Offset="-0.32" />
+                                            <GradientStop x:Name="OrbSweepPeak" Color="#FF000000" Offset="-0.16" />
+                                            <GradientStop x:Name="OrbSweepHead" Color="#00000000" Offset="0" />
+                                        </LinearGradientBrush>
+                                    </Border.OpacityMask>
+                                </Border>
                                 <Border Margin="2" CornerRadius="{DynamicResource CornerRadiusFull}"
                                         BorderBrush="{DynamicResource FrameInnerBrush}" BorderThickness="1" Opacity="0.65" IsHitTestVisible="False" />
-                                <ContentPresenter Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                <ContentPresenter Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{DynamicResource IconTemplate}" />
+                                                  ContentTemplate="{DynamicResource IconTemplate}">
+                                    <ContentPresenter.Effect>
+                                        <DropShadowEffect ShadowDepth="0" BlurRadius="3" Opacity="0.85" RenderingBias="Quality" />
+                                    </ContentPresenter.Effect>
+                                </ContentPresenter>
                             </Grid>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <!-- Orb (Play coin): idle swirl, one slow turn every 24s while the coin is shown -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Tag" Value="Orb" />
+                                <Condition Property="IsVisible" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="OrbSwirl" Property="Visibility" Value="Visible" />
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard Name="OrbSwirlLoop">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="OrbSwirlSpin" Storyboard.TargetProperty="Angle"
+                                                         From="0" To="360" Duration="0:0:24" RepeatBehavior="Forever" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="OrbSwirlLoop" />
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                        <!-- Orb hover, as the Play button: swirl turns 4x faster, core flares, cyan rim, sheen sweep -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Tag" Value="Orb" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource LocalChooseCoreBrush}" />
+                            <MultiTrigger.EnterActions>
+                                <SetStoryboardSpeedRatio BeginStoryboardName="OrbSwirlLoop" SpeedRatio="4" />
+                                <BeginStoryboard Name="OrbHoverIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OrbSweep" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.52" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="OrbCore" Storyboard.TargetProperty="Opacity" To="0.75" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="OrbSweepTail" Storyboard.TargetProperty="Offset" Duration="0:0:0.5">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.32" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.5" Value="1.05" KeySpline="0.35,0 0.2,1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="OrbSweepPeak" Storyboard.TargetProperty="Offset" Duration="0:0:0.5">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.16" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.5" Value="1.21" KeySpline="0.35,0 0.2,1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="OrbSweepHead" Storyboard.TargetProperty="Offset" Duration="0:0:0.5">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.5" Value="1.37" KeySpline="0.35,0 0.2,1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <SetStoryboardSpeedRatio BeginStoryboardName="OrbSwirlLoop" SpeedRatio="1" />
+                                <RemoveStoryboard BeginStoryboardName="OrbHoverIn" />
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard Name="TokenHoverIn">
@@ -156,22 +241,25 @@
                                          Name="GameControls" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal" Margin="14,12">
                                         <Button Name="PART_ButtonPlay" Margin="0,0,10,0" Opacity="0"
-                                                Content="{DynamicResource IconPlay}">
+                                                Content="{DynamicResource LocalIconPlayTriangle}">
                                             <Button.RenderTransform>
                                                 <TranslateTransform x:Name="PlayCoinMove" Y="12" />
                                             </Button.RenderTransform>
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource GridTileButton}">
-                                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" />
+                                                    <!-- Same face as the game page Play button: mana-blue orb, cream glyph, gold rim -->
+                                                    <Setter Property="Tag" Value="Orb" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource LocalParchmentLightBrush}" />
                                                     <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}" />
                                                     <Setter Property="BorderBrush" Value="{DynamicResource BevelLightBrush}" />
                                                     <Style.Triggers>
+                                                        <!-- Hover and press keep the blue orb (the base tile style would turn it cream) -->
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonHoverBackgroundBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}" />
                                                             <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonGlowBrush}" />
                                                         </Trigger>
                                                         <Trigger Property="IsPressed" Value="True">
-                                                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonPressedBackgroundBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}" />
                                                         </Trigger>
                                                     </Style.Triggers>
                                                 </Style>

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Pinstripe X — Settings Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 13px;
+    color: var(--aqua-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Classic Mac OS X Aqua Blue Swirl Desktop Backdrop */
+  .desktop {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    background: linear-gradient(142deg, #1B3F82 0%, var(--aqua-dock-swirl-mid) 45%, #275199 80%, #193A78 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .desktop-swirl {
+    position: absolute;
+    inset: 0;
+    background: var(--aqua-dock-swirl-light);
+    opacity: 0.72;
+    -webkit-mask-image: url('../src/Images/fx/aqua-swirl-bg.png');
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  .pinstripe-surface {
+    position: relative;
+    background: var(--aqua-pinstripe-base);
+  }
+  .pinstripe-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--aqua-pinstripe-stripe);
+    opacity: 0.78;
+    -webkit-mask-image: url('../src/Images/fx/pinstripe-h.png');
+    -webkit-mask-repeat: repeat;
+    -webkit-mask-size: 64px 64px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .gel-sheen {
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    background: var(--aqua-white);
+    opacity: 0.72;
+    -webkit-mask-image: url('../src/Images/fx/gel-sheen.png');
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  /* Classic Mac OS X Pinstriped Desktop Menu Bar at top of desktop backdrop */
+  .os-menubar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 24px;
+    z-index: 3;
+    background: rgba(246, 247, 249, 0.94);
+    border-bottom: 1px solid rgba(20, 40, 82, 0.35);
+    box-shadow: 0 2px 6px rgba(10, 26, 62, 0.25);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--aqua-ink);
+  }
+  .os-menubar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--aqua-pinstripe-stripe);
+    opacity: 0.65;
+    -webkit-mask-image: url('../src/Images/fx/pinstripe-h.png');
+    -webkit-mask-repeat: repeat;
+    -webkit-mask-size: 64px 64px;
+    pointer-events: none;
+  }
+  .os-menubar > * { position: relative; z-index: 2; }
+  .os-menubar-item.bold { font-weight: 700; }
+  .os-menubar-active {
+    background: linear-gradient(180deg, #5A9BF0 0%, var(--aqua-blue-core) 52%, #367AE0 100%);
+    color: var(--aqua-white);
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 3px;
+  }
+  .os-menubar-clock { margin-left: auto; font-weight: 600; color: var(--aqua-ink); }
+
+  /* Settings Window (920x636 centered cleanly below menu bar inside 1280x720) */
+  .settings-window {
+    position: relative;
+    z-index: 2;
+    margin-top: 14px;
+    width: 920px;
+    height: 636px;
+    border-radius: 10px;
+    border: 1px solid var(--aqua-blue-rim);
+    background: var(--aqua-pinstripe-base);
+    box-shadow: 0 18px 40px rgba(8, 24, 58, 0.44), inset 0 1px 0 var(--aqua-bevel-light);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 42px Classic Pinstripe Dialog Title Band (StandardWindowStyle) */
+  .title-band {
+    position: relative;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light);
+  }
+  .title-band-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(0, 0, 0, 0.05) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .title-band > :not(.title-band-sheen) { position: relative; z-index: 2; }
+
+  .tl-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 72px;
+  }
+  .tl-orb {
+    position: relative;
+    width: 13px;
+    height: 13px;
+    border-radius: 9999px;
+  }
+  .tl-orb::before {
+    content: "";
+    position: absolute;
+    top: 1.5px;
+    left: 2.5px;
+    right: 2.5px;
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.12) 100%);
+  }
+  .tl-red { background: linear-gradient(180deg, #C9382B 0%, var(--aqua-tl-red) 46%, #EE6A5C 76%, var(--aqua-tl-red-caustic) 100%); border: 1px solid var(--aqua-tl-red-rim); }
+  .tl-amber { background: linear-gradient(180deg, #D48414 0%, var(--aqua-tl-amber) 46%, #F6C545 76%, var(--aqua-tl-amber-caustic) 100%); border: 1px solid var(--aqua-tl-amber-rim); }
+  .tl-green { background: linear-gradient(180deg, #3B9B2A 0%, var(--aqua-tl-green) 46%, #84D854 76%, var(--aqua-tl-green-caustic) 100%); border: 1px solid var(--aqua-tl-green-rim); }
+
+  /* Centered Brand Mark + Title */
+  .title-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .title-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--aqua-ink);
+  }
+
+  /* Classic Aqua top-right toolbar toggle pill ornament */
+  .title-right {
+    width: 72px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .toolbar-lozenge {
+    width: 24px;
+    height: 11px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #D8DDE6 55%, #F2F4F8 100%);
+    border: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light);
+  }
+
+  /* Window Body: Left TreeView + Right Content */
+  .win-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* Left Section Tree (244px, Source List var(--aqua-source-list), 28px bare rows, 16px child indent) */
+  .settings-nav {
+    width: 244px;
+    flex-shrink: 0;
+    background: var(--aqua-source-list);
+    border-right: 1px solid var(--aqua-border-subtle);
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+  .tree-list {
+    flex: 1;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+  }
+  .tree-row {
+    height: 28px;
+    border-radius: 6px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--aqua-ink);
+  }
+  .tree-row.child {
+    padding-left: 26px;
+  }
+  .tree-row.hover {
+    background: var(--aqua-blue-wash);
+  }
+  .tree-row.selected {
+    position: relative;
+    background: linear-gradient(180deg, #5A9BF0 0%, #3170D4 46%, var(--aqua-blue-core) 52%, #367AE0 100%);
+    border: 1px solid var(--aqua-blue-rim);
+    color: var(--aqua-white);
+    font-weight: 600;
+  }
+  .tree-row.selected::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 5px;
+    bottom: 5px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--aqua-blue-caustic);
+  }
+  .twisty {
+    width: 10px;
+    height: 10px;
+    color: var(--aqua-ink-secondary);
+    flex-shrink: 0;
+  }
+
+  /* Classic Aqua Scrollbar in TreeView */
+  .aqua-sb {
+    width: 15px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #DCE0E8 0%, #F2F4F7 42%, #FAFBFD 100%);
+    border-left: 1px solid var(--aqua-border-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .aqua-sb-track {
+    flex: 1;
+    width: 11px;
+    position: relative;
+    margin: 2px 0;
+  }
+  .aqua-sb-thumb {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 10px;
+    height: 175px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #89C3FA 0%, #387CE0 40%, var(--aqua-blue-core) 56%, #7DC7F9 86%, var(--aqua-blue-caustic) 100%);
+    border: 1px solid var(--aqua-blue-rim);
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.72);
+  }
+  .sb-arrow {
+    width: 13px;
+    height: 14px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #DDE1E8 100%);
+    border: 1px solid var(--aqua-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--aqua-ink-secondary);
+  }
+
+  /* Right Settings Page (Pinstripe Surface with Aqua GroupBoxes & Controls Showcase) */
+  .settings-content {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    overflow: hidden;
+  }
+  .settings-content > * { position: relative; z-index: 2; }
+
+  .page-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--aqua-border-subtle);
+    box-shadow: 0 1px 0 var(--aqua-bevel-light);
+  }
+  .page-h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--aqua-ink);
+  }
+  /* Aqua Glossy Tabs */
+  .aqua-tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .aqua-tab {
+    position: relative;
+    height: 26px;
+    padding: 0 14px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--aqua-border);
+    border-bottom: none;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #ECEFF3 50%, #DDE1E8 100%);
+    color: var(--aqua-ink-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .aqua-tab.active {
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, #3A7CE0 46%, var(--aqua-blue-core) 52%, #5AAEF4 100%);
+    border-color: var(--aqua-blue-rim);
+    color: var(--aqua-white);
+  }
+
+  /* Aqua GroupBox Card */
+  .aqua-group {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--aqua-border-subtle);
+    border-radius: var(--aqua-radius-lg);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .group-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--aqua-ink-secondary);
+    margin-bottom: -2px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 196px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .form-label {
+    font-size: 13px;
+    color: var(--aqua-ink);
+  }
+
+  /* TextBox (32px ControlHeight, Focused state with Aqua Blue Outer Focus Ring) */
+  .aqua-input {
+    height: 32px;
+    border-radius: var(--aqua-radius-sm);
+    background: var(--aqua-canvas);
+    border: 1px solid var(--aqua-blue-core);
+    box-shadow:
+      0 0 0 3px rgba(92, 160, 238, 0.45),
+      inset 0 2px 3px rgba(0, 0, 0, 0.10);
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: var(--aqua-ink);
+  }
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 15px;
+    background: var(--aqua-blue-core);
+    margin-left: 1px;
+  }
+
+  /* ComboBox / Aqua Pop-Up Button (32px, Glossy Aqua Blue 24px double-arrow right cap, 34px right room) */
+  .aqua-combo {
+    position: relative;
+    height: 32px;
+    max-width: 260px;
+    border-radius: var(--aqua-radius-md);
+    background: linear-gradient(180deg, var(--aqua-chrome-top) 0%, #ECEFF3 46%, #DCE0E7 50%, #E8ECF2 78%, var(--aqua-white) 100%);
+    border: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light), 0 1px 0 rgba(255, 255, 255, 0.78);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .combo-value {
+    flex: 1;
+    padding: 0 34px 0 11px;
+    font-size: 13px;
+    color: var(--aqua-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .combo-cap {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, #3A7CE0 46%, var(--aqua-blue-core) 52%, #68BBF7 100%);
+    border-left: 1px solid var(--aqua-blue-rim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .combo-cap svg { position: relative; z-index: 2; }
+
+  /* CheckBoxes & RadioButtons */
+  .checks-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    color: var(--aqua-ink);
+  }
+  .aqua-checkbox {
+    position: relative;
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #E3E7EE 55%, #F7F9FC 100%);
+    border: 1px solid var(--aqua-border-strong);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .aqua-checkbox.checked {
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, var(--aqua-blue-core) 50%, #65B8F6 100%);
+    border-color: var(--aqua-blue-rim);
+    color: var(--aqua-white);
+  }
+
+  .radio-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .aqua-radio {
+    position: relative;
+    width: 17px;
+    height: 17px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #DFE3EB 55%, #F8FAFD 100%);
+    border: 1px solid var(--aqua-border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .aqua-radio.checked {
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, var(--aqua-blue-core) 50%, #65B8F6 100%);
+    border-color: var(--aqua-blue-rim);
+  }
+  .radio-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--aqua-white);
+  }
+
+  /* Aqua Slider & ProgressBar */
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .slider-track {
+    position: relative;
+    flex: 1;
+    max-width: 240px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--aqua-track-bg);
+    border: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+  }
+  .slider-fill {
+    position: absolute;
+    left: 0;
+    top: -1px;
+    bottom: -1px;
+    width: 64%;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, var(--aqua-blue-core) 55%, var(--aqua-blue-caustic) 100%);
+    border: 1px solid var(--aqua-blue-rim);
+  }
+  .slider-thumb {
+    position: absolute;
+    left: 64%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 17px;
+    height: 17px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #DCE8FA 46%, #88BFF7 54%, #D2EEFF 100%);
+    border: 1px solid var(--aqua-blue-rim);
+    box-shadow: inset 0 1px 0 var(--aqua-white), 0 1px 2px rgba(20, 72, 154, 0.28);
+  }
+  .slider-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--aqua-blue-link);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Aqua Candy-Bar ProgressBar */
+  .aqua-progress {
+    position: relative;
+    max-width: 240px;
+    height: 12px;
+    border-radius: 6px;
+    background: var(--aqua-track-bg);
+    border: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+    overflow: hidden;
+  }
+  .aqua-progress-fill {
+    position: relative;
+    width: 72%;
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, #3A7CE0 46%, var(--aqua-blue-core) 52%, var(--aqua-blue-caustic) 100%);
+    border-right: 1px solid var(--aqua-blue-rim);
+  }
+  .aqua-progress-stripes {
+    position: absolute;
+    inset: 0;
+    background: var(--aqua-white);
+    opacity: 0.42;
+    -webkit-mask-image: url('../src/Images/fx/candy-stripes.png');
+    -webkit-mask-repeat: repeat-x;
+    -webkit-mask-size: 48px 24px;
+  }
+
+  /* Inline Action Buttons Row inside Content */
+  .inline-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .aqua-btn {
+    position: relative;
+    height: 32px;
+    padding: 0 18px;
+    border-radius: var(--aqua-radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .aqua-btn span { position: relative; z-index: 2; }
+  .aqua-btn.silver {
+    background: linear-gradient(180deg, var(--aqua-chrome-top) 0%, #ECEFF3 46%, #DCE0E7 50%, #E8ECF2 78%, var(--aqua-white) 100%);
+    border: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light), 0 1px 0 rgba(255, 255, 255, 0.8);
+    color: var(--aqua-ink);
+  }
+  .aqua-btn.primary {
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, #3A7CE0 44%, var(--aqua-blue-core) 50%, #2B74D9 74%, #65B8F6 100%);
+    border: 1px solid var(--aqua-blue-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 2px rgba(92, 160, 238, 0.28);
+    color: var(--aqua-white);
+    font-weight: 700;
+  }
+
+  /* Bottom Bar (data-part="settings-buttons"): Restart note left; Save then Cancel right */
+  .settings-buttons {
+    position: relative;
+    height: 54px;
+    flex-shrink: 0;
+    padding: 0 18px;
+    border-top: 1px solid var(--aqua-border-subtle);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .settings-buttons > * { position: relative; z-index: 2; }
+  .restart-note {
+    font-size: 12px;
+    color: var(--aqua-ink-secondary);
+  }
+  .btn-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .unofficial-note {
+    position: absolute;
+    bottom: 8px;
+    right: 16px;
+    z-index: 2;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+</style>
+</head>
+<body>
+<div class="desktop">
+  <div class="desktop-swirl"></div>
+
+  <!-- Classic Mac OS X Pinstriped Menu Bar -->
+  <div class="os-menubar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2C12 2 5 9.6 5 14.4C5 18.4 8.1 21.5 12 21.5C15.9 21.5 19 18.4 19 14.4C19 9.6 12 2 12 2Z" fill="#2261C9" stroke="#14489A" stroke-width="1.5"/>
+      <path d="M9 11.8L15 17.8M15 11.8L9 17.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+    <span class="os-menubar-item bold">Playnite</span>
+    <span class="os-menubar-item">File</span>
+    <span class="os-menubar-item">Edit</span>
+    <span class="os-menubar-active">View</span>
+    <span class="os-menubar-item">Library</span>
+    <span class="os-menubar-item">Window</span>
+    <span class="os-menubar-item">Help</span>
+    <span class="os-menubar-clock">Mon 4:59 PM</span>
+  </div>
+
+  <!-- Settings Window (data-part="settings-window") -->
+  <div class="settings-window" data-part="settings-window">
+    <!-- 42px Classic Pinstripe Title Band -->
+    <div class="title-band pinstripe-surface">
+      <div class="title-band-sheen"></div>
+      <div class="tl-cluster">
+        <span class="tl-orb tl-red"></span>
+        <span class="tl-orb tl-amber"></span>
+        <span class="tl-orb tl-green"></span>
+      </div>
+      <div class="title-center">
+        <!-- Original Brand Mark: Aqua Ripple Droplet-X -->
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C12 2 5 9.6 5 14.4C5 18.4 8.1 21.5 12 21.5C15.9 21.5 19 18.4 19 14.4C19 9.6 12 2 12 2Z" fill="#2261C9" stroke="#14489A" stroke-width="1.3"/>
+            <ellipse cx="10.2" cy="10.2" rx="2.6" ry="1.5" transform="rotate(-28 10.2 10.2)" fill="#FFFFFF" opacity="0.72"/>
+            <path d="M8.8 11.4L15.2 17.8M15.2 11.4L8.8 17.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="title-text">Settings</span>
+      </div>
+      <div class="title-right">
+        <span class="toolbar-lozenge"></span>
+      </div>
+    </div>
+
+    <div class="win-body">
+      <!-- Left Section Tree (data-part="settings-nav") -->
+      <nav class="settings-nav" data-part="settings-nav">
+        <div class="tree-list">
+          <div class="tree-row">General</div>
+          <div class="tree-row" style="font-weight:600;">
+            <svg class="twisty" viewBox="0 0 10 10"><path d="M2 3L5 7L8 3H2Z" fill="currentColor"/></svg>
+            Appearance
+          </div>
+          <div class="tree-row child selected">General</div>
+          <div class="tree-row child">Advanced</div>
+          <div class="tree-row child hover">Details View</div>
+          <div class="tree-row child">Grid View</div>
+          <div class="tree-row child">List View</div>
+          <div class="tree-row child">Layout</div>
+          <div class="tree-row child">Top panel</div>
+          <div class="tree-row">Search</div>
+          <div class="tree-row">Updating</div>
+          <div class="tree-row">Metadata</div>
+          <div class="tree-row">Sorting</div>
+          <div class="tree-row">Scripts</div>
+          <div class="tree-row">Auto Close Clients</div>
+          <div class="tree-row">Import Exclusion List</div>
+          <div class="tree-row">Backup</div>
+          <div class="tree-row">Input</div>
+          <div class="tree-row">Advanced</div>
+        </div>
+        <div class="aqua-sb">
+          <div class="aqua-sb-track"><div class="aqua-sb-thumb"></div></div>
+          <div class="sb-arrow"><svg width="7" height="7" viewBox="0 0 8 8"><path d="M4 1.5L7 6H1L4 1.5Z" fill="currentColor"/></svg></div>
+          <div class="sb-arrow" style="margin-top:1px;"><svg width="7" height="7" viewBox="0 0 8 8"><path d="M4 6.5L1 2H7L4 6.5Z" fill="currentColor"/></svg></div>
+        </div>
+      </nav>
+
+      <!-- Right Settings Content (data-part="settings-content") -->
+      <main class="settings-content pinstripe-surface" data-part="settings-content">
+        <div class="page-header-row">
+          <span class="page-h2">Appearance — General</span>
+          <div class="aqua-tabs">
+            <span class="aqua-tab active"><div class="gel-sheen"></div><span style="position:relative;z-index:2;">General</span></span>
+            <span class="aqua-tab"><span style="position:relative;z-index:2;">Details</span></span>
+            <span class="aqua-tab"><span style="position:relative;z-index:2;">Layout</span></span>
+          </div>
+        </div>
+
+        <!-- GroupBox 1: Inputs & Pop-Up Dropdowns -->
+        <div class="aqua-group">
+          <div class="group-title">Theme &amp; Language</div>
+          <div class="form-row">
+            <span class="form-label">Language *</span>
+            <div class="aqua-combo" style="max-width:190px;">
+              <div class="gel-sheen"></div>
+              <span class="combo-value" style="position:relative;z-index:2;">English</span>
+              <span class="combo-cap">
+                <svg width="8" height="12" viewBox="0 0 8 12" fill="#FFFFFF">
+                  <path d="M4 1L7 4.6H1L4 1Z"/>
+                  <path d="M4 11L1 7.4H7L4 11Z"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Theme *</span>
+            <div class="aqua-combo">
+              <div class="gel-sheen"></div>
+              <span class="combo-value" style="position:relative;z-index:2;">Pinstripe X</span>
+              <span class="combo-cap">
+                <svg width="8" height="12" viewBox="0 0 8 12" fill="#FFFFFF">
+                  <path d="M4 1L7 4.6H1L4 1Z"/>
+                  <path d="M4 11L1 7.4H7L4 11Z"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Library path</span>
+            <div class="aqua-input">
+              <span>C:\Users\Player\Playnite\Library</span><span class="caret"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GroupBox 2: Checkboxes & Radios -->
+        <div class="aqua-group">
+          <div class="group-title">Window &amp; Sidebar</div>
+          <div class="checks-grid">
+            <div class="check-row">
+              <span class="aqua-checkbox checked">
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                  <path d="M2.2 6.2L4.8 8.9L9.8 3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span>Show game icons on details list</span>
+            </div>
+            <div class="check-row">
+              <span class="aqua-checkbox"></span>
+              <span>Use game background image as window background</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Sidebar position</span>
+            <div class="radio-row">
+              <span class="check-row"><span class="aqua-radio checked"><span class="radio-dot"></span></span><span>Left</span></span>
+              <span class="check-row"><span class="aqua-radio"></span><span>Right</span></span>
+              <span class="check-row"><span class="aqua-radio"></span><span>Top</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GroupBox 3: Slider, Progress & Push Buttons -->
+        <div class="aqua-group">
+          <div class="group-title">Display &amp; Cache</div>
+          <div class="form-row">
+            <span class="form-label">Banner height</span>
+            <div class="slider-wrap">
+              <div class="slider-track">
+                <div class="slider-fill"></div>
+                <div class="slider-thumb"></div>
+              </div>
+              <span class="slider-val">320 px</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Image cache</span>
+            <div class="aqua-progress">
+              <div class="aqua-progress-fill"><div class="aqua-progress-stripes"></div></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <span class="form-label">Actions</span>
+            <div class="inline-btns">
+              <button class="aqua-btn primary" type="button"><div class="gel-sheen"></div><span>Apply Theme</span></button>
+              <button class="aqua-btn silver" type="button"><div class="gel-sheen"></div><span>Reset Defaults</span></button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bottom Bar (data-part="settings-buttons"): Save then Cancel (right-most) -->
+    <footer class="settings-buttons pinstripe-surface" data-part="settings-buttons">
+      <span class="restart-note">* Requires restart to apply</span>
+      <div class="btn-cluster">
+        <button class="aqua-btn primary" type="button" style="min-width:92px;"><div class="gel-sheen"></div><span>Save</span></button>
+        <button class="aqua-btn silver" type="button" style="min-width:92px;"><div class="gel-sheen"></div><span>Cancel</span></button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="unofficial-note">Pinstripe X — Unofficial Mac OS X Aqua-inspired community theme</div>
+</div>
+</body>
+</html>

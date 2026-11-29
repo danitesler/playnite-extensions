@@ -1,0 +1,278 @@
+<!doctype html>
+<!-- Subway360: HTML replica of Playnite's Game Details view (1280x720), written from RESEARCH.md captures 1-10.
+     The Xbox 360 Metro dashboard as a Playnite shell: flat green tiles on a gray gradient, a Guide-style light list,
+     the banner as a featured art tile with a caption band, the metadata pane as a green blade column flush right.
+     Unofficial fan theme: no Microsoft assets. Colors are var(--sub-*) from src/tokens.css (injected at render). -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Subway360 - Details Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1280px; height: 720px; overflow: hidden; display: flex; position: relative;
+    font-family: var(--sub-font-body); font-size: 14px; color: var(--sub-text);
+    background: linear-gradient(180deg, var(--sub-ground-top) 0%, var(--sub-ground) 52%, var(--sub-ground-bottom) 100%);
+  }
+  /* The bright floor of the dash: a text-free sheen over the last 48px, under everything. */
+  body::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: linear-gradient(180deg, transparent, rgba(198,198,198,.30)); z-index: 0; pointer-events: none; }
+  svg.ic { width: 16px; height: 16px; fill: currentColor; display: block; flex: none; }
+  .head { font-family: var(--sub-font-heading); font-weight: 300; }
+
+  /* ---- Sidebar: 44px rail, main menu tile on top ---- */
+  .rail { width: 44px; flex: none; background: var(--sub-rail); display: flex; flex-direction: column; position: relative; z-index: 3; }
+  .menu-tile { width: 44px; height: 48px; background: var(--sub-tab-deep); display: grid; place-items: center; }
+  .menu-tile svg { width: 26px; height: 24px; display: block; }
+  .m-sm { fill: var(--sub-white); opacity: .62; }
+  .m-big { fill: var(--sub-tile-lit); }
+  .rail-item { width: 44px; height: 40px; display: grid; place-items: center; color: var(--sub-text-muted); }
+  .rail-item.on { background: var(--sub-tile); color: var(--sub-white); }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; z-index: 2; }
+
+  /* ---- Top panel: search, filter, sorting first, view switches, notifications, progress, window buttons ---- */
+  .top-bar { height: 50px; flex: none; display: flex; align-items: center; padding-left: 12px; gap: 2px; }
+  .search { position: relative; width: 244px; height: 32px; margin-right: 2px; background: var(--sub-field); color: var(--sub-ink-muted); display: flex; align-items: center; gap: 8px; padding-left: 16px; font-size: 13px; }
+  .search::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--sub-blade); }
+  .tool { position: relative; width: 34px; height: 32px; display: grid; place-items: center; color: var(--sub-white); }
+  .tool.on { background: var(--sub-tile); }
+  .tool .pip { position: absolute; right: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--sub-orb-y); }
+  .gap { width: 8px; flex: none; }
+  .spring { flex: 1; }
+  .capsule { position: relative; width: 204px; height: 32px; background: var(--sub-tab-deep); display: flex; align-items: center; gap: 8px; padding: 0 0 0 8px; margin-right: 6px; overflow: hidden; }
+  .capsule .act { width: 16px; height: 14px; flex: none; }
+  .capsule .txt { flex: 1; min-width: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .capsule .x { width: 32px; height: 32px; display: grid; place-items: center; background: var(--sub-tab); }
+  .capsule .foot { position: absolute; left: 0; bottom: 0; height: 3px; width: 62%; background: var(--sub-tile-lit); }
+  .winbtn { width: 40px; height: 32px; display: grid; place-items: center; color: var(--sub-white); }
+
+  /* ---- Library: Guide-style list, then the game page ---- */
+  .view { flex: 1; min-height: 0; display: flex; position: relative; }
+  .game-list { width: 300px; flex: none; margin: 2px 0 8px 8px; background: var(--sub-panel); color: var(--sub-ink); overflow: hidden; position: relative; }
+  .row { height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 10px; font-size: 13.5px; border-bottom: 1px solid var(--sub-panel-rule); white-space: nowrap; }
+  .row i { width: 22px; height: 22px; flex: none; display: block; }
+  .row.hover { background: var(--sub-panel-hover); }
+  .row.sel { background: var(--sub-tile); color: var(--sub-white); border-bottom-color: var(--sub-tile); }
+  .row .go { margin-left: auto; color: var(--sub-ink); opacity: .75; }
+  .scroll { position: absolute; right: 2px; top: 6px; width: 5px; height: 190px; background: var(--sub-thumb); }
+
+  .game-page { flex: 1; min-width: 0; position: relative; margin-left: 10px; }
+  .banner {
+    position: absolute; left: 0; right: 0; top: 2px; height: 232px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 340px 120px at 76% 46%, rgba(255,205,140,.95), rgba(255,170,100,0) 70%),
+      linear-gradient(180deg, #1c2c4e 0%, #3b5a86 34%, #c8845c 62%, #7a4a52 76%, #2b2433 100%);
+  }
+  .banner .peak { position: absolute; bottom: 0; background: #1d1a26; }
+  .banner .p1 { left: 8%; width: 360px; height: 150px; clip-path: polygon(0 100%, 36% 14%, 52% 42%, 70% 4%, 100% 100%); }
+  .banner .p2 { left: 42%; width: 420px; height: 118px; background: #2a2433; clip-path: polygon(0 100%, 30% 30%, 48% 58%, 74% 10%, 100% 100%); }
+  .banner .p3 { left: 0; right: 0; height: 52px; background: #15131c; clip-path: polygon(0 40%, 18% 8%, 36% 36%, 58% 4%, 80% 34%, 100% 12%, 100% 100%, 0 100%); }
+  .band { position: absolute; left: 0; right: 0; top: 166px; height: 68px; background: rgba(0,0,0,.62); display: flex; align-items: center; gap: 12px; padding: 0 10px 0 10px; z-index: 2; }
+  .gicon { width: 46px; height: 46px; flex: none; background: linear-gradient(135deg, #e0a15d, #7a3b4a 60%, #261f33); }
+  .title { flex: 1; min-width: 0; font-size: 30px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acts { display: flex; gap: 2px; align-items: center; }
+  /* Play is the source's function tile: the Open Tray disc centered over the label, label bottom-left (captures 1, 2, 4) */
+  /* every green tile carries the source's faint left-to-right sheen (capture 1: #139E11 at the left edge, #008902 at the right) */
+  .play, .blade, .row.sel, .rail-item.on, .tool.on { background-image: linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,0)); }
+  .play { position: relative; width: 132px; height: 56px; background-color: var(--sub-tile); color: var(--sub-white); font-size: 15px; }
+  .play svg { position: absolute; left: 54px; top: 5px; width: 24px; height: 24px; fill: currentColor; }
+  .play span { position: absolute; left: 10px; bottom: 6px; line-height: 18px; }
+  /* hovered end state: lifted 2px, white 2px outline, a three-step shadow under it */
+  .play.hot { transform: translateY(-2px); outline: 2px solid var(--sub-white); box-shadow: 0 1px 0 rgba(0,0,0,.28), 0 2px 0 rgba(0,0,0,.18), 0 3px 0 rgba(0,0,0,.10); }
+  .sq { width: 56px; height: 56px; display: grid; place-items: center; background: var(--sub-tab); color: var(--sub-white); }
+
+  .shots { position: absolute; left: 0; width: 584px; top: 236px; height: 98px; display: flex; gap: 2px; }
+  .shots div { flex: 1; }
+  .s1 { background: linear-gradient(160deg, #2c4a6e, #8a5a58 70%, #1e1a28); }
+  .s2 { background: linear-gradient(160deg, #36516a, #ba8a60 66%, #231f2d); }
+  .s3 { background: linear-gradient(160deg, #1f2f48, #5f7d9a 60%, #26212f); }
+  /* the description is the gray info pane of capture 10 (white text on the translucent pane), not a second light panel */
+  .desc { position: absolute; left: 0; width: 584px; top: 336px; height: 326px; background: var(--sub-pane); color: var(--sub-text); padding: 18px 22px 12px 20px; font-size: 13.5px; line-height: 1.55; overflow: hidden; }
+  .desc p { margin-bottom: 11px; }
+  .desc ul { margin: 0 0 11px 18px; }
+  .desc .note { position: absolute; left: 20px; bottom: 10px; font-size: 11px; color: var(--sub-text-muted); }
+  .desc .scroll { top: 8px; height: 120px; }
+
+  /* ---- Metadata: one green blade flush right, cut into group tiles by 2px ground seams ---- */
+  .blade { position: absolute; right: 0; top: 236px; width: 332px; height: 434px; background-color: var(--sub-tile); overflow: hidden; }
+  .mg { position: relative; padding: 12px 16px 8px 16px; border-top: 2px solid var(--sub-ground); }
+  .mg:first-child { border-top: 0; }
+    .mr { display: flex; gap: 10px; padding: 2px 0; font-size: 13px; line-height: 18px; }
+  .mr b { flex: none; width: 88px; font-weight: 400; font-size: 12px; color: rgba(255,255,255,.74); line-height: 18px; }
+  .mr span { min-width: 0; }
+  .scores { display: flex; gap: 2px; padding-top: 2px; }
+  .score { display: flex; flex-direction: column; gap: 3px; width: 64px; }
+  .score i { font-style: normal; width: 44px; height: 40px; background: var(--sub-art-tint); display: grid; place-items: center; font-family: var(--sub-font-heading); font-weight: 300; font-size: 22px; color: var(--sub-white); }
+  .score s { text-decoration: none; font-size: 11px; color: rgba(255,255,255,.74); }
+  .chips { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 0 2px; }
+  .chip { height: 24px; padding: 0 9px; display: inline-flex; align-items: center; font-size: 12px; background: var(--sub-panel); color: var(--sub-ink); }
+  .chip.hot { background: var(--sub-white); outline: 2px solid var(--sub-white); }
+  .link { text-decoration: underline; text-underline-offset: 2px; }
+</style>
+</head>
+<body>
+<!--icons:begin-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-IconSearch" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6.6,1.6999999999999993 A4.9,4.9 0 1 0 6.6,11.5 A4.9,4.9 0 1 0 6.6,1.6999999999999993 Z M6.6,3.5999999999999996 A3,3 0 1 1 6.6,9.6 A3,3 0 1 1 6.6,3.5999999999999996 Z M9.8,11.2 L11.2,9.8 L15,13.6 L13.6,15 Z"/></symbol>
+<symbol id="i-IconClear" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3.2,2 L8,6.8 L12.8,2 L14,3.2 L9.2,8 L14,12.8 L12.8,14 L8,9.2 L3.2,14 L2,12.8 L6.8,8 L2,3.2 Z"/></symbol>
+<symbol id="i-IconFilter" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,2 H14.5 V3.7 L9.7,8.7 V14.2 L6.3,12.5 V8.7 L1.5,3.7 Z"/></symbol>
+<symbol id="i-IconFilterPresets" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3,1.5 H13 V14.5 L8,10.9 L3,14.5 Z"/></symbol>
+<symbol id="i-IconSort" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.5,1.5 L8,6 H5.6 V14.5 H3.4 V6 H1 Z M11.5,14.5 L15,10 H12.6 V1.5 H10.4 V10 H8 Z"/></symbol>
+<symbol id="i-IconDetailsView" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1,2 H15 V14 H1 Z M2.8,3.8 V12.2 H5.6 V3.8 Z M7.4,3.8 V12.2 H13.2 V3.8 Z"/></symbol>
+<symbol id="i-IconGridView" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,1.5 H7 V7 H1.5 Z M9,1.5 H14.5 V7 H9 Z M1.5,9 H7 V14.5 H1.5 Z M9,9 H14.5 V14.5 H9 Z"/></symbol>
+<symbol id="i-IconListView" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,2.5 H3.7 V4.7 H1.5 Z M5.5,2.5 H14.5 V4.7 H5.5 Z M1.5,6.9 H3.7 V9.1 H1.5 Z M5.5,6.9 H14.5 V9.1 H5.5 Z M1.5,11.3 H3.7 V13.5 H1.5 Z M5.5,11.3 H14.5 V13.5 H5.5 Z"/></symbol>
+<symbol id="i-IconGroup" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,2 H14.5 V4.8 H1.5 Z M3.5,6.6 H14.5 V9.4 H3.5 Z M5.5,11.2 H14.5 V14 H5.5 Z"/></symbol>
+<symbol id="i-IconViewSettings" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,3 H6.5 V4.6 H1.5 Z M11.5,3 H14.5 V4.6 H11.5 Z M7.2,1.6 H10.8 V6 H7.2 Z M1.5,7.2 H3.5 V8.8 H1.5 Z M8.5,7.2 H14.5 V8.8 H8.5 Z M4.2,5.8 H7.8 V10.2 H4.2 Z M1.5,11.4 H8.5 V13 H1.5 Z M13.5,11.4 H14.5 V13 H13.5 Z M9.2,10 H12.8 V14.4 H9.2 Z"/></symbol>
+<symbol id="i-IconNotifications" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2 C5.3,1.2 3.7,3.2 3.7,5.8 V8.5 L2,11 V12.2 H14 V11 L12.3,8.5 V5.8 C12.3,3.2 10.7,1.2 8,1.2 Z M6.2,13.1 H9.8 C9.8,14.2 9,15 8,15 C7,15 6.2,14.2 6.2,13.1 Z"/></symbol>
+<symbol id="i-IconMainMenu" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,1.5 H5.5 V6 H1.5 Z M6.5,1.5 H9.5 V14.5 H6.5 Z M10.5,1.5 H14.5 V6 H10.5 Z M1.5,7.5 H5.5 V14.5 H1.5 Z M10.5,7.5 H14.5 V14.5 H10.5 Z"/></symbol>
+<symbol id="i-IconLibrary" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.6,4 H11.4 C13.6,4 14.9,6.8 15,10.4 C15,12.3 14.2,13 13.2,13 C12.2,13 11.6,12.2 11,11.2 H5 C4.4,12.2 3.8,13 2.8,13 C1.8,13 1,12.3 1,10.4 C1.1,6.8 2.4,4 4.6,4 Z M4.1,6.4 V7.6 H3 V8.9 H4.1 V10.1 H5.4 V8.9 H6.5 V7.6 H5.4 V6.4 Z M10.2,6.9 H11.5 V8.2 H10.2 Z M12,8.6 H13.3 V9.9 H12 Z"/></symbol>
+<symbol id="i-IconStatistics" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,9 H4.5 V14.5 H1.5 Z M6.5,5 H9.5 V14.5 H6.5 Z M11.5,1.5 H14.5 V14.5 H11.5 Z"/></symbol>
+<symbol id="i-IconUpdate" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,2.2 A5.8,5.8 0 1 0 13.8,8 H11.9 A3.9,3.9 0 1 1 8,4.1 V6.4 L12.4,3.2 L8,0 Z"/></symbol>
+<symbol id="i-IconExplorer" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,3 H6.2 L7.8,4.8 H14.5 V13.5 H1.5 Z M3.1,6.4 V11.9 H12.9 V6.4 Z"/></symbol>
+<symbol id="i-IconRandom" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2,2 H14 V14 H2 Z M3.8,3.8 V12.2 H12.2 V3.8 Z M5,5 H7 V7 H5 Z M9,9 H11 V11 H9 Z M9,5 H11 V7 H9 Z M5,9 H7 V11 H5 Z"/></symbol>
+<symbol id="i-IconViewRandom" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2,2 H14 V14 H2 Z M3.8,3.8 V12.2 H12.2 V3.8 Z M5,5 H7 V7 H5 Z M9,9 H11 V11 H9 Z M9,5 H11 V7 H9 Z M5,9 H7 V11 H5 Z"/></symbol>
+<symbol id="i-IconWindowMinimize" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5,11.5 H13.5 V13.2 H2.5 Z"/></symbol>
+<symbol id="i-IconWindowMaximize" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5,2.5 H13.5 V13.5 H2.5 Z M4.2,4.2 V11.8 H11.8 V4.2 Z"/></symbol>
+<symbol id="i-IconWindowRestore" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5.5,1.8 H14.2 V10.5 H12.5 V3.5 H5.5 Z M1.8,5.5 H10.5 V14.2 H1.8 Z M3.5,7.2 V12.5 H8.8 V7.2 Z"/></symbol>
+<symbol id="i-IconWindowClose" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3.2,2 L8,6.8 L12.8,2 L14,3.2 L9.2,8 L14,12.8 L12.8,14 L8,9.2 L3.2,14 L2,12.8 L6.8,8 L2,3.2 Z"/></symbol>
+<symbol id="i-IconDropDown" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5,5 L8,10.5 L13.5,5 L12.1,3.6 L8,7.7 L3.9,3.6 Z"/></symbol>
+<symbol id="i-IconSubmenu" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5,2.5 L10.5,8 L5,13.5 L3.6,12.1 L7.7,8 L3.6,3.9 Z"/></symbol>
+<symbol id="i-IconCheck" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2,8.6 L3.6,7 L6.4,9.8 L12.4,3.4 L14,5 L6.4,13 Z"/></symbol>
+<symbol id="i-IconAdd" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7,2 H9 V7 H14 V9 H9 V14 H7 V9 H2 V7 H7 Z"/></symbol>
+<symbol id="i-IconEdit" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.4,1.5 L14.5,4.6 L5.6,13.5 L1.5,14.5 L2.5,10.4 Z M10.4,4.4 L4,10.8 L3.7,12.3 L5.2,12 L11.6,5.6 Z"/></symbol>
+<symbol id="i-IconRemove" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5.5,1.5 H10.5 V3 H14 V4.6 H2 V3 H5.5 Z M3.2,5.6 H12.8 V14.5 H3.2 Z M4.8,7.2 V12.9 H11.2 V7.2 Z"/></symbol>
+<symbol id="i-IconOptions" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.6,6.7 H4.4 V9.5 H1.6 Z M6.6,6.7 H9.4 V9.5 H6.6 Z M11.6,6.7 H14.4 V9.5 H11.6 Z"/></symbol>
+<symbol id="i-IconPlay" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3.5,1.8 L14,8 L3.5,14.2 Z"/></symbol>
+<symbol id="i-IconInfo" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2999999999999998 A6.7,6.7 0 1 0 8,14.7 A6.7,6.7 0 1 0 8,1.2999999999999998 Z M8,2.9000000000000004 A5.1,5.1 0 1 1 8,13.1 A5.1,5.1 0 1 1 8,2.9000000000000004 Z M7.1,7.1 H8.9 V11.7 H7.1 Z M7.1,4.5 H8.9 V6.1 H7.1 Z"/></symbol>
+<symbol id="i-IconDownload" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7,1.5 H9 V8 H11.7 L8,12.2 L4.3,8 H7 Z M2,13 H14 V14.6 H2 Z"/></symbol>
+<symbol id="i-IconBurst" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1 L9.6,6.4 L15,8 L9.6,9.6 L8,15 L6.4,9.6 L1,8 L6.4,6.4 Z"/></symbol>
+<symbol id="i-LocalDiscGeometry" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2000000000000002 A6.8,6.8 0 1 0 8,14.8 A6.8,6.8 0 1 0 8,1.2000000000000002 Z M8,3.4000000000000004 A4.6,4.6 0 1 1 8,12.6 A4.6,4.6 0 1 1 8,3.4000000000000004 Z M8,5.7 A2.3,2.3 0 1 0 8,10.3 A2.3,2.3 0 1 0 8,5.7 Z"/></symbol>
+<symbol id="i-LocalCloseRingGeometry" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1 A7,7 0 1 0 8,15 A7,7 0 1 0 8,1 Z M8,2.5 A5.5,5.5 0 1 1 8,13.5 A5.5,5.5 0 1 1 8,2.5 Z M5.2,4.4 L8,7.2 L10.8,4.4 L11.6,5.2 L8.8,8 L11.6,10.8 L10.8,11.6 L8,8.8 L5.2,11.6 L4.4,10.8 L7.2,8 L4.4,5.2 Z"/></symbol>
+<symbol id="i-LocalGlyphProgress" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2999999999999998 A6.7,6.7 0 1 0 8,14.7 A6.7,6.7 0 1 0 8,1.2999999999999998 Z M8,3 A5,5 0 1 1 8,13 A5,5 0 1 1 8,3 Z M7.2,4.7 H8.8 V7.6 L10.9,8.8 L10.1,10.2 L7.2,8.6 Z"/></symbol>
+<symbol id="i-LocalGlyphScores" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2 L9.9,5.6 L14.7,6 L11.1,9.1 L12.2,13.8 L8,11.3 L3.8,13.8 L4.9,9.1 L1.3,6 L6.1,5.6 Z"/></symbol>
+<symbol id="i-LocalGlyphAbout" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.9000000000000004 A3,3 0 1 0 8,7.9 A3,3 0 1 0 8,1.9000000000000004 Z M2.5,14.4 C2.5,10.8 5,9 8,9 C11,9 13.5,10.8 13.5,14.4 Z"/></symbol>
+<symbol id="i-LocalGlyphTags" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,2 H8.3 L14.5,8.2 L8.2,14.5 L1.5,7.8 Z M4.6,3.6 A1.4,1.4 0 1 0 4.6,6.4 A1.4,1.4 0 1 0 4.6,3.6 Z"/></symbol>
+<symbol id="i-LocalGlyphLibrary" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2999999999999998 A6.7,6.7 0 1 0 8,14.7 A6.7,6.7 0 1 0 8,1.2999999999999998 Z M8,3.8 A4.2,4.2 0 1 1 8,12.2 A4.2,4.2 0 1 1 8,3.8 Z M8,6.4 A1.6,1.6 0 1 0 8,9.6 A1.6,1.6 0 1 0 8,6.4 Z"/></symbol>
+<symbol id="i-LocalGlyphLinks" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M9,1.5 H14.5 V7 H12.9 V4.6 L7.7,9.8 L6.2,8.3 L11.4,3.1 H9 Z M2,3.5 H7 V5.1 H3.6 V12.4 H10.9 V9 H12.5 V14 H2 Z"/></symbol>
+</defs></svg>
+    <!--icons:end-->
+
+<div class="rail" data-part="sidebar">
+  <div class="menu-tile" data-part="PART_ElemMainMenu">
+    <svg viewBox="0 0 24 22" aria-label="menu mark">
+      <rect class="m-sm" x="1" y="1.6" width="5.5" height="9" /><rect class="m-sm" x="1" y="11.4" width="5.5" height="9" />
+      <rect class="m-big" x="7.5" y="1.6" width="9" height="18.8" />
+      <rect class="m-sm" x="17.5" y="1.6" width="5.5" height="9" /><rect class="m-sm" x="17.5" y="11.4" width="5.5" height="9" />
+    </svg>
+  </div>
+  <div class="rail-item on"><svg class="ic"><use href="#i-IconLibrary"/></svg></div>
+  <div class="rail-item"><svg class="ic"><use href="#i-IconStatistics"/></svg></div>
+  <div class="rail-item"><svg class="ic"><use href="#i-IconExplorer"/></svg></div>
+</div>
+
+<div class="main">
+  <div class="top-bar" data-part="top-panel">
+    <div class="search" data-part="PART_TextMainSearch"><svg class="ic"><use href="#i-IconSearch"/></svg><span>Search</span></div>
+    <div class="tool" data-part="PART_ToggleFilter"><svg class="ic"><use href="#i-IconFilter"/></svg><i class="pip"></i></div>
+    <div class="gap"></div>
+    <div style="display:flex;gap:2px" data-part="PART_PanelMainItems">
+      <div class="tool"><svg class="ic"><use href="#i-IconSort"/></svg></div>
+      <div class="tool"><svg class="ic"><use href="#i-IconGroup"/></svg></div>
+      <div class="tool"><svg class="ic"><use href="#i-IconViewSettings"/></svg></div>
+      <div class="gap"></div>
+      <div class="tool on"><svg class="ic"><use href="#i-IconDetailsView"/></svg></div>
+      <div class="tool"><svg class="ic"><use href="#i-IconGridView"/></svg></div>
+      <div class="tool"><svg class="ic"><use href="#i-IconListView"/></svg></div>
+      <div class="tool"><svg class="ic"><use href="#i-IconRandom"/></svg></div>
+    </div>
+    <div class="spring"></div>
+    <div class="capsule">
+      <svg class="act" viewBox="0 0 16 14"><rect x="0" y="1" width="4" height="12" fill="#fff" opacity=".5"/><rect x="5" y="1" width="6" height="12" fill="var(--sub-tile-lit)"/><rect x="12" y="1" width="4" height="12" fill="#fff" opacity=".5"/></svg>
+      <span class="txt">Importing Steam games...</span>
+      <div class="x"><svg class="ic"><use href="#i-IconClear"/></svg></div>
+      <i class="foot"></i>
+    </div>
+    <div class="tool" data-part="PART_ToggleNotifications"><svg class="ic"><use href="#i-IconNotifications"/></svg></div>
+    <div class="gap"></div>
+    <div class="winbtn"><svg class="ic"><use href="#i-IconWindowMinimize"/></svg></div>
+    <div class="winbtn"><svg class="ic"><use href="#i-IconWindowMaximize"/></svg></div>
+    <div class="winbtn"><svg class="ic"><use href="#i-IconWindowClose"/></svg></div>
+  </div>
+
+  <div class="view">
+    <div class="game-list" data-part="game-list">
+      <div class="row"><i style="background:linear-gradient(135deg,#6b8fd0,#2d3f7a)"></i>Aether Drift</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#d8a35a,#7d3d2b)"></i>Bastion Run</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#59b7b0,#1f5059)"></i>Cobalt Harbor</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#c96d5b,#4f2230)"></i>Dustline</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#f0a24a,#8c2f1c)"></i>Emberfall</div>
+      <div class="row hover"><i style="background:linear-gradient(135deg,#4d8fb8,#1a3550)"></i>Fathom<svg class="ic go"><use href="#i-IconPlay"/></svg></div>
+      <div class="row"><i style="background:linear-gradient(135deg,#9ac85b,#3a5a22)"></i>Gridlock Heroes</div>
+      <div class="row sel"><i style="background:linear-gradient(135deg,#e0a15d,#7a3b4a)"></i>Hollow Peak</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#8c8fa6,#2f3144)"></i>Ironwake</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#7fbf8a,#2f6a46)"></i>Juniper Lane</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#b58fd6,#473268)"></i>Kestrel Station</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#f0c860,#8c6a1f)"></i>Lanternfall</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#5e86c8,#1d2c5c)"></i>Moonlit Quarry</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#d97a7a,#6a2630)"></i>Nightshift Delivery</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#6fc9a0,#235a47)"></i>Orbit Garden</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#c9b38a,#5b4a2e)"></i>Pale Meridian</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#e08aa8,#5f2a4a)"></i>Quillfeather</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#5aa5d0,#1d4666)"></i>Redwater Crossing</div>
+      <div class="row"><i style="background:linear-gradient(135deg,#a0d05a,#3f5a1d)"></i>Saltmarsh Kings</div>
+      <i class="scroll"></i>
+    </div>
+
+    <div class="game-page" data-part="game-page">
+      <div class="banner"><i class="peak p2"></i><i class="peak p1"></i><i class="peak p3"></i></div>
+      <div class="band">
+        <div class="gicon"></div>
+        <div class="title head">Hollow Peak</div>
+        <div class="acts">
+          <div class="play hot"><svg viewBox="0 0 16 16"><use href="#i-LocalDiscGeometry"/></svg><span>Play</span></div>
+          <div class="sq"><svg class="ic"><use href="#i-IconOptions"/></svg></div>
+          <div class="sq"><svg class="ic"><use href="#i-IconEdit"/></svg></div>
+        </div>
+      </div>
+
+      <div class="shots"><div class="s1"></div><div class="s2"></div><div class="s3"></div></div>
+      <div class="desc">
+        <p>The pass closes in three weeks. <b style="font-weight:600">Hollow Peak</b> is a mountain-climbing adventure about the time before the storm: plan each route on the base camp map, ration your supplies and decide who goes up with you.</p>
+        <ul>
+          <li>Five hand-built peaks, each with a route that changes after every attempt</li>
+          <li>Two-player co-op on a single controller</li>
+          <li>Weather that remembers your last climb</li>
+        </ul>
+        <p>Every tile on the camp map is a decision: rope, rest or push on. Choose well, the summit is quiet.</p>
+        <span class="note">Unofficial fan theme. Not affiliated with Microsoft or Xbox.</span>
+        <i class="scroll"></i>
+      </div>
+
+      <div class="blade" data-part="metadata">
+        <div class="mg">
+          <div class="mr"><b>Status</b><span>Playing</span></div>
+          <div class="mr"><b>Play time</b><span>42h 18m</span></div>
+          <div class="mr"><b>Last played</b><span>Yesterday</span></div>
+        </div>
+        <div class="mg">
+          <div class="scores"><div class="score"><i>86</i><s>Community</s></div><div class="score"><i>79</i><s>Critic</s></div><div class="score"><i>91</i><s>User</s></div></div>
+        </div>
+        <div class="mg">
+          <div class="mr"><b>Developer</b><span class="link">Aurora Games</span></div>
+          <div class="mr"><b>Publisher</b><span class="link">Northlight</span></div>
+          <div class="mr"><b>Release</b><span>Oct 12, 2021</span></div>
+        </div>
+        <div class="mg">
+          <div class="mr"><b>Platform</b><span class="chips" style="padding:0"><span class="chip">Windows</span></span></div>
+          <div class="mr"><b>Genres</b><span class="chips" style="padding:0"><span class="chip hot">Adventure</span><span class="chip">Co-op</span><span class="chip">Climbing</span></span></div>
+        </div>
+        <div class="mg">
+          <div class="mr"><b>Source</b><span>Steam</span></div>
+          <div class="mr"><b>Install size</b><span>18.2 GB</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -360,6 +360,23 @@ def gen_tome_corner() -> np.ndarray:
     return save_mask("tome-corner", arr)
 
 
+def gen_card_shadow() -> np.ndarray:
+    """128x128 DIP (256x256 px) 9-slice (44+40+44) silky-soft solid-center Gaussian drop shadow mask."""
+    n = 128 * PX
+    img = Image.new("L", (n, n), 0)
+    dr = ImageDraw.Draw(img)
+    pad = 28 * PX
+    rad = 10 * PX
+    dr.rounded_rectangle([pad, pad, n - 1 - pad, n - 1 - pad], radius=rad, fill=255)
+    img = img.filter(ImageFilter.GaussianBlur(radius=11.0 * PX))
+    arr = np.array(img, dtype=np.float32) / 255.0
+    # Smoothly fade the outermost 4px to 0 so the 9-slice border never clips visibly
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    edge_d = np.minimum(np.minimum(x, n - 1 - x), np.minimum(y, n - 1 - y))
+    arr *= np.clip(edge_d / (6.0 * PX), 0.0, 1.0)
+    return save_mask("card-shadow", arr)
+
+
 def build_contact_sheet(masks: dict, out_path: str):
     """Save a dark-backed visual contact sheet so every sprite can be inspected at 1:1."""
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -417,6 +434,7 @@ def main():
         "tome-corner": gen_tome_corner(),
         "stone-grain": gen_stone_grain(),
         "glow-frame": gen_glow_frame(),
+        "card-shadow": gen_card_shadow(),
         "corner-clasp": gen_corner_clasp(),
         "hearth-halo": gen_hearth_halo(),
         "metal-sheen": gen_metal_sheen(),

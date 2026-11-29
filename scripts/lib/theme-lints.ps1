@@ -939,6 +939,12 @@ function Test-WindowBackground {
         if (-not $placementColumn -or -not $placementMain -or $placementMain.ParentNode -ne $placementBody -or $placementColumn.GetAttribute('Tag') -ne '{DynamicResource GameDetailsPanePosition}' -or $bodyColumns -ne 3 -or -not $hasStretchPlacement -or -not $hasFlatStretchItems) {
             $errors.Add("${where}: the metadata pane cannot move (Left / Center / Stretch / Right) or lacks flat Stretch item-grid flow. ${prefix}MetadataColumn needs Tag=`"{DynamicResource GameDetailsPanePosition}`" with Stretch item-grid layout in a three-column body grid; run node scripts/game-page-breakpoints.mjs on the file (src/themes/AGENTS.md Game page).") | Out-Null
         }
+        $gaPanel = if ($placementColumn) { $placementColumn.SelectSingleNode(".//*[@Tag='{DynamicResource ShowGameActivity}']") } else { $null }
+        $gaButton = if ($gaPanel) { $gaPanel.SelectSingleNode(".//*[@*[local-name()='Name']='PART_CustomGameActivityButton']") } else { $null }
+        $gaGate = if ($gaPanel) { $gaPanel.SelectSingleNode(".//*[local-name()='Condition'][@Binding='{PluginSettings Plugin=GameActivity, Path=HasData, FallbackValue=PluginUnavailable}' and @Value='True']") } else { $null }
+        if (-not $gaPanel -or -not $gaButton -or -not $gaGate) {
+            $errors.Add("${where}: missing GameActivity summary card above metadata inside ${prefix}MetadataColumn (needs Tag=`"{DynamicResource ShowGameActivity}`", PART_CustomGameActivityButton, and HasData gate with FallbackValue=PluginUnavailable; see src/themes/AGENTS.md -> Metadata pane).") | Out-Null
+        }
         $banners = @($doc.SelectNodes("//*[@Height='{DynamicResource GameBannerHeight}' or @MaxHeight='{DynamicResource GameBannerHeight}']"))
         if ($banners.Count -gt 0 -and -not $doc.SelectSingleNode("//*[@Opacity='0.5' and @Tag='{DynamicResource GameBannerDarken}']")) {
             $errors.Add("${where}: no banner darkening floor. After the darkening layer add the same brush at Opacity=`"0.5`" with Tag=`"{DynamicResource GameBannerDarken}`", collapsed by a DataTrigger on Tag = 0, so any value above 0 starts at 50% (src/themes/AGENTS.md Window background).") | Out-Null
@@ -952,6 +958,24 @@ function Test-WindowBackground {
             if (-not $collapses) {
                 $label = if ($name) { $name } else { $banner.LocalName }
                 $errors.Add("${where}: the banner ($label, GameBannerHeight) does not collapse while Playnite draws the game art behind the window. Add a DataTrigger Binding=`"$setting`" Value=`"True`" setting Visibility Collapsed to its Style (src/themes/AGENTS.md Window background).") | Out-Null
+            }
+        }
+    }
+
+    $tcPath = Join-Path $Directory "DefaultControls/TabControl.xaml"
+    if (Test-Path $tcPath) {
+        $tcDoc = Read-XamlDocument $tcPath
+        if ($tcDoc) {
+            $tcWhere = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative "DefaultControls/TabControl.xaml"
+            foreach ($tcStyle in $tcDoc.SelectNodes("//*[local-name()='Style'][@TargetType='{x:Type TabControl}' or @TargetType='{x:Type TabItem}']")) {
+                $overrides = $tcStyle.SelectSingleNode("./*[local-name()='Setter'][@Property='OverridesDefaultStyle' and @Value='True']")
+                if ($overrides) {
+                    $hStretch = $tcStyle.SelectSingleNode("./*[local-name()='Setter'][@Property='HorizontalContentAlignment' and @Value='Stretch']")
+                    $vStretch = $tcStyle.SelectSingleNode("./*[local-name()='Setter'][@Property='VerticalContentAlignment' and @Value='Stretch']")
+                    if (-not $hStretch -or -not $vStretch) {
+                        $errors.Add("${tcWhere}: Style $($tcStyle.GetAttribute('TargetType')) sets OverridesDefaultStyle=`"True`" without HorizontalContentAlignment=`"Stretch`" and VerticalContentAlignment=`"Stretch`", which shrinks TabControl content (e.g. ThemeModifier Settings) to the left.") | Out-Null
+                    }
+                }
             }
         }
     }
@@ -1681,6 +1705,27 @@ function Test-ThemeModifierIconButtons {
         }
     }
     return @($errors | Select-Object -Unique)
+}
+
+function Test-NotificationVisibility {
+    <#
+        PART_ToggleNotifications (CheckBox or ToggleButton) must bind Visibility to
+        {Api Notifications.Count, Converter={StaticResource IntToVisibilityConverter}}
+        so the bell is hidden when there are no notifications.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    foreach ($entry in Get-CachedThemeXamlEntries -Directory $Directory) {
+        if ($entry.Relative -notlike '*TopPanel*') { continue }
+        $raw = $entry.Raw
+        if ($raw -notmatch 'PART_ToggleNotifications') { continue }
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $entry.Relative
+        if ($raw -notmatch 'Notifications\.Count.*IntToVisibilityConverter') {
+            $errors.Add("$where`: PART_ToggleNotifications must set Visibility=`"{Api Notifications.Count, Converter={StaticResource IntToVisibilityConverter}}`" to hide the bell when there are no notifications.")
+        }
+    }
+    $errors
 }
 
 function Test-WpfRuntimeTraps {

@@ -1,0 +1,156 @@
+<!--
+    Crossbar: CustomControls/SidebarItem.xaml.
+    44x40 rail slot with no plate (the XMB item column). Rest: a 16px silhouette in SidebarItemForegroundBrush (white ~72%,
+    the measured category-icon strength). Hover: the icon turns white, grows 1.08 and a faint bloom fades in. Current:
+    the icon grows to 1.22 with a full bloom behind it, like the XMB's current category. Single fixed Padding (14,10)
+    so add-on icons keep a >= 16x16 area. Hover and selection use separate named transforms and blooms.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style TargetType="{x:Type SidebarItem}">
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource SidebarItemForegroundBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type SidebarItem}">
+                    <Grid Background="Transparent">
+                        <Rectangle x:Name="SelBloom" Margin="-4,-2" Fill="{DynamicResource LocalInkBrush}" OpacityMask="{DynamicResource LocalBloomMask}"
+                                   Visibility="Collapsed" Opacity="0" IsHitTestVisible="False" />
+                        <Rectangle x:Name="HoverBloom" Margin="2,4" Fill="{DynamicResource LocalInkBrush}" OpacityMask="{DynamicResource LocalBloomMask}"
+                                   Visibility="Collapsed" Opacity="0" IsHitTestVisible="False" />
+
+                        <Grid x:Name="SelGrow" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform><ScaleTransform x:Name="SelScale" ScaleX="1" ScaleY="1" /></Grid.RenderTransform>
+                            <Grid x:Name="HoverGrow" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform><ScaleTransform x:Name="HoverScale" ScaleX="1" ScaleY="1" /></Grid.RenderTransform>
+                                <Border Padding="14,10">
+                                    <Viewbox x:Name="ItemIcon">
+                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                                    </Viewbox>
+                                </Border>
+                                <ContentControl x:Name="SetIcon" Visibility="Collapsed" Focusable="False" IsTabStop="False" IsHitTestVisible="False"
+                                                Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                ContentTemplate="{DynamicResource IconTemplate}" />
+                            </Grid>
+                        </Grid>
+
+                        <!-- add-on status: the install bar, 2px lime on a faint track -->
+                        <ProgressBar x:Name="PART_ProgressStatus" Height="2" MinHeight="0" Margin="10,0,10,2"
+                                     BorderThickness="0" Background="{DynamicResource ScrollBarTrackBrush}"
+                                     Foreground="{DynamicResource ProgressBarForegroundBrush}"
+                                     HorizontalAlignment="Stretch" VerticalAlignment="Bottom">
+                            <ProgressBar.Template>
+                                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                                    <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="1">
+                                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="1"
+                                                Background="{TemplateBinding Foreground}" />
+                                    </Border>
+                                </ControlTemplate>
+                            </ProgressBar.Template>
+                        </ProgressBar>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard Name="SideHoverIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverBloom" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBloom" Storyboard.TargetProperty="Opacity" To="0.16" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="HoverScale" Storyboard.TargetProperty="ScaleX" To="1.08" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="HoverScale" Storyboard.TargetProperty="ScaleY" To="1.08" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="SideHoverIn" />
+                                <BeginStoryboard Name="SideHoverOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="HoverBloom" Storyboard.TargetProperty="Opacity" From="0.16" To="0" Duration="0:0:0.2" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverBloom" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="HoverScale" Storyboard.TargetProperty="ScaleX" From="1.08" To="1" Duration="0:0:0.2" />
+                                        <DoubleAnimation Storyboard.TargetName="HoverScale" Storyboard.TargetProperty="ScaleY" From="1.08" To="1" Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Selected}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard Name="SideSelIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="SelBloom" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="SelBloom" Storyboard.TargetProperty="Opacity" To="0.3" Duration="0:0:0.2" />
+                                        <DoubleAnimation Storyboard.TargetName="SelScale" Storyboard.TargetProperty="ScaleX" To="1.22" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="SelScale" Storyboard.TargetProperty="ScaleY" To="1.22" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="SideSelIn" />
+                                <BeginStoryboard Name="SideSelOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="SelBloom" Storyboard.TargetProperty="Opacity" From="0.3" To="0" Duration="0:0:0.2" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="SelBloom" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="SelScale" Storyboard.TargetProperty="ScaleX" From="1.22" To="1" Duration="0:0:0.2" />
+                                        <DoubleAnimation Storyboard.TargetName="SelScale" Storyboard.TargetProperty="ScaleY" From="1.22" To="1" Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding SideItem.Icon}" Value="SidebarLibraryIcon">
+                            <Setter Property="Visibility" Value="Collapsed" TargetName="ItemIcon" />
+                            <Setter Property="Visibility" Value="Visible" TargetName="SetIcon" />
+                            <Setter Property="Content" Value="{DynamicResource IconLibrary}" TargetName="SetIcon" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding SideItem.Icon}" Value="SidebarStatisticsIcon">
+                            <Setter Property="Visibility" Value="Collapsed" TargetName="ItemIcon" />
+                            <Setter Property="Visibility" Value="Visible" TargetName="SetIcon" />
+                            <Setter Property="Content" Value="{DynamicResource IconStatistics}" TargetName="SetIcon" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource LocalInkBrush}" />
+            </Trigger>
+            <DataTrigger Binding="{Binding Selected}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource SidebarItemSelectedForegroundBrush}" />
+            </DataTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Content" Value="{x:Null}" />
+                    <Condition Property="ContentTemplate" Value="{x:Null}" />
+                </MultiTrigger.Conditions>
+                <MultiTrigger.Setters>
+                    <Setter Property="Background" Value="{DynamicResource WarningBrush}" />
+                </MultiTrigger.Setters>
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

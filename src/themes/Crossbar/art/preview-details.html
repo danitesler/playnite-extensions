@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crossbar - details preview</title>
+<style>
+  /* Crossbar: PS3 XMB-inspired. Colours from src/tokens.css (injected by the renderer). Fonts: M PLUS 1p (bundled, stands in for FOT-Rodin). */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1280px; height: 720px; overflow: hidden; position: relative;
+    font-family: "M PLUS 1p", "Segoe UI"; font-size: 14px; color: var(--xmb-row);
+    background:
+      radial-gradient(1100px 520px at 108% -12%, var(--xmb-sky-hi) 0%, transparent 70%),
+      radial-gradient(900px 600px at -10% 112%, var(--xmb-sky-warm) 0%, transparent 70%),
+      linear-gradient(162deg, var(--xmb-sky-top) 0%, var(--xmb-sky-left) 30%, var(--xmb-sky-deep) 58%, var(--xmb-sky-low) 100%);
+  }
+  svg { display: block; }
+  .ico { fill: url(#ink); }
+
+  /* The wave: two strand ribbons + sparkle dust, white masks from art/sprites.py */
+  .wave { position: absolute; left: 0; width: 1280px; pointer-events: none; background: var(--xmb-white); }
+  .wave.b { top: 250px; height: 330px; -webkit-mask: url('../src/Images/fx/wave-b.png') -380px 0 / 1320px 330px repeat-x; opacity: .30; }
+  .wave.a { top: 300px; height: 380px; -webkit-mask: url('../src/Images/fx/wave-a.png') -140px 0 / 1520px 380px repeat-x; opacity: .42; }
+  .wave.s { top: 300px; height: 380px; -webkit-mask: url('../src/Images/fx/sparkle.png') -140px 0 / 1520px 380px repeat-x; opacity: .55; }
+
+  /* Rail: the vertical item column. No plates; the current item grows and blooms. */
+  .rail { position: absolute; left: 0; top: 0; width: 44px; height: 720px; }
+  .mainmenu { width: 44px; height: 48px; display: grid; place-items: center; }
+  .rail .item { width: 44px; height: 40px; display: grid; place-items: center; position: relative; opacity: .72; }
+  .rail .item svg { width: 16px; height: 16px; }
+  .rail .item.on { opacity: 1; }
+  .rail .item.on svg { width: 20px; height: 20px; }
+  .rail .item.on::before { content: ""; position: absolute; inset: 4px -6px; background: var(--xmb-white);
+    -webkit-mask: url('../src/Images/fx/bloom.png') center / 100% 100%; opacity: .28; }
+
+  /* Top bar: the horizontal category row */
+  .top { position: absolute; left: 44px; top: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 6px; padding: 0 0 0 10px; }
+  .capsule { height: 32px; border: 1px solid var(--xmb-rim); border-radius: var(--xmb-radius);
+    background: linear-gradient(90deg, var(--xmb-wash-hover), var(--xmb-wash) 70%, rgba(255,255,255,.04));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+  .search { width: 244px; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--xmb-dim); font-size: 13px; }
+  .search svg { width: 14px; height: 14px; opacity: .8; }
+  .tb { width: 34px; height: 32px; display: grid; place-items: center; position: relative; opacity: .72; }
+  .tb svg { width: 16px; height: 16px; }
+  .tb.on { opacity: 1; }
+  .tb.on svg { width: 19px; height: 19px; }
+  .tb.on::before { content: ""; position: absolute; inset: 0 -8px; background: var(--xmb-white);
+    -webkit-mask: url('../src/Images/fx/bloom.png') center / 100% 100%; opacity: .26; }
+  .pip { position: absolute; right: 7px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--xmb-gold);
+    box-shadow: 0 0 6px rgba(238,210,77,.8); }
+  .gap { width: 10px; }
+  .spacer { flex: 1; }
+  .progress { width: 204px; position: relative; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 10px; font-size: 12px; color: var(--xmb-row);
+    border-right: 0; border-radius: var(--xmb-radius) 0 0 var(--xmb-radius); }
+  .progress .spin { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); border-top-color: var(--xmb-white); }
+  .progress .txt { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress .n { color: var(--xmb-dim); font-variant-numeric: tabular-nums; }
+  .progress .x { width: 20px; height: 20px; display: grid; place-items: center; opacity: .8; }
+  .progress .x svg { width: 9px; height: 9px; }
+  .progress .meter { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 3px; border-radius: 1.5px;
+    background: linear-gradient(var(--xmb-track), var(--xmb-track-hi)); overflow: hidden; }
+  .progress .meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%;
+    background: linear-gradient(var(--xmb-lime), var(--xmb-lime-deep)); }
+  .winbtn { width: 46px; height: 32px; display: grid; place-items: center; opacity: .8; }
+  .winbtn svg { width: 10px; height: 10px; }
+
+  /* Game list: the vertical item column. Rest 85% white, current white + bloom + 6px slide. */
+  .list { position: absolute; left: 44px; top: 52px; width: 300px; bottom: 0; padding: 10px 0 0 0; }
+  .grp { font-size: 12px; color: var(--xmb-dim); padding: 6px 16px 6px 18px; display: flex; align-items: center; gap: 10px; }
+  .grp::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--xmb-rim-soft), transparent); }
+  .row { height: 36px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 18px; position: relative; color: var(--xmb-row); }
+  .row .gi { width: 24px; height: 24px; border-radius: 3px; flex: none; opacity: .92; }
+  .row.dim { color: var(--xmb-dim); }
+  .row.hover { color: var(--xmb-white); }
+  .row.hover .gi { opacity: 1; }
+  .row.sel { height: 52px; padding-left: 24px; color: var(--xmb-white); font-size: 16px; }
+  .row.sel .gi { width: 34px; height: 34px; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 0 14px rgba(255,255,255,.35); }
+  .row.sel .t { text-shadow: 0 0 8px rgba(255,255,255,.75), 0 0 2px rgba(255,255,255,.9); }
+  .row.sel .sub { display: block; font-size: 11px; color: var(--xmb-row); text-shadow: none; margin-top: 1px; }
+  .row .sub { display: none; }
+  .row.sel::before { content: ""; position: absolute; left: 30px; right: -10px; top: 2px; bottom: 2px; background: var(--xmb-white);
+    -webkit-mask: url('../src/Images/fx/bloom.png') 0 center / 260px 100% no-repeat; opacity: .20; }
+  .row .play { margin-left: auto; width: 14px; height: 14px; opacity: .75; }
+
+  /* Game page */
+  .page { position: absolute; left: 344px; top: 52px; right: 0; bottom: 0; overflow: hidden; }
+  /* banner: the game's art laid under the XMB (game capture), feathered into the sky on the left and bottom */
+  .banner { position: absolute; left: 0; right: 0; top: -52px; height: 330px;
+    -webkit-mask: linear-gradient(#000 0%, #000 45%, transparent 100%), linear-gradient(90deg, transparent 0, #000 120px);
+    -webkit-mask-composite: source-in; }
+  .art { position: absolute; inset: 0;
+    background:
+      radial-gradient(3px 3px at 22% 61%, #FFD27A 0 60%, transparent 100%),
+      radial-gradient(3px 3px at 31% 58%, #FFD27A 0 60%, transparent 100%),
+      radial-gradient(3px 3px at 47% 63%, #FFE1A0 0 60%, transparent 100%),
+      radial-gradient(4px 4px at 58% 59%, #FFD27A 0 60%, transparent 100%),
+      radial-gradient(3px 3px at 88% 62%, #FFE1A0 0 60%, transparent 100%),
+      radial-gradient(30px 60px at 58% 76%, rgba(255,200,120,.35), transparent 70%),
+      radial-gradient(26px 50px at 31% 74%, rgba(255,200,120,.28), transparent 70%),
+      linear-gradient(180deg, transparent 66%, rgba(255,190,140,.18) 67%, transparent 69%, rgba(255,190,140,.12) 72%, transparent 75%),
+      radial-gradient(120px 110px at 76% 30%, #FFF2CF 0%, #F7B46A 24%, rgba(232,130,96,.45) 46%, transparent 70%),
+      linear-gradient(177deg, transparent 50%, #1D2234 50.3%, #232A40 64%, transparent 64.2%),
+      linear-gradient(183deg, transparent 55%, #2B2C46 55.3%, #2E3150 64%, transparent 64.2%),
+      linear-gradient(180deg, transparent 64%, #2A3354 64%, #1E2540 100%),
+      linear-gradient(180deg, #23345E 0%, #5D5288 30%, #C77A86 50%, #EDA27A 60%, #3C2D4C 100%); }
+  .banner .tint { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, var(--xmb-dusk) 100%); opacity: .55; }
+  .head { position: absolute; left: 28px; right: 28px; top: 196px; display: flex; align-items: flex-end; gap: 16px; }
+  .gicon { width: 64px; height: 64px; border-radius: 5px; flex: none;
+    background: linear-gradient(150deg, #F6C37A, #C0566A 55%, #3B2B66);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 0 18px rgba(255,255,255,.28); }
+  .titles { flex: 1; min-width: 0; padding-bottom: 2px; }
+  .title { font-size: 30px; line-height: 36px; color: var(--xmb-white); font-weight: 500;
+    text-shadow: 0 0 10px rgba(255,255,255,.65), 0 0 2px rgba(255,255,255,.8); }
+  .stamp { font-size: 12px; color: var(--xmb-row); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  /* Play: the clock capsule, hovered: rim full white, bloom behind */
+  .playbtn { position: relative; height: 40px; min-width: 150px; padding: 0 22px 0 18px; display: flex; align-items: center; gap: 10px;
+    font-size: 17px; color: var(--xmb-white); border: 1.5px solid var(--xmb-white); border-radius: var(--xmb-radius);
+    background: linear-gradient(90deg, rgba(255,255,255,.34), rgba(255,255,255,.14) 75%, rgba(255,255,255,.08));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 16px rgba(255,255,255,.30); text-shadow: 0 0 8px rgba(255,255,255,.8); }
+  .playbtn::before { content: ""; position: absolute; inset: -16px -30px; background: var(--xmb-white); z-index: -1;
+    -webkit-mask: url('../src/Images/fx/bloom.png') center / 100% 100%; opacity: .35; }
+  .playbtn svg { width: 13px; height: 13px; filter: drop-shadow(0 0 3px rgba(255,255,255,.8)); }
+  .sq { width: 40px; height: 40px; display: grid; place-items: center; }
+  .sq svg { width: 17px; height: 17px; }
+
+  .body { position: absolute; left: 28px; right: 28px; top: 290px; bottom: 0; display: flex; gap: 32px; }
+  .main { flex: 1; min-width: 0; }
+  .shots { display: flex; gap: 10px; margin-bottom: 16px; }
+  .shot { flex: 1; height: 98px; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.22); }
+  .s1 { background: linear-gradient(170deg, #2C4470, #8E6D92 55%, #E59C6E); }
+  .s2 { background: linear-gradient(200deg, #12233A, #2D5B7C 60%, #93C2C9); }
+  .s3 { background: linear-gradient(160deg, #3A2244, #A85574 50%, #F0C27E); }
+  .h { font-size: 12px; color: var(--xmb-dim); margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
+  .h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--xmb-rim-soft), transparent); }
+  .desc { font-size: 13.5px; line-height: 21px; color: var(--xmb-row); }
+
+  .meta { width: 300px; flex: none; font-size: 13px; }
+  .mrow { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 5px 0; align-items: center; }
+  .mrow .k { color: var(--xmb-dim); font-size: 12px; }
+  .mrow .v { color: var(--xmb-white); }
+  .brk { height: 1px; margin: 9px 0; background: linear-gradient(90deg, var(--xmb-rim-soft), transparent 80%); }
+  /* trophy card score */
+  .score { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px 0 6px; border-radius: var(--xmb-radius-sm);
+    color: #26222E; font-size: 12px; font-weight: 700; position: relative;
+    background: linear-gradient(180deg, var(--xmb-silver) 0%, #B4B4B4 46%, var(--xmb-silver-deep) 50%, #A2A2A2 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 0 1px rgba(255,255,255,.35); }
+  .score .star { width: 10px; height: 10px; fill: var(--xmb-gold); }
+  .score .bar { width: 26px; height: 3px; border-radius: 1.5px; background: #7A7A7A; overflow: hidden; }
+  .score .bar i { display: block; height: 3px; background: linear-gradient(var(--xmb-gold), var(--xmb-gold-deep)); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { height: 22px; padding: 0 8px; display: inline-flex; align-items: center; font-size: 12px; color: var(--xmb-row);
+    border: 1px solid var(--xmb-rim-soft); border-radius: var(--xmb-radius-sm); background: var(--xmb-wash); }
+  .note { position: absolute; right: 14px; bottom: 8px; font-size: 10px; color: var(--xmb-dim); opacity: .7; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- XMB icon finish: white silhouette, top-lit -->
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9D8EC"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="wave b"></div>
+<div class="wave a"></div>
+<div class="wave s"></div>
+
+<!-- Rail -->
+<nav class="rail" data-part="sidebar">
+  <div class="mainmenu" data-part="PART_ElemMainMenu" title="Main menu">
+    <!-- Crossbar mark: a row crossed by a column, lit where they meet -->
+    <svg width="26" height="26" viewBox="0 0 26 26">
+      <rect x="1" y="8.7" width="24" height="1.6" rx=".8" fill="#fff" opacity=".55"/>
+      <rect x="8.2" y="1" width="1.6" height="24" rx=".8" fill="#fff" opacity=".55"/>
+      <circle cx="16.5" cy="9.5" r="1.9" fill="#fff" opacity=".75"/><circle cx="22.5" cy="9.5" r="1.6" fill="#fff" opacity=".55"/>
+      <circle cx="9" cy="17" r="1.9" fill="#fff" opacity=".75"/><circle cx="9" cy="22.6" r="1.6" fill="#fff" opacity=".55"/>
+      <circle cx="9" cy="9.5" r="6" fill="#fff" opacity=".22"/><circle cx="9" cy="9.5" r="3.6" fill="#fff"/>
+    </svg>
+  </div>
+  <div class="item on" title="Library"><svg viewBox="0 0 20 20" class="ico"><path d="M5.2 6.2h9.6c1.8 0 3 1.3 3.4 3.1l.9 4.4c.4 1.9-1.6 3.2-3.1 1.9l-2.2-2H6.2l-2.2 2C2.5 16.9.5 15.6.9 13.7l.9-4.4C2.2 7.5 3.4 6.2 5.2 6.2zm.6 2.2v1.3H4.5v1.3h1.3v1.3h1.3V11h1.3V9.7H7.1V8.4zm7.9.3a.9.9 0 100 1.8.9.9 0 000-1.8zm1.9 1.6a.9.9 0 100 1.8.9.9 0 000-1.8z"/></svg></div>
+  <div class="item" title="Statistics"><svg viewBox="0 0 20 20" class="ico"><path d="M3 16h14v1.6H3zM4 10h2.6v5H4zm4.7-4h2.6v9H8.7zm4.7 2.5H16V15h-2.6z"/></svg></div>
+  <div class="item" title="Software tools"><svg viewBox="0 0 20 20" class="ico"><path d="M4 3h5v5H4zm7 0h5v5h-5zM4 10h5v5H4zm7 2.5h5V14h-5zm1.75-1.75h1.5v5h-1.5z"/></svg></div>
+  <div class="item" title="Add-on"><svg viewBox="0 0 20 20" class="ico"><path d="M10 2.5a3 3 0 013 3v.2h3.2v4.1h-.4a2.2 2.2 0 000 4.4h.4v3.3H4v-3.3h.4a2.2 2.2 0 000-4.4H4V5.7h3v-.2a3 3 0 013-3z"/></svg></div>
+</nav>
+
+<!-- Top bar -->
+<header class="top" data-part="top-panel">
+  <div class="capsule search" data-part="PART_TextMainSearch">
+    <svg viewBox="0 0 16 16" class="ico"><path d="M6.8 1.8a5 5 0 014 8l3.6 3.6-1.2 1.2-3.6-3.6a5 5 0 11-2.8-9.2zm0 1.7a3.3 3.3 0 100 6.6 3.3 3.3 0 000-6.6z"/></svg>
+    <span>Search library</span>
+  </div>
+  <div class="tb" data-part="PART_ToggleFilter" title="Filters">
+    <svg viewBox="0 0 16 16" class="ico"><path d="M1.5 2.5h13L9.6 8.4v4.9l-3.2 1.4V8.4z"/></svg><i class="pip"></i>
+  </div>
+  <div class="gap"></div>
+  <div style="display:flex;gap:6px" data-part="PART_PanelMainItems">
+    <div class="tb" title="Sort by name"><svg viewBox="0 0 16 16" class="ico"><path d="M2 3h8v1.6H2zm0 4.2h6v1.6H2zm0 4.2h4V13H2zm9.6-8.6h1.6v7.6l1.6-1.6 1.1 1.1-3.5 3.5-3.5-3.5 1.1-1.1 1.6 1.6z"/></svg></div>
+    <div class="tb" title="Group by"><svg viewBox="0 0 16 16" class="ico"><path d="M1.5 2h5v5h-5zm0 7h5v5h-5zM8.5 3h6v1.6h-6zm0 2.2h4v1.4h-4zm0 4.8h6v1.6h-6zm0 2.2h4v1.4h-4z"/></svg></div>
+    <div class="tb on" title="Details view"><svg viewBox="0 0 16 16" class="ico"><path d="M1.5 2h4.5v12H1.5zM7.5 2.5h7v1.8h-7zm0 4h7v1.8h-7zm0 4h7v1.8h-7z"/></svg></div>
+    <div class="tb" title="Grid view"><svg viewBox="0 0 16 16" class="ico"><path d="M1.5 1.5h5.6v5.6H1.5zm7.4 0h5.6v5.6H8.9zM1.5 8.9h5.6v5.6H1.5zm7.4 0h5.6v5.6H8.9z"/></svg></div>
+    <div class="tb" title="List view"><svg viewBox="0 0 16 16" class="ico"><path d="M1.5 2.5h2v2h-2zm3.5 0h9.5v2H5zM1.5 7h2v2h-2zM5 7h9.5v2H5zm-3.5 4.5h2v2h-2zm3.5 0h9.5v2H5z"/></svg></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="capsule progress" title="Downloading metadata...">
+    <i class="spin"></i><span class="txt">Downloading metadata...</span><span class="n">12/40</span>
+    <span class="x" title="Cancel"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke="#fff" stroke-width="1.6"/></svg></span>
+    <span class="meter"><i></i></span>
+  </div>
+  <div class="tb" data-part="PART_ToggleNotifications" title="Notifications"><svg viewBox="0 0 16 16" class="ico"><path d="M8 1.5a4.2 4.2 0 014.2 4.2v3.2l1.6 2.4v.9H2.2v-.9l1.6-2.4V5.7A4.2 4.2 0 018 1.5zm-1.7 11.4h3.4a1.7 1.7 0 01-3.4 0z"/></svg></div>
+  <div class="winbtn"><svg viewBox="0 0 10 10"><path d="M1 5.5h8" stroke="#fff" stroke-width="1.2"/></svg></div>
+  <div class="winbtn"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#fff" stroke-width="1.2"/></svg></div>
+  <div class="winbtn"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#fff" stroke-width="1.2"/></svg></div>
+</header>
+
+<!-- Game list -->
+<section class="list" data-part="game-list">
+  <div class="grp">Installed</div>
+  <div class="row dim"><i class="gi" style="background:linear-gradient(135deg,#7CC6D8,#2B5D8A)"></i><span class="t">Aerial Postman</span></div>
+  <div class="row dim"><i class="gi" style="background:linear-gradient(135deg,#E4D07A,#7A5B23)"></i><span class="t">Amber Tide</span></div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#C9C9D6,#4D4D63)"></i><span class="t">Cinder Courier</span></div>
+  <div class="row sel"><i class="gi" style="background:linear-gradient(150deg,#F6C37A,#C0566A 55%,#3B2B66)"></i>
+    <span><span class="t">Harbor of Lanterns</span><span class="sub">17/8/2026 16:47</span></span></div>
+  <div class="row hover"><i class="gi" style="background:linear-gradient(135deg,#9AD39A,#2F6B45)"></i><span class="t">Kitewright</span>
+    <svg class="play ico" viewBox="0 0 16 16"><path d="M4 2.2l10 5.8-10 5.8z"/></svg></div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#E8A0B8,#7A2E55)"></i><span class="t">Moonlit Relay</span></div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#A7B8F0,#35407C)"></i><span class="t">Paper Satellites</span></div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#F0B67A,#8A3E1E)"></i><span class="t">Quiet Engines</span></div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#8FD1C4,#1E5D5A)"></i><span class="t">Salt &amp; Static</span></div>
+  <div class="grp">Not installed</div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#D7C2F0,#5B3E8A)"></i><span class="t">Tidewater Atlas</span></div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#F3E39B,#8A6C22)"></i><span class="t">Velvet Circuit</span></div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#B6D8F2,#2A5B86)"></i><span class="t">Winter Ferry</span></div>
+  <div class="row"><i class="gi" style="background:linear-gradient(135deg,#F2A69B,#8A3328)"></i><span class="t">Zephyr Line</span></div>
+</section>
+
+<!-- Game page -->
+<main class="page" data-part="game-page">
+  <div class="banner"><div class="art"></div><div class="tint"></div></div>
+  <div class="head">
+    <div class="gicon"></div>
+    <div class="titles">
+      <div class="title">Harbor of Lanterns</div>
+      <div class="stamp">Last played 17/8/2026 16:47 · 42 hours</div>
+    </div>
+    <div class="actions">
+      <div class="playbtn"><svg viewBox="0 0 16 16" fill="#fff"><path d="M3.5 1.8l11 6.2-11 6.2z"/></svg>Play</div>
+      <div class="capsule sq" title="More"><svg viewBox="0 0 16 16" class="ico"><circle cx="3" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="13" cy="8" r="1.6"/></svg></div>
+      <div class="capsule sq" title="Edit"><svg viewBox="0 0 16 16" class="ico"><path d="M10.9 1.9l3.2 3.2-8.3 8.3-3.9.7.7-3.9zm0 2.3L4.4 10.7l-.3 1.2 1.2-.3 6.5-6.5z"/></svg></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="main">
+      <div class="shots"><div class="shot s1"></div><div class="shot s2"></div><div class="shot s3"></div></div>
+      <div class="h">Description</div>
+      <p class="desc">Light the harbor one lantern at a time. Steer a small ferry through a sleeping port town, carry letters between lighthouses and learn the tide tables before the fog rolls back in. Every night the map grows by a pier; every pier remembers who passed it.</p>
+    </div>
+    <aside class="meta" data-part="metadata">
+      <div class="mrow"><span class="k">Completion status</span><span class="v">Playing</span></div>
+      <div class="mrow"><span class="k">Time played</span><span class="v">42h 10m</span></div>
+      <div class="mrow"><span class="k">Last played</span><span class="v">17/8/2026</span></div>
+      <div class="brk"></div>
+      <div class="mrow"><span class="k">Critic score</span><span class="v"><span class="score">88</span></span></div>
+      <div class="brk"></div>
+      <div class="mrow"><span class="k">Developers</span><span class="v">Lowtide Studio</span></div>
+      <div class="mrow"><span class="k">Release date</span><span class="v">14/3/2025</span></div>
+      <div class="brk"></div>
+      <div class="mrow"><span class="k">Genres</span><span class="v chips"><span class="chip">Adventure</span><span class="chip">Exploration</span><span class="chip">Cozy</span></span></div>
+      <div class="mrow"><span class="k">Features</span><span class="v chips"><span class="chip">Single player</span><span class="chip">Controller</span></span></div>
+    </aside>
+  </div>
+  <div class="note">Crossbar · unofficial PS3 XMB-inspired theme, not affiliated with Sony</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!--
+    Pinstripe X: DefaultControls/ComboBox.xaml.
+    Classic Mac OS X Aqua Pop-Up Button & Editable ComboBox:
+      - Closed non-editable face: glossy Silver-White Aqua gel lozenge + iconic 24px Glossy Aqua Blue Gel Right Cap
+        bearing stacked white ▲▼ double triangles (IconDropDown).
+      - Value room: ContentSite and PART_EditableTextBox reserve 34px right margin (24px cap + 10px left inset).
+      - Shared FieldOverlay (LocalPinstripeFieldTemplate) triggered ONLY on IsDropDownOpen="True" or
+        (IsEditable="True" + IsKeyboardFocusWithin="True") inside ComboBox's own ControlTemplate.Triggers.
+      - Dropdown list: PART_Popup hosts LocalPinstripeMenuBoardTemplate; ComboBoxItem is a 30px Aqua Blue highlight row.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style TargetType="{x:Type ComboBoxItem}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Grid x:Name="ItemRoot" Height="30" Background="Transparent" SnapsToDevicePixels="True">
+                        <Border x:Name="HighlightPlate" Visibility="Collapsed" Opacity="0" CornerRadius="3" Margin="1,1"
+                                Background="{DynamicResource LocalAquaMenuHighlightBrush}"
+                                BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1"
+                                IsHitTestVisible="False">
+                            <Border Height="11" VerticalAlignment="Top" Margin="1,1,1,0" CornerRadius="2"
+                                    Background="{DynamicResource LocalAquaSpecularCapBrush}" Opacity="0.48" />
+                        </Border>
+                        <Grid Margin="8,0,10,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ContentControl x:Name="CheckMark" Grid.Column="0" Visibility="Collapsed"
+                                            Content="{DynamicResource IconCheck}"
+                                            ContentTemplate="{DynamicResource IconSmallTemplate}"
+                                            Foreground="{DynamicResource GlyphBrush}"
+                                            HorizontalAlignment="Left" VerticalAlignment="Center" />
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                            <Setter TargetName="CheckMark" Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="ComboItemHoverIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="ComboItemHoverOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HighlightPlate" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.15" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ItemRoot" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource InputPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid SnapsToDevicePixels="True">
+                        <!-- Closed Pop-Up Toggle Button with Glossy Aqua Blue 24px Double-Arrow Right Cap -->
+                        <ToggleButton x:Name="ToggleButton" Focusable="False" ClickMode="Press" Cursor="Hand"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="BoxFrame" Background="{DynamicResource LocalAquaSilverGelBrush}"
+                                            BorderBrush="{DynamicResource ButtonBorderBrush}" BorderThickness="1"
+                                            CornerRadius="{DynamicResource ControlCornerRadius}">
+                                        <Grid ClipToBounds="True">
+                                            <!-- Upper specular cap on silver body -->
+                                            <Border Margin="1,1,24,0" Height="13" VerticalAlignment="Top" CornerRadius="8,0,0,2"
+                                                    Background="{DynamicResource LocalAquaSpecularCapBrush}" Opacity="0.72"
+                                                    IsHitTestVisible="False" />
+
+                                            <!-- Iconic 24px Glossy Aqua Blue Gel Right Cap with stacked ▲▼ arrows -->
+                                            <Border x:Name="AquaCap" Width="24" HorizontalAlignment="Right"
+                                                    Background="{DynamicResource LocalAquaBlueGelBrush}"
+                                                    BorderBrush="{DynamicResource SelectedBorderBrush}" BorderThickness="1,0,0,0"
+                                                    CornerRadius="0,9,9,0">
+                                                <Grid ClipToBounds="True">
+                                                    <Rectangle Margin="0,1,1,1" Fill="{DynamicResource BevelLightBrush}" Opacity="0.62"
+                                                               OpacityMask="{DynamicResource LocalGelSheenMask}" IsHitTestVisible="False" />
+                                                    <ContentControl Content="{DynamicResource IconDropDown}"
+                                                                    ContentTemplate="{DynamicResource IconSmallTemplate}"
+                                                                    Foreground="{DynamicResource SelectedForegroundBrush}"
+                                                                    Width="10" Height="12"
+                                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="BoxFrame" Property="Background" Value="{DynamicResource LocalAquaSilverGelHoverBrush}" />
+                                            <Setter TargetName="BoxFrame" Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+                                            <Setter TargetName="AquaCap" Property="Background" Value="{DynamicResource LocalAquaBlueGelHoverBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="AquaCap" Property="Background" Value="{DynamicResource LocalAquaBlueGelPressedBrush}" />
+                                            <Setter TargetName="BoxFrame" Property="BorderBrush" Value="{DynamicResource GlyphBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+
+                        <!-- Selected value with 34px right margin (24px cap + 10px left inset) -->
+                        <Border Margin="10,0,34,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <ContentPresenter x:Name="ContentSite"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        </Border>
+
+                        <!-- Editable TextBox (chromeless BareTextBox, matching 34px right margin) -->
+                        <TextBox x:Name="PART_EditableTextBox" Visibility="Hidden"
+                                 Style="{DynamicResource BareTextBox}"
+                                 Margin="10,0,34,0" MinHeight="0"
+                                 HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                 IsReadOnly="{TemplateBinding IsReadOnly}" />
+
+                        <!-- Shared Aqua Field Signature Overlay (activated ONLY on dropdown open or editable focus) -->
+                        <Control x:Name="FieldOverlay" Template="{DynamicResource LocalPinstripeFieldTemplate}"
+                                 Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
+
+                        <!-- Unified Aqua Pinstripe Dropdown Board -->
+                        <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="3"
+                               IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True"
+                               Focusable="False" PopupAnimation="Fade">
+                            <Grid x:Name="DropDown" SnapsToDevicePixels="True" UseLayoutRounding="True"
+                                  MinWidth="{TemplateBinding ActualWidth}"
+                                  MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <Control Template="{DynamicResource LocalPinstripeMenuBoardTemplate}"
+                                         Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
+                                <ScrollViewer Margin="{DynamicResource ComboBoxDropDownPadding}"
+                                              SnapsToDevicePixels="True">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter Property="IsTabStop" Value="False" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="FieldOverlay" Property="Tag" Value="Active" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEditable" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="FieldOverlay" Property="Tag" Value="Active" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.52" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

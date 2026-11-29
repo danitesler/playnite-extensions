@@ -1,0 +1,236 @@
+<!--
+    Crossbar: DefaultControls/ComboBox.xaml.
+    Closed ComboBox shares LocalCrossbarFieldTemplate plus a right-docked 30px frosted glass arrow cap separated by a
+    1px vertical glass hairline; ContentSite and PART_EditableTextBox reserve 40px right room (30px cap + 10px inset).
+    FieldOverlay Tag="Active" fires ONLY on IsDropDownOpen=True (and IsEditable+IsKeyboardFocusWithin), never on
+    unconditional IsKeyboardFocusWithin so closed dropdowns always clear cleanly after selection.
+    Popup reuses LocalCrossbarMenuBoardTemplate (ContextMenu.xaml); ComboBoxItem wears the XMB options-panel row
+    (30px, fading white wash + bloom on highlight, 6px glowing white dot on IsSelected).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTemplate x:Key="LocalCrossbarComboToggle" TargetType="{x:Type ToggleButton}">
+        <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Border Background="{DynamicResource InputBackgroundBrush}"
+                    BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
+                    CornerRadius="{DynamicResource ControlCornerRadius}" />
+            <!-- Frosted 30px right-docked XMB glass arrow cap -->
+            <Grid Width="30" HorizontalAlignment="Right" Margin="0,1,1,1">
+                <Border x:Name="ArrowCap" Background="{DynamicResource ButtonBackgroundBrush}"
+                        CornerRadius="0,5,5,0" Opacity="0.65" />
+                <Rectangle Width="1" HorizontalAlignment="Left" Margin="0,5"
+                           Fill="{DynamicResource LocalRimSoftBrush}" IsHitTestVisible="False" />
+                <Rectangle x:Name="CapBloom" Margin="-2,0" Fill="{DynamicResource LocalInkBrush}"
+                           OpacityMask="{DynamicResource LocalBloomMask}" Opacity="0" IsHitTestVisible="False" />
+                <ContentControl x:Name="ArrowGlyph" Width="10" Height="10"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Content="{DynamicResource IconDropDown}" ContentTemplate="{DynamicResource IconSmallTemplate}"
+                                Foreground="{DynamicResource LocalIconInkBrush}" RenderTransformOrigin="0.5,0.5">
+                    <ContentControl.RenderTransform>
+                        <RotateTransform x:Name="ArrowTurn" Angle="0" />
+                    </ContentControl.RenderTransform>
+                </ContentControl>
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="ArrowCap" Property="Background" Value="{DynamicResource ButtonHoverBackgroundBrush}" />
+                <Setter TargetName="ArrowCap" Property="Opacity" Value="0.9" />
+                <Setter TargetName="ArrowGlyph" Property="Foreground" Value="{DynamicResource LocalInkBrush}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="ArrowCap" Property="Background" Value="{DynamicResource LocalCapsuleHotFillBrush}" />
+                <Setter TargetName="ArrowCap" Property="Opacity" Value="1" />
+                <Setter TargetName="CapBloom" Property="Opacity" Value="0.25" />
+                <Setter TargetName="ArrowGlyph" Property="Foreground" Value="{DynamicResource LocalInkBrush}" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard Name="ComboArrowOpen">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="ArrowTurn" Storyboard.TargetProperty="Angle" To="180" Duration="0:0:0.16">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="ComboArrowOpen" />
+                    <BeginStoryboard Name="ComboArrowClose">
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="ArrowTurn" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0.16">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="{x:Type ComboBoxItem}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Grid x:Name="RowRoot" Height="30" Background="Transparent" SnapsToDevicePixels="True">
+                        <Rectangle x:Name="Wash" Fill="{DynamicResource MenuItemHoverBrush}"
+                                   OpacityMask="{DynamicResource LocalMenuWashMask}"
+                                   Visibility="Collapsed" Opacity="0" IsHitTestVisible="False" />
+                        <Grid Margin="10,0,10,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <!-- XMB selected indicator: glowing 6px white dot -->
+                            <Grid x:Name="SelectedDot" Grid.Column="0" Width="14" Height="14"
+                                  HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed">
+                                <Ellipse Width="14" Height="14" Fill="{DynamicResource LocalInkBrush}"
+                                         OpacityMask="{DynamicResource LocalBloomMask}" Opacity="0.6" />
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource LocalInkBrush}" />
+                            </Grid>
+                            <Grid Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Rectangle x:Name="Bloom" Margin="-12,-6,-12,-6" Fill="{DynamicResource LocalInkBrush}"
+                                           OpacityMask="{DynamicResource LocalBloomMask}"
+                                           Visibility="Collapsed" Opacity="0" IsHitTestVisible="False" />
+                                <ContentPresenter x:Name="ItemLabel" VerticalAlignment="Center"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        </Style>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="SelectedDot" Property="Visibility" Value="Visible" />
+                            <Setter Property="Foreground" Value="{DynamicResource LocalInkBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource LocalInkBrush}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard Name="ComboItemIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Wash" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Bloom" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="Wash" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Bloom" Storyboard.TargetProperty="Opacity" To="0.22" Duration="0:0:0.16" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="ComboItemIn" />
+                                <BeginStoryboard Name="ComboItemOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="Wash" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                                        <DoubleAnimation Storyboard.TargetName="Bloom" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Wash" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.18" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Bloom" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.18" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="RowRoot" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource LocalInkBrush}" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ControlBorderThickness}" />
+        <Setter Property="Padding" Value="{DynamicResource InputPadding}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid SnapsToDevicePixels="True">
+                        <ToggleButton x:Name="ToggleButton" Template="{StaticResource LocalCrossbarComboToggle}"
+                                      Focusable="False" ClickMode="Press"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+
+                        <!-- Shared Crossbar field signature overlay in ComboBox's own root Grid -->
+                        <Control x:Name="FieldOverlay" Template="{DynamicResource LocalCrossbarFieldTemplate}"
+                                 Focusable="False" IsTabStop="False" IsHitTestVisible="False" />
+
+                        <!-- Selected value with 40px right room (30px arrow cap + 10px left inset) -->
+                        <Border Margin="10,0,40,0" IsHitTestVisible="False">
+                            <ContentPresenter x:Name="ContentSite"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              VerticalAlignment="Center" HorizontalAlignment="Left"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+
+                        <!-- Editable inner TextBox (BareTextBox, MinHeight=0, same 40px right room) -->
+                        <TextBox x:Name="PART_EditableTextBox" Style="{DynamicResource BareTextBox}"
+                                 Margin="10,0,40,0" VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                 Visibility="Hidden" IsReadOnly="{TemplateBinding IsReadOnly}" />
+
+                        <!-- Unified XMB options-panel popup list (PART_Popup required by WPF ComboBox & MenuRender) -->
+                        <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="2"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                            <Grid x:Name="DropDown" SnapsToDevicePixels="True" UseLayoutRounding="True"
+                                  MinWidth="{TemplateBinding ActualWidth}"
+                                  MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <Control Template="{DynamicResource LocalCrossbarMenuBoardTemplate}" Focusable="False" IsTabStop="False" />
+                                <ScrollViewer Margin="1,0,0,0" Style="{DynamicResource LocalMenuScrollViewer}"
+                                              SnapsToDevicePixels="True"
+                                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel IsItemsHost="True" Margin="{DynamicResource ComboBoxDropDownPadding}"
+                                                KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter Property="IsTabStop" Value="False" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <!-- Dropdown active trigger ONLY on IsDropDownOpen (or editable focus), never unconditional focus -->
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="FieldOverlay" Property="Tag" Value="Active" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEditable" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="FieldOverlay" Property="Tag" Value="Active" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

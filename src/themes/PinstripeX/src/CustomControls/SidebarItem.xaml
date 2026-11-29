@@ -1,0 +1,103 @@
+<!--
+    Pinstripe X: CustomControls/SidebarItem.xaml.
+    44x40 Dock rail slot with translucent frosted-glass active plate and 3px glowing cyan-aqua edge indicator.
+    Uses a fixed 34x32 plate without stacking IconPadding so add-on icons always retain >= 16x16 content area.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style TargetType="{x:Type SidebarItem}">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource SidebarItemForegroundBrush}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type SidebarItem}">
+                    <Grid Background="Transparent" ToolTip="{Binding Title}" SnapsToDevicePixels="True">
+                        <!-- Hover translucent Dock shimmer -->
+                        <Border x:Name="HoverPlate" Width="34" Height="32" CornerRadius="6"
+                                Visibility="Collapsed" Opacity="0"
+                                Background="#30FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1"
+                                IsHitTestVisible="False" />
+
+                        <!-- Selected frosted Dock glass tile + 3px Aqua caustic left indicator -->
+                        <Border x:Name="SelectedPlate" Width="34" Height="32" CornerRadius="6"
+                                Visibility="Collapsed" BorderBrush="#AAFFFFFF" BorderThickness="1"
+                                IsHitTestVisible="False">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                    <GradientStop Color="#6EFFFFFF" Offset="0" />
+                                    <GradientStop Color="#38FFFFFF" Offset="0.48" />
+                                    <GradientStop Color="#58A4E4FF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <Border x:Name="SelectedPip" Width="3" Height="20" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                CornerRadius="0,2,2,0" Background="{DynamicResource LocalAquaCausticBrush}"
+                                Visibility="Collapsed" IsHitTestVisible="False" />
+
+                        <!-- Icon host: explicit 20x20 box inside 44x40 cell, never double-padded -->
+                        <ContentControl x:Name="IconHost" Width="20" Height="20"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Content="{Binding IconObject}" Opacity="0.86"
+                                        Foreground="{TemplateBinding Foreground}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Selected}" Value="True">
+                            <Setter TargetName="SelectedPlate" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SelectedPip" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="IconHost" Property="Opacity" Value="1" />
+                            <Setter Property="Foreground" Value="{DynamicResource SidebarItemSelectedForegroundBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Settings SidebarPosition}" Value="Right">
+                            <Setter TargetName="SelectedPip" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="SelectedPip" Property="CornerRadius" Value="2,0,0,2" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Settings SidebarPosition}" Value="Top">
+                            <Setter TargetName="SelectedPip" Property="Width" Value="20" />
+                            <Setter TargetName="SelectedPip" Property="Height" Value="3" />
+                            <Setter TargetName="SelectedPip" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="SelectedPip" Property="VerticalAlignment" Value="Bottom" />
+                            <Setter TargetName="SelectedPip" Property="CornerRadius" Value="2,2,0,0" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Settings SidebarPosition}" Value="Bottom">
+                            <Setter TargetName="SelectedPip" Property="Width" Value="20" />
+                            <Setter TargetName="SelectedPip" Property="Height" Value="3" />
+                            <Setter TargetName="SelectedPip" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="SelectedPip" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="SelectedPip" Property="CornerRadius" Value="0,0,2,2" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="IconHost" Property="Opacity" Value="1" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="SideHoverIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="SideHoverOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverPlate" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.16" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

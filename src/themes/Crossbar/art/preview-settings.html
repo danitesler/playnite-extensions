@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crossbar - settings preview</title>
+<style>
+  /* Crossbar settings window. Colours from src/tokens.css; M PLUS 1p stands in for FOT-Rodin. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1280px; height: 720px; overflow: hidden; position: relative;
+    font-family: "M PLUS 1p", "Segoe UI"; font-size: 14px; color: var(--xmb-row);
+    background:
+      radial-gradient(1100px 520px at 108% -12%, var(--xmb-sky-hi) 0%, transparent 70%),
+      radial-gradient(900px 600px at -10% 112%, var(--xmb-sky-warm) 0%, transparent 70%),
+      linear-gradient(162deg, var(--xmb-sky-top) 0%, var(--xmb-sky-left) 30%, var(--xmb-sky-deep) 58%, var(--xmb-sky-low) 100%);
+  }
+  svg { display: block; }
+  .wave { position: absolute; left: 0; width: 1280px; pointer-events: none; background: var(--xmb-white); }
+  .wave.b { top: 230px; height: 330px; -webkit-mask: url('../src/Images/fx/wave-b.png') -700px 0 / 1320px 330px repeat-x; opacity: .26; }
+  .wave.a { top: 280px; height: 380px; -webkit-mask: url('../src/Images/fx/wave-a.png') -520px 0 / 1520px 380px repeat-x; opacity: .38; }
+  .wave.s { top: 280px; height: 380px; -webkit-mask: url('../src/Images/fx/sparkle.png') -520px 0 / 1520px 380px repeat-x; opacity: .5; }
+
+  /* Window: the sky continues inside, darkened to the evening level; no frame but a thin rim */
+  .win { position: absolute; left: 180px; top: 20px; width: 920px; height: 680px; overflow: hidden;
+    border: 1px solid var(--xmb-rim-soft); border-radius: var(--xmb-radius-sm);
+    background:
+      radial-gradient(700px 360px at 100% 0%, var(--xmb-sky-hi) 0%, transparent 70%),
+      linear-gradient(162deg, var(--xmb-sky-left) 0%, var(--xmb-sky-deep) 55%, var(--xmb-sky-low) 100%);
+    box-shadow: 0 18px 50px rgba(10,6,24,.55); }
+  .win .wave { width: 920px; }
+  .win .wave.a { top: 250px; -webkit-mask-position: -260px 0; opacity: .34; z-index: 0; }
+  .win .wave.s { top: 250px; -webkit-mask-position: -260px 0; opacity: .45; z-index: 0; }
+
+  /* Title band: the install dialog's dark band closed by its 2px rule */
+  .band { position: relative; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 0 0 14px;
+    background: linear-gradient(180deg, rgba(16,16,16,.82), rgba(16,16,16,.62)); }
+  .band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: linear-gradient(90deg, var(--xmb-rule), rgba(159,159,159,.55) 70%, rgba(159,159,159,.25)); }
+  .band .name { font-size: 16px; color: var(--xmb-white); text-shadow: 0 0 8px rgba(255,255,255,.55); }
+  .band .sp { flex: 1; }
+  .cap { width: 46px; height: 44px; display: grid; place-items: center; opacity: .85; }
+  .cap svg { width: 10px; height: 10px; }
+  .cap.close { opacity: 1; }
+
+  .content { position: absolute; left: 0; right: 0; top: 44px; bottom: 56px; display: flex; }
+  /* Section tree: the XMB settings column */
+  .tree { width: 250px; padding: 12px 0; border-right: 1px solid var(--xmb-rim-soft); }
+  .node { height: 30px; display: flex; align-items: center; padding: 0 12px 0 20px; color: var(--xmb-row); position: relative; font-size: 14px; }
+  .node.kid { padding-left: 36px; color: var(--xmb-dim); font-size: 13.5px; }
+  .node .arr { position: absolute; left: 8px; width: 7px; height: 7px; }
+  .node.hover { color: var(--xmb-white); }
+  .node.hover::before { content: ""; position: absolute; inset: 1px 0; background: linear-gradient(90deg, var(--xmb-wash-hover), transparent 85%); }
+  .node.sel { color: var(--xmb-white); }
+  .node.sel span { text-shadow: 0 0 8px rgba(255,255,255,.8), 0 0 2px rgba(255,255,255,.9); }
+  .node.sel::before { content: ""; position: absolute; inset: -4px -30px -4px 10px; background: var(--xmb-white);
+    -webkit-mask: url('../src/Images/fx/bloom.png') 0 center / 220px 100% no-repeat; opacity: .22; }
+  .node.sel::after { content: ""; position: absolute; left: 22px; top: 7px; width: 2px; height: 16px; border-radius: 1px;
+    background: var(--xmb-white); box-shadow: 0 0 6px rgba(255,255,255,.9); }
+  .node.sel.kid { padding-left: 42px; }
+
+  .page { flex: 1; padding: 20px 30px; position: relative; }
+  .ttl { font-size: 20px; color: var(--xmb-white); margin-bottom: 4px; }
+  .hint { font-size: 12px; color: var(--xmb-dim); margin-bottom: 16px; }
+  .sect { font-size: 12px; color: var(--xmb-dim); margin: 16px 0 10px; display: flex; align-items: center; gap: 10px; }
+  .sect::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--xmb-rim-soft), transparent); }
+  .line { display: flex; align-items: center; gap: 10px; min-height: 32px; margin-bottom: 4px; }
+  .lab { width: 180px; color: var(--xmb-row); font-size: 13.5px; }
+
+  .cb { width: 18px; height: 18px; border-radius: var(--xmb-radius-sm); border: 1.5px solid var(--xmb-rim); background: var(--xmb-wash); display: grid; place-items: center; flex: none; }
+  .cb.on { background: var(--xmb-white); border-color: var(--xmb-white); box-shadow: 0 0 8px rgba(255,255,255,.55); }
+  .rb { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--xmb-rim); background: var(--xmb-wash); display: grid; place-items: center; flex: none; }
+  .rb.on { border-color: var(--xmb-white); }
+  .rb.on i { width: 8px; height: 8px; border-radius: 50%; background: var(--xmb-white); box-shadow: 0 0 6px rgba(255,255,255,.9); }
+  .opt { display: flex; align-items: center; gap: 8px; margin-right: 18px; font-size: 13.5px; }
+
+  /* Slider: the install bar's bevelled track, white fill, glowing white knob */
+  .slider { width: 260px; height: 18px; position: relative; }
+  .slider .tr { position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 2px; background: linear-gradient(var(--xmb-track), var(--xmb-track-hi)); }
+  .slider .fi { position: absolute; left: 0; width: 62%; top: 7px; height: 4px; border-radius: 2px; background: linear-gradient(#FFFFFF, #D8D6EA); }
+  .slider .kn { position: absolute; left: calc(62% - 8px); top: 1px; width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #fff, #E3E1F0); box-shadow: 0 0 8px rgba(255,255,255,.8); }
+  .val { font-size: 12.5px; color: var(--xmb-dim); font-variant-numeric: tabular-nums; }
+
+  /* Fields: the clock capsule */
+  .field { height: 32px; border: 1px solid var(--xmb-rim); border-radius: var(--xmb-radius); position: relative;
+    background: linear-gradient(90deg, var(--xmb-wash-hover), var(--xmb-wash) 70%, rgba(255,255,255,.04));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18); display: flex; align-items: center; padding: 0 10px; font-size: 13.5px; color: var(--xmb-white); }
+  .field.focus { border-color: var(--xmb-white); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 10px rgba(255,255,255,.35); }
+  .field .caret { width: 1px; height: 16px; background: var(--xmb-white); margin-left: 1px; }
+  .combo { width: 220px; padding-right: 34px; }
+  .combo .arrow { position: absolute; right: 11px; top: 12px; width: 10px; height: 8px; }
+  .text { width: 300px; }
+
+  .btn { height: 32px; padding: 0 22px; display: inline-flex; align-items: center; border-radius: var(--xmb-radius); font-size: 14px; color: var(--xmb-white);
+    border: 1px solid var(--xmb-rim); background: linear-gradient(90deg, var(--xmb-wash-hover), var(--xmb-wash)); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn.primary { border-color: var(--xmb-white); background: linear-gradient(90deg, rgba(255,255,255,.36), rgba(255,255,255,.16));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 12px rgba(255,255,255,.25); text-shadow: 0 0 6px rgba(255,255,255,.7); }
+
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 18px 0 20px;
+    border-top: 1px solid var(--xmb-rim-soft); background: rgba(16,10,30,.25); }
+  .foot .note { flex: 1; font-size: 12px; color: var(--xmb-dim); }
+  .credit { position: absolute; right: 14px; bottom: 6px; font-size: 10px; color: var(--xmb-dim); opacity: .7; }
+</style>
+</head>
+<body>
+<div class="wave b"></div><div class="wave a"></div><div class="wave s"></div>
+
+<div class="win" data-part="settings-window">
+  <div class="wave a"></div><div class="wave s"></div>
+  <div class="band">
+    <svg width="24" height="24" viewBox="0 0 26 26">
+      <rect x="1" y="8.7" width="24" height="1.6" rx=".8" fill="#fff" opacity=".55"/>
+      <rect x="8.2" y="1" width="1.6" height="24" rx=".8" fill="#fff" opacity=".55"/>
+      <circle cx="16.5" cy="9.5" r="1.9" fill="#fff" opacity=".75"/><circle cx="22.5" cy="9.5" r="1.6" fill="#fff" opacity=".55"/>
+      <circle cx="9" cy="17" r="1.9" fill="#fff" opacity=".75"/><circle cx="9" cy="22.6" r="1.6" fill="#fff" opacity=".55"/>
+      <circle cx="9" cy="9.5" r="6" fill="#fff" opacity=".22"/><circle cx="9" cy="9.5" r="3.6" fill="#fff"/>
+    </svg>
+    <span class="name">Settings</span>
+    <span class="sp"></span>
+    <span class="cap close"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke="#fff" stroke-width="1.3"/></svg></span>
+  </div>
+
+  <div class="content">
+    <nav class="tree" data-part="settings-nav">
+      <div class="node"><span>General</span></div>
+      <div class="node"><svg class="arr" viewBox="0 0 8 8"><path d="M1 0l6 4-6 4z" fill="#fff" opacity=".8" transform="rotate(90 4 4)"/></svg><span>Appearance</span></div>
+      <div class="node kid"><span>General</span></div>
+      <div class="node kid"><span>Advanced</span></div>
+      <div class="node kid sel"><span>Details View</span></div>
+      <div class="node kid hover"><span>Grid View</span></div>
+      <div class="node kid"><span>List View</span></div>
+      <div class="node kid"><span>Layout</span></div>
+      <div class="node kid"><span>Top panel</span></div>
+      <div class="node"><span>Search</span></div>
+      <div class="node"><span>Updating</span></div>
+      <div class="node"><span>Metadata</span></div>
+      <div class="node"><span>Sorting</span></div>
+      <div class="node"><span>Scripts</span></div>
+      <div class="node"><span>Auto Close Clients</span></div>
+      <div class="node"><span>Import Exclusion List</span></div>
+      <div class="node"><span>Backup</span></div>
+      <div class="node"><span>For developers</span></div>
+    </nav>
+
+    <section class="page" data-part="settings-content">
+      <div class="sect" style="margin-top:4px">Game list</div>
+      <div class="line"><span class="cb on"><svg width="11" height="9" viewBox="0 0 11 9"><path d="M1 4.6l3 3L10 1.4" fill="none" stroke="var(--xmb-ink)" stroke-width="2"/></svg></span><span>Show game icons</span></div>
+      <div class="line"><span class="cb"></span><span>Show groups collapsed</span></div>
+      <div class="line"><span class="lab">Icon size</span><span class="opt"><span class="rb on"><i></i></span>Normal</span><span class="opt"><span class="rb"></span>Large</span></div>
+      <div class="line"><span class="lab">Item spacing</span><span class="slider"><i class="tr"></i><i class="fi"></i><i class="kn"></i></span><span class="val">6 px</span></div>
+
+      <div class="sect">Game page</div>
+      <div class="line"><span class="lab">Cover art position</span><span class="field combo">Left<svg class="arrow" viewBox="0 0 10 8"><path d="M0 0h10L5 7z" fill="#fff"/></svg></span></div>
+      <div class="line"><span class="lab">Background image</span><span class="field text focus">Harbor of Lanterns<i class="caret"></i></span></div>
+      <div class="line" style="margin-top:10px"><span class="lab"></span><span class="btn">Reset to defaults</span></div>
+    </section>
+  </div>
+
+  <div class="foot" data-part="settings-buttons">
+    <span class="note">* Requires restart to apply</span>
+    <span class="btn primary">Save</span>
+    <span class="btn">Cancel</span>
+  </div>
+</div>
+<div class="credit">Crossbar · unofficial PS3 XMB-inspired theme, not affiliated with Sony</div>
+</body>
+</html>

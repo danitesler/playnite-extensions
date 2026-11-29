@@ -78,13 +78,10 @@ ${indent(bannerDarkeningFloor(), 4)}
 </Grid>`;
 
 // Title: the source's screen title. The game name in the display face, uppercase (Playnite's StringToUpperCaseConverter on a
-// copy bound to the real part), white over a hard black copy, with the white slanted tab before it. PART_TextDisplayName keeps
-// its place in the layout but is drawn transparent; the copies and the tab vanish when it is empty.
+// copy bound to the real part), white over a hard black copy. PART_TextDisplayName keeps
+// its place in the layout but is drawn transparent; the copies vanish when it is empty.
 const title = `<DockPanel>
     <Image x:Name="PART_ImageIcon" MaxWidth="44" MaxHeight="44" Margin="0,0,14,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
-    <Path DockPanel.Dock="Left" Width="14" Height="30" Margin="0,2,12,0" VerticalAlignment="Top" Fill="{DynamicResource HeadingMarkerBrush}" Data="M7,0 L14,0 7,30 0,30Z" IsHitTestVisible="False">
-${indent(hideWhenNoTitle('Path'), 8)}
-    </Path>
     <Grid VerticalAlignment="Center">
         <TextBlock x:Name="PART_TextDisplayName" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="{DynamicResource FontSizeLargest}"
                    Foreground="Transparent" TextWrapping="Wrap" />
@@ -100,16 +97,16 @@ ${indent(hideWhenNoTitle('TextBlock'), 12)}
 </DockPanel>`;
 
 const actions = (margin) => `<StackPanel Orientation="Horizontal" Margin="${margin}">
-    <Grid Width="260" Height="48">
+    <Grid MinWidth="156" Height="42">
         <Button x:Name="PART_ButtonPlayAction" Style="{DynamicResource PlayButton}" />
         <Button x:Name="PART_ButtonContextAction" Tag="ContextAction" Style="{DynamicResource PlayButton}" />
         <Control Style="{DynamicResource RunningActionIndicator}" />
     </Grid>
-    <Button x:Name="PART_ButtonMoreActions" Width="44" Height="44" Padding="0" Margin="12,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
+    <Button x:Name="PART_ButtonMoreActions" Width="42" Height="42" Style="{DynamicResource LocalSecondaryActionButton}" Margin="10,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
         <ContentControl Content="{DynamicResource IconOptions}" ContentTemplate="{DynamicResource IconTemplate}"
                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
     </Button>
-    <Button x:Name="PART_ButtonEditGame" Width="44" Height="44" Padding="0" Margin="8,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
+    <Button x:Name="PART_ButtonEditGame" Width="42" Height="42" Style="{DynamicResource LocalSecondaryActionButton}" Margin="8,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
         <ContentControl Content="{DynamicResource IconEdit}" ContentTemplate="{DynamicResource IconTemplate}"
                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
     </Button>

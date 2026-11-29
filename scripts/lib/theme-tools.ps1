@@ -220,28 +220,246 @@ function Get-ThemeMissingRequiredKeys {
     return @($catalog.Entries | Where-Object { $_.required -and -not $defs.ContainsKey($_.key) } | ForEach-Object { $_.key })
 }
 
+function ConvertFrom-ThemeHexArgb {
+    param([string]$Value)
+
+    if ([string]::IsNullOrWhiteSpace($Value)) { return $null }
+    $v = $Value.Trim()
+    if ($v -eq "Transparent") { return @{ A = 0; R = 0; G = 0; B = 0 } }
+    if ($v -match '^#([0-9A-Fa-f]{6})$') {
+        $h = $Matches[1]
+        return @{
+            A = 255
+            R = [Convert]::ToInt32($h.Substring(0, 2), 16)
+            G = [Convert]::ToInt32($h.Substring(2, 2), 16)
+            B = [Convert]::ToInt32($h.Substring(4, 2), 16)
+        }
+    }
+    if ($v -match '^#([0-9A-Fa-f]{8})$') {
+        $h = $Matches[1]
+        return @{
+            A = [Convert]::ToInt32($h.Substring(0, 2), 16)
+            R = [Convert]::ToInt32($h.Substring(2, 2), 16)
+            G = [Convert]::ToInt32($h.Substring(4, 2), 16)
+            B = [Convert]::ToInt32($h.Substring(6, 2), 16)
+        }
+    }
+    return $null
+}
+
+function Get-ThemeBrushArgbMap {
+    param([Parameter(Mandatory = $true)] [string]$Directory)
+
+    $constPath = Join-Path $Directory "Constants.xaml"
+    $brushes = @{}
+    if (-not (Test-Path -LiteralPath $constPath -PathType Leaf)) { return $brushes }
+
+    try { [xml]$doc = Get-Content -Raw -Path $constPath } catch { return $brushes }
+    $ns = New-Object System.Xml.XmlNamespaceManager($doc.NameTable)
+    $ns.AddNamespace("x", $script:XamlNamespace)
+
+    $colors = @{}
+    foreach ($node in $doc.SelectNodes("//*[@x:Key]", $ns)) {
+        if ($node.LocalName -eq "Color") {
+            $k = $node.GetAttribute("Key", $script:XamlNamespace)
+            $c = ConvertFrom-ThemeHexArgb -Value $node.InnerText
+            if ($c) { $colors[$k] = $c }
+        }
+    }
+    foreach ($node in $doc.SelectNodes("//*[@x:Key]", $ns)) {
+        if ($node.LocalName -eq "SolidColorBrush") {
+            $k = $node.GetAttribute("Key", $script:XamlNamespace)
+            $attr = $node.GetAttribute("Color")
+            if ($attr -match '^\{(?:Dynamic|Static)Resource\s+([^}\s]+)\}$') {
+                $ref = $Matches[1]
+                if ($colors.ContainsKey($ref)) { $brushes[$k] = $colors[$ref] }
+            } else {
+                $c = ConvertFrom-ThemeHexArgb -Value $attr
+                if ($c) { $brushes[$k] = $c }
+            }
+        }
+    }
+    return $brushes
+}
+
+function Get-ThemeColorMaxDiff {
+    param($A, $B)
+    if (-not $A -or -not $B) { return 999 }
+    return [Math]::Max([Math]::Abs($A.R - $B.R), [Math]::Max([Math]::Abs($A.G - $B.G), [Math]::Abs($A.B - $B.B)))
+}
+
+function Get-ThemeColorSaturation {
+    param($C)
+    if (-not $C) { return 0.0 }
+    $mx = [Math]::Max($C.R, [Math]::Max($C.G, $C.B))
+    $mn = [Math]::Min($C.R, [Math]::Min($C.G, $C.B))
+    if ($mx -eq 0) { return 0.0 }
+    return ($mx - $mn) / [double]$mx
+}
+
+function Get-ThemeXamlBrushUsage {
+    param([Parameter(Mandatory = $true)] [string]$Directory)
+    $all = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $byFile = @{}
+    if (-not (Test-Path -LiteralPath $Directory -PathType Container)) {
+        return [pscustomobject]@{ All = $all; ByFile = $byFile }
+    }
+    $pat = '\{(?:Dynamic|Static)Resource\s+([A-Za-z0-9_]+Brush)\s*\}'
+    foreach ($f in Get-ChildItem -Path $Directory -Recurse -Filter "*.xaml" -File) {
+        if ($f.Name -eq "Constants.xaml") { continue }
+        $rel = (Get-RelativePathCompat -Root $Directory -Path $f.FullName) -replace '\\', '/'
+        $raw = Get-Content -Raw -Path $f.FullName
+        $set = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        foreach ($m in [regex]::Matches($raw, $pat)) {
+            $bk = $m.Groups[1].Value
+            $all.Add($bk) | Out-Null
+            $set.Add($bk) | Out-Null
+        }
+        $byFile[$rel] = $set
+    }
+    return [pscustomobject]@{ All = $all; ByFile = $byFile }
+}
+
+function Get-ThemeModifierExpectedEntries {
+    <#
+        Returns the curated ThemeModifier Edit constants entries for a built theme.
+        Configuration & sizing sections come first (Game page, Spacing), followed by Colors.
+        Completeness-first color switcher: exposes every opaque, distinct, actually-used main
+        layout & accent color zone (Window, Sidebar/Top bar, Library/Game page, Paper, Primary
+        accent, Selection highlight, Play button), omitting only auto-shaded translucent layers
+        and brushes unified into another master color, with labels describing what each controls.
+    #>
+    param(
+        [Parameter(Mandatory = $true)] [string]$Directory,
+        $Catalog,
+        $DefinedKeys
+    )
+
+    $brushes = Get-ThemeBrushArgbMap -Directory $Directory
+    $usage = Get-ThemeXamlBrushUsage -Directory $Directory
+    $wb = $brushes["WindowBackgourndBrush"]
+    $sb = $brushes["ShellBackgroundBrush"]
+    $cb = $brushes["ContentBackgroundBrush"]
+    $pb = $brushes["ParchmentBrush"]
+    $gl = $brushes["GlyphBrush"]
+    $play = $brushes["PrimaryButtonBackgroundBrush"]
+
+    $topUsed = $usage.ByFile["Views/TopPanel.xaml"]
+    $ovUsed = $usage.ByFile["Views/DetailsViewGameOverview.xaml"]
+    $playUsed = $usage.ByFile["DerivedStyles/PlayButton.xaml"]
+    $rowUsed = $usage.ByFile["DerivedStyles/DetailsViewItemStyle.xaml"]
+
+    $candidates = @($Catalog.PaletteConstants) + @($Catalog.Entries | Where-Object { $_.themeModifier })
+    $kept = [System.Collections.Generic.List[object]]::new()
+    foreach ($entry in $candidates) {
+        if ($entry.group -notin $Catalog.Groups) { continue }
+        if (-not $DefinedKeys.Contains($entry.key)) { continue }
+        if ($entry.type -notin @("Brush", "Double", "Boolean", "HorizontalAlignment")) { continue }
+
+        $desc = $entry.description
+        if ($entry.type -eq "Brush") {
+            $c = $brushes[$entry.key]
+            $include = $true
+            switch ($entry.key) {
+                "WindowBackgourndBrush" {
+                    # Master background color: always exposed.
+                }
+                "ShellBackgroundBrush" {
+                    if (-not $c -or $c.A -lt 242) { $include = $false }
+                    elseif (-not $usage.All.Contains("ShellBackgroundBrush")) { $include = $false }
+                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
+                    elseif ($topUsed -and $topUsed.Contains("ShellBackgroundBrush")) { $desc = "Top bar & sidebar" }
+                }
+                "TopPanelBackgroundBrush" {
+                    if (-not $c -or $c.A -lt 242) { $include = $false }
+                    elseif (-not ($topUsed -and $topUsed.Contains("TopPanelBackgroundBrush"))) { $include = $false }
+                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
+                }
+                "ContentBackgroundBrush" {
+                    if (-not $c -or $c.A -lt 242) { $include = $false }
+                    elseif (-not $usage.All.Contains("ContentBackgroundBrush")) { $include = $false }
+                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
+                    elseif ($ovUsed -and $ovUsed.Contains("ContentBackgroundBrush")) { $desc = "Library & game page background" }
+                }
+                "GameOverviewBackgroundBrush" {
+                    if (-not $c -or $c.A -lt 242) { $include = $false }
+                    elseif (-not ($ovUsed -and $ovUsed.Contains("GameOverviewBackgroundBrush"))) { $include = $false }
+                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
+                }
+                "ParchmentBrush" {
+                    if (-not $c -or $c.A -lt 242) { $include = $false }
+                    elseif (-not $usage.All.Contains("ParchmentBrush")) { $include = $false }
+                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
+                    elseif ($ovUsed -and $ovUsed.Contains("ParchmentBrush")) { $desc = "Card & page paper" }
+                }
+                "GlyphBrush" {
+                    if (-not $c -or $c.A -lt 242) { $include = $false }
+                    else {
+                        $sat = Get-ThemeColorSaturation $c
+                        $mx = [Math]::Max($c.R, [Math]::Max($c.G, $c.B))
+                        $mn = [Math]::Min($c.R, [Math]::Min($c.G, $c.B))
+                        if ($sat -lt 0.12 -and ($mn -ge 220 -or $mx -le 35)) { $include = $false }
+                        else {
+                            $drivesPlay = $playUsed -and $playUsed.Contains("GlyphBrush")
+                            $playDrivesSel = $rowUsed -and $rowUsed.Contains("PrimaryButtonBackgroundBrush")
+                            $drivesSel = (-not $usage.All.Contains("SelectedBrush")) -and (-not $playDrivesSel) -and ($rowUsed -and $rowUsed.Contains("GlyphBrush"))
+                            if ($drivesPlay -and $drivesSel) { $desc = "Accent, selection & Play button" }
+                            elseif ($drivesPlay) { $desc = "Accent & Play button" }
+                            elseif ($drivesSel) { $desc = "Accent & selection" }
+                        }
+                    }
+                }
+                "SelectedBrush" {
+                    if (-not $c -or $c.A -lt 242) { $include = $false }
+                    elseif (-not $usage.All.Contains("SelectedBrush")) { $include = $false }
+                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 24) { $include = $false }
+                }
+                "PrimaryButtonBackgroundBrush" {
+                    if (-not $c -or $c.A -lt 242) { $include = $false }
+                    elseif (-not ($playUsed -and $playUsed.Contains("PrimaryButtonBackgroundBrush"))) { $include = $false }
+                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 24) { $include = $false }
+                    elseif ($rowUsed -and $rowUsed.Contains("PrimaryButtonBackgroundBrush")) { $desc = "Play button & selection" }
+                }
+                default {
+                    if ($c -and $c.A -lt 242) { $include = $false }
+                }
+            }
+            if (-not $include) { continue }
+        }
+        $kept.Add([pscustomobject]@{
+            key = $entry.key
+            type = $entry.type
+            group = $entry.group
+            themeModifier = $entry.themeModifier
+            description = $desc
+        }) | Out-Null
+    }
+    # If WindowBackgourndBrush is the sole color picker, give it the self-explanatory auto-shade label.
+    $colorEntries = @($kept | Where-Object { $_.group -eq "Colors" })
+    if ($colorEntries.Count -eq 1 -and $colorEntries[0].key -eq "WindowBackgourndBrush") {
+        $colorEntries[0].description = "Theme color (all shades)"
+    }
+    return @($kept)
+}
+
 function Write-ThemeModifierManifest {
     <#
         Writes thememodifier.yaml next to theme.yaml. ThemeModifier edits Playnite's palette brushes on its own; this
-        file adds selected color and layout settings to its "Edit constants" tab, grouped and labelled from
-        data/theme-keys.json, so every theme offers the same list. Palette brushes named in playnitePaletteConstants
-        lead their group, so the theme's own options can change them too. A name that is not a
-        resource shows as a title.
+        file adds the theme's curated master colors (1-3 pickers) and layout/spacing sliders to its "Edit constants"
+        tab, grouped and labelled from data/theme-keys.json. A name that is not a resource shows as a title.
     #>
     param([Parameter(Mandatory = $true)] [string]$Directory)
 
     $catalog = Get-ThemeKeyCatalog
     $defs = Get-ThemeKeyDefinitions -Directory $Directory
+    $definedSet = [System.Collections.Generic.HashSet[string]]::new([string[]]$defs.Keys, [System.StringComparer]::Ordinal)
     $quote = { param([string]$s) '"' + ($s -replace '\\', '\\' -replace '"', '\"') + '"' }
 
     $lines = [System.Collections.Generic.List[string]]::new()
     $lines.Add("# Generated by scripts/build-theme.ps1 from scripts/data/theme-keys.json.") | Out-Null
     $lines.Add("# ThemeModifier lists these under Edit constants; Playnite's other palette brushes are in its Editor tab.") | Out-Null
     $lines.Add("Constants:") | Out-Null
-    $entries = @($catalog.PaletteConstants + @($catalog.Entries | Where-Object { $_.themeModifier }) | Where-Object {
-            $_.group -in $catalog.Groups -and $defs.ContainsKey($_.key) -and
-            $_.type -in @("Brush", "Double", "Boolean", "HorizontalAlignment")
-        })
+    $entries = @(Get-ThemeModifierExpectedEntries -Directory $Directory -Catalog $catalog -DefinedKeys $definedSet)
 
     # ThemeModifier 3.0.2 preallocates 105 rows. Headings after the first also take a spacer row.
     # Overflow can crash when setting a spacer height or stack controls in the final row.
@@ -743,7 +961,9 @@ function Invoke-ThemeBuild {
         Copy-Item -Path $notice.FullName -Destination (Join-Path $OutDir $notice.Name) -Force
     }
 
-    Write-ThemeModifierManifest -Directory $OutDir
+    if (-not (Test-Path -LiteralPath (Join-Path $OutDir "thememodifier.yaml") -PathType Leaf)) {
+        Write-ThemeModifierManifest -Directory $OutDir
+    }
     Copy-Item -Path $manifest.Path -Destination (Join-Path $OutDir "theme.yaml") -Force
     return $OutDir
 }
@@ -756,9 +976,12 @@ function Test-ThemeModifierManifest {
         return "thememodifier.yaml is missing from the theme root."
     }
 
+    $lines = @(Get-Content -LiteralPath $path -Encoding UTF8)
+    $isCustom = $lines.Count -gt 0 -and $lines[0] -match '^\s*#\s*custom\b'
+
     $expected = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
-    foreach ($entry in @($Catalog.PaletteConstants) + @($Catalog.Entries | Where-Object themeModifier)) {
-        if ($DefinedKeys.Contains($entry.key) -and $entry.type -in @("Brush", "Double", "Boolean", "HorizontalAlignment")) {
+    if (-not $isCustom) {
+        foreach ($entry in @(Get-ThemeModifierExpectedEntries -Directory $Directory -Catalog $Catalog -DefinedKeys $DefinedKeys)) {
             $name = if ($entry.type -eq "Double") { "$($entry.key)($($entry.themeModifier))" } else { $entry.key }
             $null = $expected.Add($name)
         }
@@ -766,11 +989,16 @@ function Test-ThemeModifierManifest {
 
     $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
     $rows = 0
-    foreach ($line in Get-Content -LiteralPath $path -Encoding UTF8) {
+    foreach ($line in $lines) {
         if ($line -match '^  - "([^"]+)": ".+"$') {
             $name = $Matches[1]
             if (-not $seen.Add($name)) { "thememodifier.yaml lists '$name' more than once." }
-            if (-not $expected.Remove($name)) { "thememodifier.yaml lists '$name', which is not an opted-in resource defined by this theme." }
+            if ($isCustom) {
+                $keyOnly = $name -replace '\([^)]*\)$', ''
+                if (-not $DefinedKeys.Contains($keyOnly)) { "thememodifier.yaml lists '$name', which is not defined by this theme." }
+            } elseif (-not $expected.Remove($name)) {
+                "thememodifier.yaml lists '$name', which is not an opted-in resource defined by this theme."
+            }
             $rows++
         } elseif ($line -match '^  - "[^"]+"$') {
             if ($rows -gt 0) { $rows++ }
@@ -779,7 +1007,9 @@ function Test-ThemeModifierManifest {
             "thememodifier.yaml has an invalid entry: $line"
         }
     }
-    foreach ($name in $expected) { "thememodifier.yaml is missing opted-in resource '$name'." }
+    if (-not $isCustom) {
+        foreach ($name in $expected) { "thememodifier.yaml is missing opted-in resource '$name'." }
+    }
     if ($rows -gt 105) { "thememodifier.yaml needs $rows rows, but ThemeModifier 3.0.2 supports 105." }
 }
 

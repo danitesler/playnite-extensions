@@ -1,0 +1,317 @@
+<!--
+    Subway360: DerivedStyles/GridViewItemStyle.xaml.
+    A cover card of the dashboard: a 3px Guide mat (ParchmentBrush) around the cover, a caption strip under it (drawn by
+    GridViewItemTemplate), 2px between cards.
+    - Hover: the card lifts 3px (named TranslateTransform), LocalRaiseTemplate and the 2px white LocalOutlineTemplate fade in (180ms).
+    - Selected: the mat becomes SelectedBrush with the tile sheen and a white caption, and stays lifted 3px.
+      Lift and raise come in pairs (hover-only and selected) so selecting never drops the card for a frame.
+    - RunningIndicator: the mat turns the running blue (3px frame), blue foot bar, launch sweep and three stepping tiles on the caption.
+      Margin 0, drawn above mat and selection; the selection keeps the card, the running colour keeps the mat ring.
+    Nothing here clips: the raise and the outline overflow the card on purpose.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="GridViewItemStyle" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <!-- Untransformed hit area: the card lifts under the pointer without flicker at its foot edge -->
+                    <Grid x:Name="CardHit" Background="Transparent" SnapsToDevicePixels="True">
+                        <Grid x:Name="HoverLiftHost">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="HoverLift" Y="0" />
+                            </Grid.RenderTransform>
+                            <Grid x:Name="SelectLiftHost">
+                                <Grid.RenderTransform>
+                                    <TranslateTransform x:Name="SelectLift" Y="0" />
+                                </Grid.RenderTransform>
+
+                                <!-- The raise: three stacked low-alpha rectangles under the card (hover when not selected, selected) -->
+                                <Control x:Name="HoverRaise" Template="{DynamicResource LocalRaiseTemplate}" Visibility="Collapsed" Opacity="0"
+                                         IsHitTestVisible="False" Focusable="False" IsTabStop="False" />
+                                <Control x:Name="SelectRaise" Template="{DynamicResource LocalRaiseTemplate}" Visibility="Collapsed" Opacity="0"
+                                         IsHitTestVisible="False" Focusable="False" IsTabStop="False" />
+
+                                <!-- Borderless cover tile at rest; subtle green border frame when selected -->
+                                <Border x:Name="CardMat" Background="Transparent" IsHitTestVisible="False" />
+                                <Border x:Name="SelectMat" BorderBrush="{DynamicResource SelectedBrush}" BorderThickness="3" Margin="-3" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False" />
+
+                                <ContentPresenter Margin="{TemplateBinding Padding}" />
+
+                                <!-- Running / launching: blue mat ring, wash on the caption, blue foot bar, sweep and stepping tiles (above mat and selection) -->
+                                <Grid x:Name="RunningIndicator" Visibility="Collapsed" IsHitTestVisible="False">
+                                    <Border x:Name="RunningWash" Background="{DynamicResource RunningIndicatorBrush}" Opacity="0.16" />
+                                    <Border x:Name="RunningScan" Visibility="Collapsed" Background="{DynamicResource RunningIndicatorBrush}" Opacity="0.34">
+                                        <Border.OpacityMask>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop x:Name="RunningScanTail" Color="#00000000" Offset="-0.4" />
+                                                <GradientStop x:Name="RunningScanHead" Color="#FF000000" Offset="0" />
+                                                <GradientStop x:Name="RunningScanEdge" Color="#00000000" Offset="0.002" />
+                                            </LinearGradientBrush>
+                                        </Border.OpacityMask>
+                                    </Border>
+                                    <Border x:Name="RunningFrame" BorderBrush="{DynamicResource RunningIndicatorBrush}" BorderThickness="3" />
+                                    <!-- Foot bar: 4px of running colour across the card, the white fill grows with the sweep -->
+                                    <Grid Height="4" VerticalAlignment="Bottom">
+                                        <Rectangle Fill="{DynamicResource RunningIndicatorBrush}" />
+                                        <Rectangle x:Name="RunningFill" Fill="White" Margin="0,1,0,1" RenderTransformOrigin="0,0.5">
+                                            <Rectangle.RenderTransform>
+                                                <ScaleTransform x:Name="RunningFillScale" ScaleX="0" />
+                                            </Rectangle.RenderTransform>
+                                        </Rectangle>
+                                    </Grid>
+                                    <!-- Animated 4-quadrant Ring of Light on the caption strip (only while the caption is shown) -->
+                                    <Viewbox Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,7"
+                                             Visibility="{Settings ShowNamesUnderCovers}" Stretch="Uniform">
+                                        <Canvas Width="24" Height="24" SnapsToDevicePixels="True">
+                                            <Ellipse Canvas.Left="2" Canvas.Top="2" Width="20" Height="20" Stroke="White" StrokeThickness="2.8" Opacity="0.28" />
+                                            <Ellipse Canvas.Left="8.5" Canvas.Top="8.5" Width="7" Height="7" Fill="White" Opacity="0.24" />
+                                            <Path x:Name="Mark1" Data="M 3.2,10.4 A 9,9 0 0 1 10.4,3.2" Stroke="White" StrokeThickness="3.2" Opacity="0.35" />
+                                            <Path x:Name="Mark2" Data="M 13.6,3.2 A 9,9 0 0 1 20.8,10.4" Stroke="White" StrokeThickness="3.2" Opacity="0.35" />
+                                            <Path x:Name="Mark3" Data="M 20.8,13.6 A 9,9 0 0 1 13.6,20.8" Stroke="White" StrokeThickness="3.2" Opacity="0.35" />
+                                            <Path Data="M 10.4,20.8 A 9,9 0 0 1 3.2,13.6" Stroke="White" StrokeThickness="3.2" Opacity="0.55" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Grid>
+
+                                <!-- 2px white outline hugging the card -->
+                                <Control x:Name="CardOutline" Template="{DynamicResource LocalOutlineTemplate}" Visibility="Collapsed" Opacity="0"
+                                         IsHitTestVisible="False" Focusable="False" IsTabStop="False" />
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- Hover on a card that is not selected: lift 3px with its raise -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsSelected" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Panel.ZIndex" Value="2" />
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard x:Name="GridHoverLiftIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverRaise" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="HoverRaise" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLift" Storyboard.TargetProperty="Y" To="-3" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <BeginStoryboard x:Name="GridHoverLiftOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="HoverRaise" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HoverRaise" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.18" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+
+                        <!-- Hover on any card: the white outline -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="GridOutlineIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="CardOutline" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="CardOutline" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="GridOutlineOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="CardOutline" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="CardOutline" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.18" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <!-- Selected: green mat with sheen and a white caption, lifted 3px with its own raise -->
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SelectedForegroundBrush}" />
+                            <Setter Property="Panel.ZIndex" Value="1" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="GridSelectIn">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="SelectMat" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="SelectRaise" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <DoubleAnimation Storyboard.TargetName="SelectMat" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.11">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="SelectRaise" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="SelectLift" Storyboard.TargetProperty="Y" To="-3" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="GridSelectOut">
+                                    <Storyboard FillBehavior="Stop">
+                                        <DoubleAnimation Storyboard.TargetName="SelectMat" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.11" />
+                                        <DoubleAnimation Storyboard.TargetName="SelectRaise" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="SelectLift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="SelectMat" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.11" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="SelectRaise" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.18" Value="{x:Static Visibility.Collapsed}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <!-- LAUNCHING: progress sweep across the card, foot bar fills, tiles light as the band lands -->
+                        <DataTrigger Binding="{Binding IsLaunching}" Value="True">
+                            <Setter TargetName="RunningIndicator" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="RunningScan" Property="Visibility" Value="Visible" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard Name="RunningIndicatorLaunching">
+                                    <Storyboard RepeatBehavior="Forever" Duration="0:0:1.65">
+                                        <DoubleAnimation Storyboard.TargetName="RunningIndicator" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RunningScanTail" Storyboard.TargetProperty="Offset">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="-0.4" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.0" KeySpline="0.45,0 0.25,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.65" Value="1.0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RunningScanHead" Storyboard.TargetProperty="Offset">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0.0" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.4" KeySpline="0.45,0 0.25,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.65" Value="1.4" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RunningScanEdge" Storyboard.TargetProperty="Offset">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0.002" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1.402" KeySpline="0.45,0 0.25,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.65" Value="1.402" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RunningFillScale" Storyboard.TargetProperty="ScaleX">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.15" Value="1" KeySpline="0.45,0 0.25,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.65" Value="1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RunningFill" Storyboard.TargetProperty="Opacity">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.18" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.58" Value="0" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Mark1" Storyboard.TargetProperty="Opacity">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.80" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.90" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.45" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.55" Value="0.35" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Mark2" Storyboard.TargetProperty="Opacity">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.90" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.00" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.45" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.55" Value="0.35" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Mark3" Storyboard.TargetProperty="Opacity">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.00" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.10" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.45" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.55" Value="0.35" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="RunningIndicatorLaunching" />
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+
+                        <!-- RUNNING: quiet 3s idle, one lit tile steps along the three, foot bar full -->
+                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                            <Setter TargetName="RunningIndicator" Property="Visibility" Value="Visible" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard Name="RunningIndicatorRunning">
+                                    <Storyboard RepeatBehavior="Forever" Duration="0:0:3.0">
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RunningIndicator" Storyboard.TargetProperty="Opacity">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0.72" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:1.5" Value="1.0" KeySpline="0.4,0 0.6,1" />
+                                            <SplineDoubleKeyFrame KeyTime="0:0:3.0" Value="0.72" KeySpline="0.4,0 0.6,1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Mark1" Storyboard.TargetProperty="Opacity">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.90" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.00" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.90" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.00" Value="1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Mark2" Storyboard.TargetProperty="Opacity">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0.90" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.00" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.90" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.00" Value="0.35" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Mark3" Storyboard.TargetProperty="Opacity">
+                                            <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:1.90" Value="0.35" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.00" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2.90" Value="1" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:3.00" Value="0.35" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard Name="RunningIndicatorFill">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="RunningFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
+                                        <DoubleAnimation Storyboard.TargetName="RunningFillScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.45">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="RunningIndicatorRunning" />
+                                <RemoveStoryboard BeginStoryboardName="RunningIndicatorFill" />
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

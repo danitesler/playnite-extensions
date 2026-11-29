@@ -1,0 +1,199 @@
+<!doctype html>
+<!-- Subway360: HTML replica of Playnite's Settings window (920x680 in the 1280x720 frame), after captures 8-11:
+     a light Guide list for the section tree, a gray pane for the page, white wells with a key tab for fields,
+     square green check tiles, and A/B orbs on the default and cancel buttons.
+     Unofficial fan theme: no Microsoft assets. Colors are var(--sub-*) from src/tokens.css. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Subway360 - Settings Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1280px; height: 720px; overflow: hidden; position: relative; font-family: var(--sub-font-body); font-size: 14px; color: var(--sub-text); background: #2d3033; }
+  svg.ic { width: 16px; height: 16px; fill: currentColor; display: block; flex: none; }
+  .head { font-family: var(--sub-font-heading); font-weight: 300; }
+
+  .win { position: absolute; left: 180px; top: 20px; width: 920px; height: 680px; display: flex; flex-direction: column; border: 1px solid #1f2224;
+         background: linear-gradient(180deg, var(--sub-ground-top) 0%, var(--sub-ground) 55%, var(--sub-ground-bottom) 100%); }
+  /* title band: the mosaic tile, the title in hub-scale Light, the close tile */
+  .band { height: 44px; flex: none; display: flex; align-items: center; background: var(--sub-rail); }
+  .band .mark { width: 44px; height: 44px; background: var(--sub-tab-deep); display: grid; place-items: center; }
+  .band .mark svg { width: 26px; height: 24px; }
+  .m-sm { fill: var(--sub-white); opacity: .62; } .m-big { fill: var(--sub-tile-lit); }
+  .band .t { padding-left: 14px; font-size: 22px; flex: 1; }
+  .band .x { width: 48px; height: 44px; display: grid; place-items: center; }
+
+  .body { flex: 1; min-height: 0; display: flex; }
+  .nav { width: 250px; flex: none; margin: 8px 0 8px 8px; background: var(--sub-panel); color: var(--sub-ink); overflow: hidden; position: relative; }
+  .node { height: 30px; display: flex; align-items: center; padding: 0 18px 0 12px; font-size: 13.5px; border-bottom: 1px solid var(--sub-panel-rule); }
+  .node.n2 { padding-left: 28px; }
+  .node.sel { background: var(--sub-tile); color: var(--sub-white); border-bottom-color: var(--sub-tile); }
+  .nav .scroll { position: absolute; right: 2px; top: 6px; width: 5px; height: 120px; background: var(--sub-thumb); }
+
+  .page { flex: 1; min-width: 0; margin: 8px 8px 8px 8px; background: var(--sub-pane); padding: 18px 26px 0 26px; position: relative; }
+  .page h2 { font-size: 28px; line-height: 1.1; margin-bottom: 18px; }
+  .grp { margin-bottom: 14px; }
+  .cap { font-size: 12px; color: var(--sub-text-muted); margin-bottom: 6px; }
+  .line { display: flex; align-items: center; gap: 14px; min-height: 32px; margin-bottom: 8px; }
+  .line .lbl { width: 150px; flex: none; font-size: 13.5px; }
+
+  /* fields: the key tab. Rest = gray tab, hover = lime, focus = wider green tab + 2px green foot (played once) */
+  .field { position: relative; height: 32px; background: var(--sub-field); border: 1px solid var(--sub-field-edge); color: var(--sub-ink); display: flex; align-items: center; padding-left: 16px; font-size: 13.5px; }
+  .field::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--sub-blade); }
+  .field.hover::before { background: var(--sub-tile-lit); }
+  .field.focus { border-color: var(--sub-field-edge); }
+  .field.focus::before { width: 6px; background: var(--sub-tile); }
+  .field.focus::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--sub-tile); }
+  .field .caret { display: inline-block; width: 1px; height: 16px; background: var(--sub-ink); margin-left: 1px; }
+  .combo { width: 260px; padding-right: 36px; }
+  .combo .arrow { position: absolute; right: 0; top: 0; bottom: 0; width: 28px; background: var(--sub-tab); color: var(--sub-white); display: grid; place-items: center; }
+  .combo.hover .arrow { background: var(--sub-tile); }
+  .w260 { width: 260px; } .w300 { width: 300px; }
+
+  .check { display: flex; align-items: center; gap: 10px; min-height: 28px; font-size: 13.5px; }
+  .box { width: 18px; height: 18px; flex: none; background: var(--sub-field); border: 1px solid var(--sub-field-edge); display: grid; place-items: center; color: var(--sub-white); }
+  .box.on { background: var(--sub-tile); border-color: var(--sub-tile); }
+  .box.on svg { width: 12px; height: 12px; }
+  .radio { width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--sub-field); border: 1px solid var(--sub-field-edge); display: grid; place-items: center; }
+  .radio.on i { width: 8px; height: 8px; border-radius: 50%; background: var(--sub-tile); }
+  .radios { display: flex; gap: 22px; }
+
+  .slider { position: relative; width: 260px; height: 24px; }
+  .slider .track { position: absolute; left: 0; right: 0; top: 10px; height: 4px; background: var(--sub-track); }
+  .slider .fill { position: absolute; left: 0; width: 58%; top: 10px; height: 4px; background: var(--sub-tile-lit); }
+  .slider .thumb { position: absolute; left: calc(58% - 6px); top: 2px; width: 12px; height: 20px; background: var(--sub-tile); outline: 2px solid var(--sub-white); }
+  .val { font-size: 13px; width: 28px; }
+
+  .btn { height: 32px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; background: var(--sub-tab); color: var(--sub-white); font-size: 13.5px; }
+  .btn.pri { background: var(--sub-tile); }
+  .orb { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--sub-white); flex: none;
+         background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.75) 0, rgba(255,255,255,0) 38%), var(--c, var(--sub-orb-a)); box-shadow: inset 0 -2px 3px rgba(0,0,0,.22); }
+  .orb.a { --c: var(--sub-orb-a); } .orb.b { --c: var(--sub-orb-b); }
+
+  .menu { position: absolute; left: 190px; top: 445px; width: 260px; background: var(--sub-panel); border: 1px solid var(--sub-panel-edge); padding-left: 6px; z-index: 5; }
+  .menu::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--sub-blade); }
+  .mi { height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 8px; font-size: 13.5px; color: var(--sub-ink); border-bottom: 1px solid var(--sub-panel-rule); }
+  .mi:last-child { border-bottom: 0; }
+  .mi.sel { background: var(--sub-tile); color: var(--sub-white); }
+
+  .foot { height: 52px; flex: none; display: flex; align-items: center; padding: 0 12px 0 16px; background: var(--sub-rail); gap: 8px; }
+  .foot .note { flex: 1; font-size: 12px; color: var(--sub-text-muted); }
+</style>
+</head>
+<body>
+<!--icons:begin-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-IconSearch" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6.6,1.6999999999999993 A4.9,4.9 0 1 0 6.6,11.5 A4.9,4.9 0 1 0 6.6,1.6999999999999993 Z M6.6,3.5999999999999996 A3,3 0 1 1 6.6,9.6 A3,3 0 1 1 6.6,3.5999999999999996 Z M9.8,11.2 L11.2,9.8 L15,13.6 L13.6,15 Z"/></symbol>
+<symbol id="i-IconClear" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3.2,2 L8,6.8 L12.8,2 L14,3.2 L9.2,8 L14,12.8 L12.8,14 L8,9.2 L3.2,14 L2,12.8 L6.8,8 L2,3.2 Z"/></symbol>
+<symbol id="i-IconFilter" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,2 H14.5 V3.7 L9.7,8.7 V14.2 L6.3,12.5 V8.7 L1.5,3.7 Z"/></symbol>
+<symbol id="i-IconFilterPresets" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3,1.5 H13 V14.5 L8,10.9 L3,14.5 Z"/></symbol>
+<symbol id="i-IconSort" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.5,1.5 L8,6 H5.6 V14.5 H3.4 V6 H1 Z M11.5,14.5 L15,10 H12.6 V1.5 H10.4 V10 H8 Z"/></symbol>
+<symbol id="i-IconDetailsView" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1,2 H15 V14 H1 Z M2.8,3.8 V12.2 H5.6 V3.8 Z M7.4,3.8 V12.2 H13.2 V3.8 Z"/></symbol>
+<symbol id="i-IconGridView" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,1.5 H7 V7 H1.5 Z M9,1.5 H14.5 V7 H9 Z M1.5,9 H7 V14.5 H1.5 Z M9,9 H14.5 V14.5 H9 Z"/></symbol>
+<symbol id="i-IconListView" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,2.5 H3.7 V4.7 H1.5 Z M5.5,2.5 H14.5 V4.7 H5.5 Z M1.5,6.9 H3.7 V9.1 H1.5 Z M5.5,6.9 H14.5 V9.1 H5.5 Z M1.5,11.3 H3.7 V13.5 H1.5 Z M5.5,11.3 H14.5 V13.5 H5.5 Z"/></symbol>
+<symbol id="i-IconGroup" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,2 H14.5 V4.8 H1.5 Z M3.5,6.6 H14.5 V9.4 H3.5 Z M5.5,11.2 H14.5 V14 H5.5 Z"/></symbol>
+<symbol id="i-IconViewSettings" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,3 H6.5 V4.6 H1.5 Z M11.5,3 H14.5 V4.6 H11.5 Z M7.2,1.6 H10.8 V6 H7.2 Z M1.5,7.2 H3.5 V8.8 H1.5 Z M8.5,7.2 H14.5 V8.8 H8.5 Z M4.2,5.8 H7.8 V10.2 H4.2 Z M1.5,11.4 H8.5 V13 H1.5 Z M13.5,11.4 H14.5 V13 H13.5 Z M9.2,10 H12.8 V14.4 H9.2 Z"/></symbol>
+<symbol id="i-IconNotifications" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2 C5.3,1.2 3.7,3.2 3.7,5.8 V8.5 L2,11 V12.2 H14 V11 L12.3,8.5 V5.8 C12.3,3.2 10.7,1.2 8,1.2 Z M6.2,13.1 H9.8 C9.8,14.2 9,15 8,15 C7,15 6.2,14.2 6.2,13.1 Z"/></symbol>
+<symbol id="i-IconMainMenu" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,1.5 H5.5 V6 H1.5 Z M6.5,1.5 H9.5 V14.5 H6.5 Z M10.5,1.5 H14.5 V6 H10.5 Z M1.5,7.5 H5.5 V14.5 H1.5 Z M10.5,7.5 H14.5 V14.5 H10.5 Z"/></symbol>
+<symbol id="i-IconLibrary" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.6,4 H11.4 C13.6,4 14.9,6.8 15,10.4 C15,12.3 14.2,13 13.2,13 C12.2,13 11.6,12.2 11,11.2 H5 C4.4,12.2 3.8,13 2.8,13 C1.8,13 1,12.3 1,10.4 C1.1,6.8 2.4,4 4.6,4 Z M4.1,6.4 V7.6 H3 V8.9 H4.1 V10.1 H5.4 V8.9 H6.5 V7.6 H5.4 V6.4 Z M10.2,6.9 H11.5 V8.2 H10.2 Z M12,8.6 H13.3 V9.9 H12 Z"/></symbol>
+<symbol id="i-IconStatistics" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,9 H4.5 V14.5 H1.5 Z M6.5,5 H9.5 V14.5 H6.5 Z M11.5,1.5 H14.5 V14.5 H11.5 Z"/></symbol>
+<symbol id="i-IconUpdate" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,2.2 A5.8,5.8 0 1 0 13.8,8 H11.9 A3.9,3.9 0 1 1 8,4.1 V6.4 L12.4,3.2 L8,0 Z"/></symbol>
+<symbol id="i-IconExplorer" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,3 H6.2 L7.8,4.8 H14.5 V13.5 H1.5 Z M3.1,6.4 V11.9 H12.9 V6.4 Z"/></symbol>
+<symbol id="i-IconRandom" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2,2 H14 V14 H2 Z M3.8,3.8 V12.2 H12.2 V3.8 Z M5,5 H7 V7 H5 Z M9,9 H11 V11 H9 Z M9,5 H11 V7 H9 Z M5,9 H7 V11 H5 Z"/></symbol>
+<symbol id="i-IconViewRandom" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2,2 H14 V14 H2 Z M3.8,3.8 V12.2 H12.2 V3.8 Z M5,5 H7 V7 H5 Z M9,9 H11 V11 H9 Z M9,5 H11 V7 H9 Z M5,9 H7 V11 H5 Z"/></symbol>
+<symbol id="i-IconWindowMinimize" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5,11.5 H13.5 V13.2 H2.5 Z"/></symbol>
+<symbol id="i-IconWindowMaximize" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5,2.5 H13.5 V13.5 H2.5 Z M4.2,4.2 V11.8 H11.8 V4.2 Z"/></symbol>
+<symbol id="i-IconWindowRestore" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5.5,1.8 H14.2 V10.5 H12.5 V3.5 H5.5 Z M1.8,5.5 H10.5 V14.2 H1.8 Z M3.5,7.2 V12.5 H8.8 V7.2 Z"/></symbol>
+<symbol id="i-IconWindowClose" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3.2,2 L8,6.8 L12.8,2 L14,3.2 L9.2,8 L14,12.8 L12.8,14 L8,9.2 L3.2,14 L2,12.8 L6.8,8 L2,3.2 Z"/></symbol>
+<symbol id="i-IconDropDown" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5,5 L8,10.5 L13.5,5 L12.1,3.6 L8,7.7 L3.9,3.6 Z"/></symbol>
+<symbol id="i-IconSubmenu" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5,2.5 L10.5,8 L5,13.5 L3.6,12.1 L7.7,8 L3.6,3.9 Z"/></symbol>
+<symbol id="i-IconCheck" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2,8.6 L3.6,7 L6.4,9.8 L12.4,3.4 L14,5 L6.4,13 Z"/></symbol>
+<symbol id="i-IconAdd" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7,2 H9 V7 H14 V9 H9 V14 H7 V9 H2 V7 H7 Z"/></symbol>
+<symbol id="i-IconEdit" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.4,1.5 L14.5,4.6 L5.6,13.5 L1.5,14.5 L2.5,10.4 Z M10.4,4.4 L4,10.8 L3.7,12.3 L5.2,12 L11.6,5.6 Z"/></symbol>
+<symbol id="i-IconRemove" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5.5,1.5 H10.5 V3 H14 V4.6 H2 V3 H5.5 Z M3.2,5.6 H12.8 V14.5 H3.2 Z M4.8,7.2 V12.9 H11.2 V7.2 Z"/></symbol>
+<symbol id="i-IconOptions" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.6,6.7 H4.4 V9.5 H1.6 Z M6.6,6.7 H9.4 V9.5 H6.6 Z M11.6,6.7 H14.4 V9.5 H11.6 Z"/></symbol>
+<symbol id="i-IconPlay" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3.5,1.8 L14,8 L3.5,14.2 Z"/></symbol>
+<symbol id="i-IconInfo" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2999999999999998 A6.7,6.7 0 1 0 8,14.7 A6.7,6.7 0 1 0 8,1.2999999999999998 Z M8,2.9000000000000004 A5.1,5.1 0 1 1 8,13.1 A5.1,5.1 0 1 1 8,2.9000000000000004 Z M7.1,7.1 H8.9 V11.7 H7.1 Z M7.1,4.5 H8.9 V6.1 H7.1 Z"/></symbol>
+<symbol id="i-IconDownload" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7,1.5 H9 V8 H11.7 L8,12.2 L4.3,8 H7 Z M2,13 H14 V14.6 H2 Z"/></symbol>
+<symbol id="i-IconBurst" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1 L9.6,6.4 L15,8 L9.6,9.6 L8,15 L6.4,9.6 L1,8 L6.4,6.4 Z"/></symbol>
+<symbol id="i-LocalDiscGeometry" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2000000000000002 A6.8,6.8 0 1 0 8,14.8 A6.8,6.8 0 1 0 8,1.2000000000000002 Z M8,3.4000000000000004 A4.6,4.6 0 1 1 8,12.6 A4.6,4.6 0 1 1 8,3.4000000000000004 Z M8,5.7 A2.3,2.3 0 1 0 8,10.3 A2.3,2.3 0 1 0 8,5.7 Z"/></symbol>
+<symbol id="i-LocalCloseRingGeometry" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1 A7,7 0 1 0 8,15 A7,7 0 1 0 8,1 Z M8,2.5 A5.5,5.5 0 1 1 8,13.5 A5.5,5.5 0 1 1 8,2.5 Z M5.2,4.4 L8,7.2 L10.8,4.4 L11.6,5.2 L8.8,8 L11.6,10.8 L10.8,11.6 L8,8.8 L5.2,11.6 L4.4,10.8 L7.2,8 L4.4,5.2 Z"/></symbol>
+<symbol id="i-LocalGlyphProgress" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2999999999999998 A6.7,6.7 0 1 0 8,14.7 A6.7,6.7 0 1 0 8,1.2999999999999998 Z M8,3 A5,5 0 1 1 8,13 A5,5 0 1 1 8,3 Z M7.2,4.7 H8.8 V7.6 L10.9,8.8 L10.1,10.2 L7.2,8.6 Z"/></symbol>
+<symbol id="i-LocalGlyphScores" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2 L9.9,5.6 L14.7,6 L11.1,9.1 L12.2,13.8 L8,11.3 L3.8,13.8 L4.9,9.1 L1.3,6 L6.1,5.6 Z"/></symbol>
+<symbol id="i-LocalGlyphAbout" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.9000000000000004 A3,3 0 1 0 8,7.9 A3,3 0 1 0 8,1.9000000000000004 Z M2.5,14.4 C2.5,10.8 5,9 8,9 C11,9 13.5,10.8 13.5,14.4 Z"/></symbol>
+<symbol id="i-LocalGlyphTags" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5,2 H8.3 L14.5,8.2 L8.2,14.5 L1.5,7.8 Z M4.6,3.6 A1.4,1.4 0 1 0 4.6,6.4 A1.4,1.4 0 1 0 4.6,3.6 Z"/></symbol>
+<symbol id="i-LocalGlyphLibrary" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8,1.2999999999999998 A6.7,6.7 0 1 0 8,14.7 A6.7,6.7 0 1 0 8,1.2999999999999998 Z M8,3.8 A4.2,4.2 0 1 1 8,12.2 A4.2,4.2 0 1 1 8,3.8 Z M8,6.4 A1.6,1.6 0 1 0 8,9.6 A1.6,1.6 0 1 0 8,6.4 Z"/></symbol>
+<symbol id="i-LocalGlyphLinks" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M9,1.5 H14.5 V7 H12.9 V4.6 L7.7,9.8 L6.2,8.3 L11.4,3.1 H9 Z M2,3.5 H7 V5.1 H3.6 V12.4 H10.9 V9 H12.5 V14 H2 Z"/></symbol>
+</defs></svg>
+    <!--icons:end-->
+
+<div class="win" data-part="settings-window">
+  <div class="band">
+    <div class="mark"><svg viewBox="0 0 24 22"><rect class="m-sm" x="1" y="1.6" width="5.5" height="9"/><rect class="m-sm" x="1" y="11.4" width="5.5" height="9"/><rect class="m-big" x="7.5" y="1.6" width="9" height="18.8"/><rect class="m-sm" x="17.5" y="1.6" width="5.5" height="9"/><rect class="m-sm" x="17.5" y="11.4" width="5.5" height="9"/></svg></div>
+    <div class="t head">Settings</div>
+    <div class="x"><svg class="ic"><use href="#i-IconWindowClose"/></svg></div>
+  </div>
+
+  <div class="body">
+    <div class="nav" data-part="settings-nav">
+      <div class="node">General</div>
+      <div class="node">Appearance</div>
+      <div class="node n2 sel">General</div>
+      <div class="node n2">Advanced</div>
+      <div class="node n2">Details View</div>
+      <div class="node n2">Grid View</div>
+      <div class="node n2">List View</div>
+      <div class="node n2">Layout</div>
+      <div class="node n2">Top panel</div>
+      <div class="node">Search</div>
+      <div class="node">Updating</div>
+      <div class="node">Metadata</div>
+      <div class="node">Sorting</div>
+      <div class="node">Scripts</div>
+      <div class="node">Auto Close Clients</div>
+      <div class="node">Import Exclusion List</div>
+      <div class="node">Backup</div>
+      <div class="node">For developers</div>
+      <i class="scroll"></i>
+    </div>
+
+    <div class="page" data-part="settings-content">
+      <h2 class="head">Appearance</h2>
+
+      <div class="grp">
+        <div class="cap">Library</div>
+        <div class="check"><span class="box on"><svg class="ic"><use href="#i-IconCheck"/></svg></span>Use game background image as window background</div>
+        <div class="check"><span class="box"></span>Show game icon next to the title</div>
+        <div class="check"><span class="box on"><svg class="ic"><use href="#i-IconCheck"/></svg></span>Fade out the banner</div>
+        <div class="line" style="margin-top:8px"><span class="lbl">Sidebar position</span><div class="radios"><div class="check"><span class="radio on"><i></i></span>Left</div><div class="check"><span class="radio"></span>Right</div></div></div>
+      </div>
+
+      <div class="grp">
+        <div class="line"><span class="btn pri">Check for updates</span><span class="btn">Reset to defaults</span></div>
+      </div>
+
+      <div class="grp">
+        <div class="cap">Theme</div>
+        <div class="line"><span class="lbl">Window title</span><div class="field w260 focus">Playnite<i class="caret"></i></div></div>
+        <div class="line"><span class="lbl">Font size</span><div class="slider"><i class="track"></i><i class="fill"></i><i class="thumb"></i></div><span class="val">14</span></div>
+        <div class="line"><span class="lbl">Font</span><div class="field combo">Segoe UI<span class="arrow"><svg class="ic"><use href="#i-IconDropDown"/></svg></span></div></div>
+        <div class="line"><span class="lbl">Desktop theme</span><div class="field combo hover">Subway360<span class="arrow"><svg class="ic"><use href="#i-IconDropDown"/></svg></span></div></div>
+      </div>
+
+      <div class="menu">
+        <div class="mi">Default</div>
+        <div class="mi sel">Subway360</div>
+        <div class="mi">Fluence</div>
+        <div class="mi">Skyglass 7</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot" data-part="settings-buttons">
+    <span class="note">* Requires restart to apply</span>
+    <span class="btn pri"><span class="orb a">A</span>Save</span>
+    <span class="btn"><span class="orb b">B</span>Cancel</span>
+  </div>
+</div>
+</body>
+</html>

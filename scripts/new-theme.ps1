@@ -215,6 +215,7 @@ $sharedBlock = $sharedLines -join "`n"
     <sys:Double x:Key="GridDetailsPaneWidth">300</sys:Double>
     <!-- Game page metadata pane: Left, Center / Stretch (full-width divider-free 3/2/1-col item grid above content), or Right. ThemeModifier edits it. -->
     <HorizontalAlignment x:Key="GameDetailsPanePosition">Right</HorizontalAlignment>
+    <sys:Boolean x:Key="ShowGameActivity">True</sys:Boolean>
 
     <!-- Shape (Playnite keys). ControlCornerRadius is the medium step of the radius scale. -->
     <Thickness x:Key="PopupBorderThickness">1</Thickness>
@@ -301,7 +302,7 @@ Which $DesignSystem token plays each key (Playnite palette first, then shared ke
 
 ## ThemeModifier
 
-Keep the ThemeModifier Edit constants list focused on main backgrounds, button fills and text, selection, and inputs. Include existing sidebar and panel surface brushes through the shared catalog. When panels share a brush or are transparent, use the existing background control. Keep the existing layout controls. Use the shared opt-ins in scripts/data/theme-keys.json and let the build generate thememodifier.yaml. Hover, pressed, and decorative colors stay in the theme. The accent picker lives in the Editor tab.
+ThemeModifier's Edit constants list puts configuration and sizing sections first (``Game page``, ``Spacing``), followed right after by ``Colors`` (auto-generated from ``scripts/data/theme-keys.json`` with layout-aware labels, or a ``# custom`` ``src/thememodifier.yaml`` in the same order). Identify the theme's main color families (backgrounds, top bar/sidebar chrome, accent/selection, Play/Start buttons) and wire every shade, glossy gradient, and sibling surface in each family to its single master ``{DynamicResource ...Brush}`` via translucent ``#AARRGGBB`` black/white overlays so editing one color shifts all its shades live without hiding any distinct visible zone. Keep ``PopupBackgroundBrush``, ``TooltipBackgroundBrush``, and light-theme controls opaque, and bind ``WindowArtSwatch`` / ``PageRoot`` fade stops to opaque ``WindowBackgourndBrush``.
 
 ## Component spacing (``src/Common.xaml``)
 

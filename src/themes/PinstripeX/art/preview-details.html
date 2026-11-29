@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Pinstripe X — Details Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 13px;
+    color: var(--aqua-ink);
+    background: var(--aqua-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Reusable Aqua Material Helpers (WPF-feasible: mask-image + linear-gradients only) */
+  .pinstripe-surface {
+    position: relative;
+    background: var(--aqua-pinstripe-base);
+  }
+  .pinstripe-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--aqua-pinstripe-stripe);
+    opacity: 0.78;
+    -webkit-mask-image: url('../src/Images/fx/pinstripe-h.png');
+    -webkit-mask-repeat: repeat;
+    -webkit-mask-size: 64px 64px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .gel-sheen {
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    background: var(--aqua-white);
+    opacity: 0.70;
+    -webkit-mask-image: url('../src/Images/fx/gel-sheen.png');
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  /* Main App Shell: 44px Left Dock Rail + Right Workspace */
+  .app {
+    display: flex;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+  }
+
+  /* 44px Aqua Blue Swirl + Frosted Glass Dock Rail */
+  .sidebar {
+    position: relative;
+    width: 44px;
+    height: 720px;
+    flex-shrink: 0;
+    background: linear-gradient(165deg, var(--aqua-dock-swirl-deep) 0%, var(--aqua-dock-swirl-mid) 46%, var(--aqua-dock-swirl-deep) 100%);
+    border-right: 1px solid var(--aqua-blue-rim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+  }
+  .sidebar-swirl {
+    position: absolute;
+    inset: 0;
+    background: var(--aqua-dock-swirl-light);
+    opacity: 0.65;
+    -webkit-mask-image: url('../src/Images/fx/aqua-swirl-rail.png');
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+  /* Translucent frosted white glass Dock rim */
+  .sidebar-glass-rim {
+    position: absolute;
+    inset: 0 1px 0 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.42);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.14) 100%);
+    pointer-events: none;
+  }
+
+  /* Main Menu Button (PART_ElemMainMenu): Aqua Gel Droplet Medallion */
+  .main-menu-btn {
+    position: relative;
+    z-index: 2;
+    width: 44px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  }
+  .droplet-medallion {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, var(--aqua-blue-core) 48%, #2E7CE2 74%, var(--aqua-blue-caustic) 100%);
+    border: 1px solid var(--aqua-blue-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 2px rgba(255, 255, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .droplet-medallion::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    right: 4px;
+    height: 11px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.12) 100%);
+  }
+
+  .rail-items {
+    position: relative;
+    z-index: 2;
+    width: 44px;
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+  .rail-item {
+    position: relative;
+    width: 44px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--aqua-white);
+  }
+  .rail-item-plate {
+    position: relative;
+    width: 34px;
+    height: 32px;
+    border-radius: var(--aqua-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rail-item.active .rail-item-plate {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.22) 50%, rgba(164, 228, 255, 0.34) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .rail-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 3px;
+    height: 22px;
+    border-radius: 0 2px 2px 0;
+    background: var(--aqua-blue-caustic);
+  }
+  .rail-item.dim { opacity: 0.84; }
+
+  .rail-foot {
+    position: relative;
+    z-index: 2;
+    padding-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .dock-pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--aqua-blue-caustic);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+  .dock-bar {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  /* Right Main Workspace */
+  .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 720px;
+  }
+
+  /* 50px Horizontal Pinstripe Finder Top Panel */
+  .top-panel {
+    position: relative;
+    height: 50px;
+    width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    border-bottom: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+    z-index: 5;
+  }
+  .top-panel-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(0, 0, 0, 0.05) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .top-panel > :not(.top-panel-sheen) { position: relative; z-index: 2; }
+
+  /* Pill Search Box (PART_TextMainSearch): 244x32 classic recessed Aqua search */
+  .search-box {
+    width: 244px;
+    height: 32px;
+    border-radius: var(--aqua-radius-md);
+    background: var(--aqua-canvas);
+    border: 1px solid var(--aqua-border-strong);
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.12), 0 1px 0 var(--aqua-bevel-light);
+    display: flex;
+    align-items: center;
+    padding: 0 8px 0 10px;
+    gap: 7px;
+  }
+  .search-icon {
+    width: 15px;
+    height: 15px;
+    color: var(--aqua-blue-core);
+    flex-shrink: 0;
+  }
+  .search-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--aqua-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .search-clear {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: var(--aqua-border-subtle);
+    color: var(--aqua-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  /* Glossy Silver-White Gel Toolbar Buttons (32px height) */
+  .tb-btn {
+    position: relative;
+    width: 34px;
+    height: 32px;
+    border-radius: var(--aqua-radius-md);
+    background: linear-gradient(180deg, var(--aqua-chrome-top) 0%, #ECEFF3 46%, #DCE0E7 50%, #E8ECF2 78%, var(--aqua-white) 100%);
+    border: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light), 0 1px 0 rgba(255, 255, 255, 0.72);
+    color: var(--aqua-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tb-btn.active {
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, #3A7CE0 44%, var(--aqua-blue-core) 50%, #2B74D9 74%, #65B8F6 100%);
+    border-color: var(--aqua-blue-rim);
+    color: var(--aqua-white);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+  .tb-btn svg { width: 16px; height: 16px; position: relative; z-index: 2; }
+
+  /* Filter Toggle active mark: 8x8 Traffic-Light Red Gel Dot (NO text) */
+  .filter-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #E85C4E 0%, var(--aqua-tl-red) 55%, var(--aqua-tl-red-caustic) 100%);
+    border: 1px solid var(--aqua-tl-red-rim);
+    z-index: 3;
+  }
+
+  /* PART_PanelMainItems: Sorting first, then group, view settings, icon-only view switches */
+  .main-items {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+  }
+  .tb-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--aqua-border-subtle);
+    box-shadow: 1px 0 0 var(--aqua-bevel-light);
+    margin: 0 2px;
+  }
+
+  .top-spacer { flex: 1; }
+
+  /* Top Bar ProgressCapsule (204x32): recessed Aqua pill with 8-spoke spinner + candy-stripe foot */
+  .progress-capsule {
+    position: relative;
+    width: 204px;
+    height: 32px;
+    border-radius: var(--aqua-radius-md);
+    background: var(--aqua-canvas);
+    border: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.10), 0 1px 0 var(--aqua-bevel-light);
+    display: flex;
+    align-items: center;
+    padding: 0 5px 3px 8px;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .aqua-spinner {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+  .progress-text {
+    flex: 1;
+    font-size: 11px;
+    color: var(--aqua-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .progress-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--aqua-blue-link);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .progress-cancel {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #DFE3EA 100%);
+    border: 1px solid var(--aqua-border);
+    color: var(--aqua-ink-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .progress-foot-track {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 2px;
+    height: 3px;
+    border-radius: 1.5px;
+    background: var(--aqua-track-bg);
+    overflow: hidden;
+  }
+  .progress-foot-fill {
+    position: relative;
+    width: 58%;
+    height: 100%;
+    border-radius: 1.5px;
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, var(--aqua-blue-core) 55%, var(--aqua-blue-caustic) 100%);
+  }
+  .progress-foot-stripes {
+    position: absolute;
+    inset: 0;
+    background: var(--aqua-white);
+    opacity: 0.45;
+    -webkit-mask-image: url('../src/Images/fx/candy-stripes.png');
+    -webkit-mask-repeat: repeat-x;
+    -webkit-mask-size: 32px 16px;
+  }
+
+  /* Notifications button */
+  .notif-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--aqua-tl-red);
+    border: 1px solid var(--aqua-white);
+    z-index: 3;
+  }
+
+  /* Traffic-Light Window Controls (right side of main window, Windows order: min, max, close) */
+  .window-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    margin-left: 4px;
+    border-left: 1px solid var(--aqua-border-subtle);
+    box-shadow: inset 1px 0 0 var(--aqua-bevel-light);
+    height: 24px;
+  }
+  .tl-orb {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tl-orb::before {
+    content: "";
+    position: absolute;
+    top: 1.5px;
+    left: 3px;
+    right: 3px;
+    height: 4.5px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.12) 100%);
+  }
+  .tl-amber {
+    background: linear-gradient(180deg, #D48414 0%, var(--aqua-tl-amber) 46%, #F6C545 76%, var(--aqua-tl-amber-caustic) 100%);
+    border: 1px solid var(--aqua-tl-amber-rim);
+  }
+  .tl-green {
+    background: linear-gradient(180deg, #3B9B2A 0%, var(--aqua-tl-green) 46%, #84D854 76%, var(--aqua-tl-green-caustic) 100%);
+    border: 1px solid var(--aqua-tl-green-rim);
+  }
+  .tl-red {
+    background: linear-gradient(180deg, #C9382B 0%, var(--aqua-tl-red) 46%, #EE6A5C 76%, var(--aqua-tl-red-caustic) 100%);
+    border: 1px solid var(--aqua-tl-red-rim);
+  }
+
+  /* Main Split Body: Source List Game List + Pure White Finder Game Overview */
+  .body-split {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    height: 670px;
+  }
+
+  /* Left Game List (Finder Ice-Blue Source List) */
+  .game-list {
+    position: relative;
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--aqua-source-list);
+    border-right: 1px solid var(--aqua-border-subtle);
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+  .game-list-items {
+    flex: 1;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .list-section-hdr {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--aqua-ink-secondary);
+    padding: 4px 8px 5px;
+    letter-spacing: 0.02em;
+  }
+  .game-row {
+    position: relative;
+    height: 34px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 8px;
+    color: var(--aqua-ink);
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .game-row.alt { background: rgba(255, 255, 255, 0.36); }
+  .game-row.hover {
+    background: var(--aqua-blue-wash);
+    border: 1px solid var(--aqua-blue-chip-rim);
+    padding: 0 7px;
+  }
+  .game-row.selected {
+    background: linear-gradient(180deg, #5A9BF0 0%, #3170D4 46%, var(--aqua-blue-core) 52%, #367AE0 100%);
+    border: 1px solid var(--aqua-blue-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    color: var(--aqua-white);
+    font-weight: 600;
+    padding: 0 7px;
+  }
+  /* Distinct Running Game Row: Aqua Emerald Jewel */
+  .game-row.running {
+    background: linear-gradient(90deg, rgba(30, 126, 38, 0.14) 0%, rgba(148, 242, 106, 0.18) 100%);
+    border: 1.5px solid var(--aqua-emerald-run);
+    padding: 0 7px;
+    font-weight: 600;
+    color: #104916;
+  }
+  .row-ico {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .row-name {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row-hover-play {
+    width: 14px;
+    height: 14px;
+    color: var(--aqua-blue-core);
+    flex-shrink: 0;
+  }
+  .run-droplets {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .run-drop {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--aqua-emerald-caustic) 0%, var(--aqua-emerald-run) 100%);
+    border: 1px solid var(--aqua-tl-green-rim);
+  }
+  .run-drop.mid { width: 7px; height: 7px; }
+
+  /* Classic Aqua Blue Gel Vertical Scrollbar */
+  .aqua-scrollbar {
+    width: 15px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #DCE0E8 0%, #F2F4F7 40%, #FAFBFD 100%);
+    border-left: 1px solid var(--aqua-border-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .sb-track {
+    flex: 1;
+    width: 11px;
+    position: relative;
+    margin: 2px 0;
+  }
+  .sb-thumb {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #89C3FA 0%, #387CE0 40%, var(--aqua-blue-core) 56%, #7DC7F9 86%, var(--aqua-blue-caustic) 100%);
+    border: 1px solid var(--aqua-blue-rim);
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.72);
+  }
+  .sb-arrow {
+    width: 13px;
+    height: 14px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #DDE1E8 100%);
+    border: 1px solid var(--aqua-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--aqua-ink-secondary);
+  }
+
+  /* Game Page (Pure White Finder Canvas) */
+  .game-page {
+    flex: 1;
+    min-width: 0;
+    background: var(--aqua-canvas);
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+  .game-page-scroll {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Hero Banner (200px tall atmospheric alpine-ocean spire + seamless white dissolve) */
+  .hero-banner {
+    position: relative;
+    height: 204px;
+    width: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 68% 72% at 74% 34%, rgba(164, 228, 255, 0.85) 0%, rgba(74, 144, 226, 0.25) 48%, transparent 74%),
+      radial-gradient(ellipse 55% 60% at 24% 25%, rgba(255, 241, 206, 0.58) 0%, transparent 68%),
+      linear-gradient(155deg, #17366E 0%, #2B5EA8 38%, #4F8DD4 72%, #A6D7F7 100%);
+  }
+  .hero-silhouette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-top-bevel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+  }
+  .hero-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 112px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.68) 54%, var(--aqua-canvas) 100%);
+  }
+
+  /* Game Header overlapping banner bottom */
+  .game-content {
+    position: relative;
+    margin-top: -64px;
+    padding: 0 24px 18px;
+  }
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .title-cluster {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .game-app-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    background: linear-gradient(150deg, #56A0F2 0%, #1C50A8 56%, #8BD8FF 100%);
+    border: 1.5px solid var(--aqua-blue-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 5px rgba(20, 72, 154, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .game-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--aqua-ink);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  /* Action Buttons: HERO FOCAL PIECE — Play Button staged in luminous HOVERED end state */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .play-btn {
+    position: relative;
+    height: 40px;
+    min-width: 136px;
+    padding: 0 24px;
+    border-radius: var(--aqua-radius-md);
+    background: linear-gradient(180deg, #82BEFB 0%, #2D6FD6 44%, var(--aqua-blue-hover) 50%, #2B7AE0 74%, var(--aqua-blue-caustic) 100%);
+    border: 1px solid var(--aqua-blue-rim);
+    /* Mac OS X Aqua luminous outer focus/hover ring */
+    box-shadow:
+      0 0 0 3px rgba(92, 160, 238, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -2px 6px rgba(164, 228, 255, 0.72);
+    color: var(--aqua-white);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .play-btn span, .play-btn svg { position: relative; z-index: 2; }
+
+  /* Equal 40x40 Glossy Silver-White Gel Icon-Only More & Edit Buttons */
+  .sec-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--aqua-radius-md);
+    background: linear-gradient(180deg, var(--aqua-chrome-top) 0%, #ECEFF3 46%, #DCE0E7 50%, #E8ECF2 78%, var(--aqua-white) 100%);
+    border: 1px solid var(--aqua-border);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light), 0 1px 0 rgba(255, 255, 255, 0.8);
+    color: var(--aqua-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .sec-btn svg { width: 17px; height: 17px; position: relative; z-index: 2; }
+
+  /* Responsive Content Columns: Main Left (Screenshots + Description) + Metadata Right (300px usable) */
+  .page-columns {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+  }
+  .main-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .sec-heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--aqua-ink);
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--aqua-border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .heading-bead {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, var(--aqua-blue-core) 60%, var(--aqua-blue-caustic) 100%);
+    border: 1px solid var(--aqua-blue-rim);
+  }
+  .shots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .shot-card {
+    position: relative;
+    height: 92px;
+    border-radius: 8px;
+    border: 1px solid var(--aqua-border);
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+  .shot-1 { background: linear-gradient(145deg, #1F4E94 0%, #4E93DC 52%, #C9ECFF 100%); }
+  .shot-2 { background: linear-gradient(145deg, #27586B 0%, #4DA6A9 50%, #D9F7EA 100%); }
+  .shot-3 { background: linear-gradient(145deg, #334A7E 0%, #6D88C4 52%, #E5EEFF 100%); }
+  .shot-gloss {
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 34%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  .desc-body p {
+    font-size: 13px;
+    line-height: 1.56;
+    color: var(--aqua-ink);
+    margin-bottom: 10px;
+  }
+  .desc-body p:last-child { margin-bottom: 0; color: var(--aqua-ink-secondary); }
+
+  /* Right Metadata Pane: Get Info Pinstripe Inspector Card (300px usable inner width) */
+  .metadata-card {
+    width: 328px;
+    flex-shrink: 0;
+    border-radius: var(--aqua-radius-lg);
+    border: 1px solid var(--aqua-border-subtle);
+    box-shadow: inset 0 1px 0 var(--aqua-bevel-light);
+    overflow: hidden;
+  }
+  .inspector-cap {
+    position: relative;
+    z-index: 2;
+    height: 26px;
+    padding: 0 12px;
+    background: linear-gradient(180deg, var(--aqua-white) 0%, #E7EBF0 54%, #DCE1E8 100%);
+    border-bottom: 1px solid var(--aqua-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .inspector-cap-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--aqua-ink-secondary);
+  }
+  .inspector-pips {
+    display: flex;
+    gap: 4px;
+  }
+  .mini-pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+  }
+  .meta-body {
+    position: relative;
+    z-index: 2;
+    width: 326px;
+    padding: 11px 13px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .meta-row {
+    display: grid;
+    grid-template-columns: 98px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .meta-label {
+    color: var(--aqua-ink-secondary);
+    font-weight: 600;
+  }
+  .meta-val {
+    color: var(--aqua-ink);
+  }
+  .meta-val.accent {
+    color: var(--aqua-blue-link);
+    font-weight: 600;
+  }
+  .meta-divider {
+    height: 1px;
+    background: var(--aqua-border-subtle);
+    box-shadow: 0 1px 0 var(--aqua-bevel-light);
+    margin: 7px 0;
+    position: relative;
+  }
+  .meta-divider::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -2.5px;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, var(--aqua-blue-core) 60%, var(--aqua-blue-caustic) 100%);
+    border: 0.75px solid var(--aqua-blue-rim);
+  }
+
+  /* Recessed Aqua Score Pills with Glossy Rating Jewels */
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 8px 1px 5px;
+    border-radius: var(--aqua-radius-md);
+    background: var(--aqua-canvas);
+    border: 1px solid var(--aqua-border-subtle);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.08);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--aqua-ink);
+  }
+  .score-jewel {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+  }
+  .score-jewel.pos {
+    background: linear-gradient(180deg, var(--aqua-emerald-caustic) 0%, var(--aqua-emerald-run) 100%);
+    border: 1px solid var(--aqua-tl-green-rim);
+  }
+  .score-jewel.mix {
+    background: linear-gradient(180deg, var(--aqua-tl-amber-caustic) 0%, var(--aqua-tl-amber) 100%);
+    border: 1px solid var(--aqua-tl-amber-rim);
+  }
+
+  /* Finder Color Label Gel Chips */
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .chip {
+    position: relative;
+    padding: 2px 9px;
+    border-radius: var(--aqua-radius-md);
+    background: linear-gradient(180deg, #F5FAFF 0%, var(--aqua-blue-chip) 52%, #DCEBFA 100%);
+    border: 1px solid var(--aqua-blue-chip-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: var(--aqua-blue-link);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .chip.hovered {
+    background: linear-gradient(180deg, var(--aqua-blue-cap) 0%, var(--aqua-blue-core) 52%, #5AAEF4 100%);
+    border-color: var(--aqua-blue-rim);
+    color: var(--aqua-white);
+  }
+  .meta-link {
+    color: var(--aqua-blue-link);
+    text-decoration: underline;
+    font-weight: 600;
+    margin-right: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 44px Left Aqua Blue Swirl + Frosted Glass Dock Rail -->
+  <aside class="sidebar" data-part="sidebar">
+    <div class="sidebar-swirl"></div>
+    <div class="sidebar-glass-rim"></div>
+
+    <!-- Custom Main Menu Mark: Aqua Gel Droplet Medallion -->
+    <div class="main-menu-btn" data-part="PART_ElemMainMenu" title="Main Menu">
+        <svg data-mm="1" viewBox="0 0 32 32" width="30" height="30" fill="none"><defs><linearGradient id="mm-PinstripeX-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D6EA"/></linearGradient></defs><g transform="translate(15 19) rotate(-22)"><path d="M 11.7,-5.2 L 13.7,-10.5 L 15.4,-10 L 14.1,-4.4 Z" fill="#2261C9"/><path d="M -13.5,-2.5 C -9.5,10.5 7.5,13 13.5,-6.8 C 7.5,3.8 -9,-0.5 -13.5,-2.5 Z" fill="url(#mm-PinstripeX-p)" stroke="#14489A" stroke-width=".8" stroke-linejoin="round"/><path d="M -10.5,-0.6 C -6,3.4 4,4 10.8,-4.2" stroke="#fff" stroke-width="2.4" opacity="0.85" stroke-linecap="round"/></g></svg>
+      </div>
+
+    <div class="rail-items">
+      <div class="rail-item active">
+        <div class="rail-item-plate">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="5" height="5" rx="1.4" fill="currentColor"/>
+            <rect x="9" y="2" width="5" height="5" rx="1.4" fill="currentColor"/>
+            <rect x="2" y="9" width="5" height="5" rx="1.4" fill="currentColor"/>
+            <rect x="9" y="9" width="5" height="5" rx="1.4" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+      <div class="rail-item dim">
+        <div class="rail-item-plate">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2.5" y="8.5" width="2.6" height="5.5" rx="1" fill="currentColor"/>
+            <rect x="6.7" y="4.5" width="2.6" height="9.5" rx="1" fill="currentColor"/>
+            <rect x="10.9" y="2" width="2.6" height="12" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+      <div class="rail-item dim">
+        <div class="rail-item-plate">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 4.8V8.2L10.4 9.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="rail-item dim">
+        <div class="rail-item-plate">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 2.2L9.7 5.8L13.7 6.3L10.8 9L11.5 13L8 11.1L4.5 13L5.2 9L2.3 6.3L6.3 5.8L8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="rail-foot">
+      <div class="dock-pip"></div>
+      <div class="dock-bar"></div>
+    </div>
+  </aside>
+
+  <!-- Right Main Workspace -->
+  <div class="workspace">
+    <!-- 50px Horizontal Pinstripe Finder Top Panel -->
+    <header class="top-panel pinstripe-surface" data-part="top-panel">
+      <div class="top-panel-sheen"></div>
+
+      <!-- 1. Search (PART_TextMainSearch) -->
+      <div class="search-box" data-part="PART_TextMainSearch">
+        <svg class="search-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span class="search-text">Search games...</span>
+        <span class="search-clear">×</span>
+      </div>
+
+      <!-- 2. Filter Toggle (PART_ToggleFilter) with 8x8 Traffic-Light Red Gel Dot -->
+      <div class="tb-btn" data-part="PART_ToggleFilter" title="Filter">
+        <span class="filter-dot"></span>
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M2.2 3.2H13.8L9.5 8.2V12.8L6.5 11.4V8.2L2.2 3.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- 3. Sorting first + Group + View Settings + Icon-Only View Switches (PART_PanelMainItems) -->
+      <div class="main-items" data-part="PART_PanelMainItems">
+        <div class="tb-btn" title="Sort">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M5 3V13M5 13L2.8 10.6M5 13L7.2 10.6M11 13V3M11 3L8.8 5.4M11 3L13.2 5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="tb-btn" title="Group">
+          <svg viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2.5" width="12" height="3.2" rx="1" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="2" y="7.2" width="8.5" height="2.4" rx="0.8" fill="currentColor"/>
+            <rect x="2" y="11.2" width="10.5" height="2.4" rx="0.8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="tb-btn" title="View Settings">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="5.5" cy="4.5" r="1.6" fill="currentColor"/>
+            <circle cx="10.5" cy="8" r="1.6" fill="currentColor"/>
+            <circle cx="7" cy="11.5" r="1.6" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="tb-sep"></div>
+        <!-- Details View (Active Aqua Blue Gel) -->
+        <div class="tb-btn active" title="Details View">
+          <div class="gel-sheen"></div>
+          <svg viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2.5" width="4" height="11" rx="1" fill="currentColor"/>
+            <rect x="7.5" y="2.5" width="6.5" height="5" rx="1" fill="currentColor" opacity="0.9"/>
+            <rect x="7.5" y="9" width="6.5" height="4.5" rx="1" fill="currentColor" opacity="0.72"/>
+          </svg>
+        </div>
+        <!-- Grid View -->
+        <div class="tb-btn" title="Grid View">
+          <svg viewBox="0 0 16 16" fill="none">
+            <rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="9" y="2.2" width="4.8" height="4.8" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="2.2" y="9" width="4.8" height="4.8" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="9" y="9" width="4.8" height="4.8" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <!-- List View -->
+        <div class="tb-btn" title="List View">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M2.5 4H13.5M2.5 8H13.5M2.5 12H13.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="top-spacer"></div>
+
+      <!-- Top Bar ProgressCapsule (204x32) -->
+      <div class="progress-capsule">
+        <svg class="aqua-spinner" viewBox="0 0 16 16" fill="none">
+          <line x1="8" y1="1.5" x2="8" y2="4.5" stroke="#2261C9" stroke-width="1.7" stroke-linecap="round"/>
+          <line x1="12.6" y1="3.4" x2="10.5" y2="5.5" stroke="#2261C9" stroke-width="1.7" stroke-linecap="round" opacity="0.82"/>
+          <line x1="14.5" y1="8" x2="11.5" y2="8" stroke="#2261C9" stroke-width="1.7" stroke-linecap="round" opacity="0.65"/>
+          <line x1="12.6" y1="12.6" x2="10.5" y2="10.5" stroke="#2261C9" stroke-width="1.7" stroke-linecap="round" opacity="0.48"/>
+          <line x1="8" y1="14.5" x2="8" y2="11.5" stroke="#2261C9" stroke-width="1.7" stroke-linecap="round" opacity="0.34"/>
+          <line x1="3.4" y1="12.6" x2="5.5" y2="10.5" stroke="#2261C9" stroke-width="1.7" stroke-linecap="round" opacity="0.24"/>
+          <line x1="1.5" y1="8" x2="4.5" y2="8" stroke="#2261C9" stroke-width="1.7" stroke-linecap="round" opacity="0.16"/>
+          <line x1="3.4" y1="3.4" x2="5.5" y2="5.5" stroke="#2261C9" stroke-width="1.7" stroke-linecap="round" opacity="0.92"/>
+        </svg>
+        <span class="progress-text">Downloading metadata...</span>
+        <span class="progress-count">4/12</span>
+        <span class="progress-cancel">
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
+            <path d="M2.5 2.5L7.5 7.5M7.5 2.5L2.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="progress-foot-track">
+          <div class="progress-foot-fill">
+            <div class="progress-foot-stripes"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications (PART_ToggleNotifications) -->
+      <div class="tb-btn" data-part="PART_ToggleNotifications" title="Notifications">
+        <span class="notif-badge"></span>
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M8 2.2C5.6 2.2 4 4 4 6.4V9.6L2.6 11.4H13.4L12 9.6V6.4C12 4 10.4 2.2 8 2.2Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+          <path d="M6.4 12.6C6.8 13.4 7.3 13.8 8 13.8C8.7 13.8 9.2 13.4 9.6 12.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- Window Controls: Classic Glossy Traffic-Light Gel Jewels -->
+      <div class="window-controls">
+        <span class="tl-orb tl-amber" title="Minimize"></span>
+        <span class="tl-orb tl-green" title="Maximize"></span>
+        <span class="tl-orb tl-red" title="Close"></span>
+      </div>
+    </header>
+
+    <!-- Main Split: Source List Game List + Game Details Overview -->
+    <div class="body-split">
+      <!-- Left Game List (data-part="game-list") -->
+      <section class="game-list" data-part="game-list">
+        <div class="game-list-items">
+          <div class="list-section-hdr">Installed Library (12)</div>
+
+          <div class="game-row selected">
+            <span class="row-ico" style="background:linear-gradient(145deg,#5AA6F5,#1E54B2);"></span>
+            <span class="row-name">Cobalt Spire</span>
+          </div>
+
+          <div class="game-row running">
+            <span class="row-ico" style="background:linear-gradient(145deg,#48B986,#1B6E52);"></span>
+            <span class="row-name">Tidepool Odyssey</span>
+            <span class="run-droplets" title="Running">
+              <span class="run-drop"></span>
+              <span class="run-drop mid"></span>
+              <span class="run-drop"></span>
+            </span>
+          </div>
+
+          <div class="game-row hover">
+            <span class="row-ico" style="background:linear-gradient(145deg,#667BD4,#323E82);"></span>
+            <span class="row-name">Deimos Station</span>
+            <svg class="row-hover-play" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M4.5 3L13 8L4.5 13V3Z"/>
+            </svg>
+          </div>
+
+          <div class="game-row alt">
+            <span class="row-ico" style="background:linear-gradient(145deg,#76C4E8,#2E78A6);"></span>
+            <span class="row-name">Glacier Drift</span>
+          </div>
+          <div class="game-row">
+            <span class="row-ico" style="background:linear-gradient(145deg,#F0A756,#B2571C);"></span>
+            <span class="row-name">Solstice Harbor</span>
+          </div>
+          <div class="game-row alt">
+            <span class="row-ico" style="background:linear-gradient(145deg,#8E7CE8,#48389A);"></span>
+            <span class="row-name">Meridian Relay</span>
+          </div>
+          <div class="game-row">
+            <span class="row-ico" style="background:linear-gradient(145deg,#5BB8C9,#25687A);"></span>
+            <span class="row-name">Harborlight</span>
+          </div>
+          <div class="game-row alt">
+            <span class="row-ico" style="background:linear-gradient(145deg,#3C87D4,#173E78);"></span>
+            <span class="row-name">Pelagic</span>
+          </div>
+          <div class="game-row">
+            <span class="row-ico" style="background:linear-gradient(145deg,#E07268,#91302A);"></span>
+            <span class="row-name">Cinder &amp; Glass</span>
+          </div>
+          <div class="game-row alt">
+            <span class="row-ico" style="background:linear-gradient(145deg,#64B85E,#27752C);"></span>
+            <span class="row-name">Starward Isles</span>
+          </div>
+          <div class="game-row">
+            <span class="row-ico" style="background:linear-gradient(145deg,#7A9BE8,#3254A8);"></span>
+            <span class="row-name">Bluebell Circuit</span>
+          </div>
+          <div class="game-row alt">
+            <span class="row-ico" style="background:linear-gradient(145deg,#94A6BE,#4D5E75);"></span>
+            <span class="row-name">Northern Crossing</span>
+          </div>
+        </div>
+
+        <!-- Classic Aqua Blue Gel Scrollbar -->
+        <div class="aqua-scrollbar">
+          <div class="sb-track">
+            <div class="sb-thumb" style="top:14px;height:142px;"></div>
+          </div>
+          <div class="sb-arrow">
+            <svg width="7" height="7" viewBox="0 0 8 8"><path d="M4 1.5L7 6H1L4 1.5Z" fill="currentColor"/></svg>
+          </div>
+          <div class="sb-arrow" style="margin-top:1px;">
+            <svg width="7" height="7" viewBox="0 0 8 8"><path d="M4 6.5L1 2H7L4 6.5Z" fill="currentColor"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Game Details Overview (data-part="game-page") -->
+      <main class="game-page" data-part="game-page">
+        <div class="game-page-scroll">
+          <!-- Hero Banner -->
+          <div class="hero-banner">
+            <svg class="hero-silhouette" viewBox="0 0 980 204" preserveAspectRatio="none">
+              <path d="M0 155 Q170 96 340 128 T680 104 T980 132 L980 204 L0 204 Z" fill="rgba(22,60,122,0.34)"/>
+              <path d="M0 176 Q220 124 440 148 T840 122 L980 144 L980 204 L0 204 Z" fill="rgba(255,255,255,0.22)"/>
+              <polygon points="724,38 744,126 704,126" fill="rgba(255,255,255,0.22)"/>
+              <polygon points="758,64 774,132 742,132" fill="rgba(164,228,255,0.26)"/>
+            </svg>
+            <div class="hero-top-bevel"></div>
+            <div class="hero-fade"></div>
+          </div>
+
+          <div class="game-content">
+            <!-- Header: Icon + Title + Hero Aqua Play Pill (hovered state) + Equal 40x40 More/Edit -->
+            <div class="game-header">
+              <div class="title-cluster">
+                <div class="game-app-icon">
+                  <div class="gel-sheen"></div>
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="position:relative;z-index:2;">
+                    <path d="M12 2.5L19 19.5H5L12 2.5Z" fill="#FFFFFF" opacity="0.92"/>
+                    <path d="M12 7.5L15.6 17H8.4L12 7.5Z" fill="#2261C9"/>
+                  </svg>
+                </div>
+                <h1 class="game-title">Cobalt Spire</h1>
+              </div>
+
+              <div class="actions">
+                <button class="play-btn" type="button">
+                  <div class="gel-sheen"></div>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M4 2.6L13.6 8L4 13.4V2.6Z"/>
+                  </svg>
+                  <span>Play</span>
+                </button>
+                <button class="sec-btn" type="button" title="More">
+                  <div class="gel-sheen"></div>
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <circle cx="3.5" cy="8" r="1.5"/>
+                    <circle cx="8" cy="8" r="1.5"/>
+                    <circle cx="12.5" cy="8" r="1.5"/>
+                  </svg>
+                </button>
+                <button class="sec-btn" type="button" title="Edit">
+                  <div class="gel-sheen"></div>
+                  <svg viewBox="0 0 16 16" fill="none">
+                    <path d="M11.2 2.5L13.5 4.8L5.6 12.7L2.5 13.5L3.3 10.4L11.2 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Main Content Left + Get Info Pinstripe Metadata Pane Right -->
+            <div class="page-columns">
+              <div class="main-col">
+                <div>
+                  <div class="sec-heading"><span class="heading-bead"></span>Screenshots</div>
+                  <div class="shots-grid">
+                    <div class="shot-card shot-1">
+                      <svg viewBox="0 0 190 92" width="100%" height="100%" preserveAspectRatio="none" style="position:absolute;inset:0;">
+                        <circle cx="142" cy="24" r="14" fill="rgba(255,248,220,0.45)"/>
+                        <path d="M0 68 Q46 42 92 58 T190 50 L190 92 L0 92 Z" fill="rgba(18,52,110,0.55)"/>
+                        <polygon points="104,20 116,66 92,66" fill="rgba(255,255,255,0.62)"/>
+                        <path d="M0 78 Q70 70 190 80 L190 92 L0 92 Z" fill="rgba(164,228,255,0.34)"/>
+                      </svg>
+                      <div class="shot-gloss"></div>
+                    </div>
+                    <div class="shot-card shot-2">
+                      <svg viewBox="0 0 190 92" width="100%" height="100%" preserveAspectRatio="none" style="position:absolute;inset:0;">
+                        <circle cx="95" cy="48" r="24" stroke="rgba(255,255,255,0.52)" stroke-width="2" fill="none"/>
+                        <circle cx="95" cy="48" r="14" stroke="rgba(217,247,234,0.65)" stroke-width="1.5" fill="rgba(255,255,255,0.12)"/>
+                        <path d="M0 74 Q64 56 128 68 T190 62 L190 92 L0 92 Z" fill="rgba(20,66,76,0.58)"/>
+                      </svg>
+                      <div class="shot-gloss"></div>
+                    </div>
+                    <div class="shot-card shot-3">
+                      <svg viewBox="0 0 190 92" width="100%" height="100%" preserveAspectRatio="none" style="position:absolute;inset:0;">
+                        <path d="M22 72 Q95 28 168 72" stroke="rgba(255,255,255,0.58)" stroke-width="3" fill="none"/>
+                        <rect x="44" y="48" width="4" height="28" fill="rgba(255,255,255,0.45)"/>
+                        <rect x="93" y="34" width="4" height="42" fill="rgba(255,255,255,0.52)"/>
+                        <rect x="142" y="48" width="4" height="28" fill="rgba(255,255,255,0.45)"/>
+                        <path d="M0 72 H190 V92 H0 Z" fill="rgba(24,42,84,0.55)"/>
+                      </svg>
+                      <div class="shot-gloss"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="desc-body">
+                  <div class="sec-heading"><span class="heading-bead"></span>Description</div>
+                  <p>Chart the glass archipelagos surrounding the northern observatory of Cobalt Spire. Navigate shifting sea routes between tidal relay towers, calibrate brass astrolabes, and restore the sunken telemetry network linking the outer islands.</p>
+                  <p>Built around crisp puzzle architecture, dynamic coastal weather, and seamless exploration across nine interconnected sanctuaries, with full controller support and cloud save sync.</p>
+                </div>
+              </div>
+
+              <!-- Metadata Pane: Get Info Pinstripe Inspector Card (data-part="metadata") -->
+              <aside class="metadata-card pinstripe-surface" data-part="metadata">
+                <div class="inspector-cap">
+                  <span class="inspector-cap-title">Game Details</span>
+                  <span class="inspector-pips">
+                    <span class="mini-pip" style="background:linear-gradient(180deg,#E85C4E,var(--aqua-tl-red-caustic));"></span>
+                    <span class="mini-pip" style="background:linear-gradient(180deg,var(--aqua-tl-amber),var(--aqua-tl-amber-caustic));"></span>
+                    <span class="mini-pip" style="background:linear-gradient(180deg,var(--aqua-tl-green),var(--aqua-tl-green-caustic));"></span>
+                  </span>
+                </div>
+                <div class="meta-body">
+                  <!-- MetaProgress -->
+                  <div class="meta-row"><span class="meta-label">Completion</span><span class="meta-val">Playing</span></div>
+                  <div class="meta-row"><span class="meta-label">Time Played</span><span class="meta-val accent">24h 35m</span></div>
+                  <div class="meta-row"><span class="meta-label">Last Played</span><span class="meta-val">Yesterday</span></div>
+
+                  <div class="meta-divider"></div>
+
+                  <!-- MetaScores -->
+                  <div class="meta-row">
+                    <span class="meta-label">Critic Score</span>
+                    <span class="meta-val"><span class="score-pill"><span class="score-jewel pos"></span>91</span></span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label">Community</span>
+                    <span class="meta-val"><span class="score-pill"><span class="score-jewel pos"></span>88</span></span>
+                  </div>
+
+                  <div class="meta-divider"></div>
+
+                  <!-- MetaAbout -->
+                  <div class="meta-row"><span class="meta-label">Developer</span><span class="meta-val accent">Northwind Works</span></div>
+                  <div class="meta-row"><span class="meta-label">Release Date</span><span class="meta-val">October 14, 2024</span></div>
+
+                  <div class="meta-divider"></div>
+
+                  <!-- MetaTags (Finder Color Label Gel Chips) -->
+                  <div class="meta-row">
+                    <span class="meta-label">Genres</span>
+                    <div class="chip-wrap">
+                      <span class="chip hovered">Adventure</span>
+                      <span class="chip">Puzzle</span>
+                      <span class="chip">Exploration</span>
+                    </div>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label">Platform</span>
+                    <div class="chip-wrap">
+                      <span class="chip">PC (Windows)</span>
+                    </div>
+                  </div>
+
+                  <div class="meta-divider"></div>
+
+                  <!-- MetaLibrary -->
+                  <div class="meta-row"><span class="meta-label">Source</span><span class="meta-val">GOG</span></div>
+                  <div class="meta-row"><span class="meta-label">Install Size</span><span class="meta-val accent">6.4 GB</span></div>
+
+                  <div class="meta-divider"></div>
+
+                  <!-- MetaLinks -->
+                  <div class="meta-row">
+                    <span class="meta-label">Links</span>
+                    <span class="meta-val"><span class="meta-link">Store</span><span class="meta-link">Wiki</span></span>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outer Overview Aqua Blue Gel Scrollbar -->
+        <div class="aqua-scrollbar">
+          <div class="sb-track">
+            <div class="sb-thumb" style="top:18px;height:210px;"></div>
+          </div>
+          <div class="sb-arrow">
+            <svg width="7" height="7" viewBox="0 0 8 8"><path d="M4 1.5L7 6H1L4 1.5Z" fill="currentColor"/></svg>
+          </div>
+          <div class="sb-arrow" style="margin-top:1px;">
+            <svg width="7" height="7" viewBox="0 0 8 8"><path d="M4 6.5L1 2H7L4 6.5Z" fill="currentColor"/></svg>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

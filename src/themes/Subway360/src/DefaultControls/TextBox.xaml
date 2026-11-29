@@ -1,0 +1,138 @@
+<!--
+    Subway360: DefaultControls/TextBox.xaml.
+    Shared Subway360 Field Signature (LocalSubway360FieldTemplate, hosted in TextBox, PasswordBox, SearchBox & closed ComboBox):
+    - Edge: crisp 1px field edge (#A6AEB1), 0 radius.
+    - Rest: 4px gray key tab (LocalBladeBrush) on the left edge.
+    - Hover: key tab lights to lime (HighlightGlyphBrush).
+    - Focus (Tag="Active"): key tab widens to 6px tile green (SelectedBrush) with a 2px green foot rule (120ms one-shot).
+    - Zero desired size (overlay only; ControlHeight=32 preserved, InputPadding="16,5,10,5" clears the key tab).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Shared Subway360 Field Signature Overlay (zero desired size) -->
+    <ControlTemplate x:Key="LocalSubway360FieldTemplate" TargetType="{x:Type Control}">
+        <Grid IsHitTestVisible="False" SnapsToDevicePixels="True">
+            <!-- Rest 4px gray key tab on left edge -->
+            <Rectangle x:Name="KeyTabRest" Width="4" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                       Fill="{DynamicResource LocalBladeBrush}" />
+            <!-- Hover 4px lime key tab -->
+            <Rectangle x:Name="KeyTabHover" Width="4" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                       Fill="{DynamicResource HighlightGlyphBrush}" Opacity="0" />
+            <!-- Focus 6px green key tab + 2px green foot rule -->
+            <Grid x:Name="FocusGroup" Opacity="0">
+                <Rectangle Width="6" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                           Fill="{DynamicResource SelectedBrush}" />
+                <Rectangle x:Name="FootRule" Height="2" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                           Fill="{DynamicResource SelectedBrush}" RenderTransformOrigin="0,0.5">
+                    <Rectangle.RenderTransform>
+                        <ScaleTransform x:Name="FootScale" ScaleX="0.15" />
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Control}}}" Value="True">
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard x:Name="FieldHoverIn">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="KeyTabHover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.11" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard x:Name="FieldHoverOut">
+                        <Storyboard FillBehavior="Stop">
+                            <DoubleAnimation Storyboard.TargetName="KeyTabHover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+            <Trigger Property="Tag" Value="Active">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="FieldFocusIn">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="FocusGroup" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="FootScale" Storyboard.TargetProperty="ScaleX" From="0.15" To="1" Duration="0:0:0.12">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="FieldFocusIn" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Chromeless inner TextBox (for SearchBox and editable ComboBox) -->
+    <Style x:Key="BareTextBox" TargetType="{x:Type TextBox}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDark}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrushDark}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectedBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                  HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="AllowDrop" Value="True" />
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource InputPadding}" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDark}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrushDark}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectedBrush}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource ControlCornerRadius}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Focusable="False" />
+                        </Border>
+                        <Control x:Name="FieldSignature" Template="{DynamicResource LocalSubway360FieldTemplate}"
+                                 Focusable="False" IsHitTestVisible="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource InputHoverBackgroundBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputHoverBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource InputHoverBackgroundBrush}" />
+                            <Setter TargetName="FieldSignature" Property="Tag" Value="Active" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

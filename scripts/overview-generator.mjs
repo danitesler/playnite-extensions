@@ -1,5 +1,5 @@
 // Shared fragments and helpers for theme game-page overview generators.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyGamePageBreakpoints } from './game-page-breakpoints.mjs';
@@ -658,18 +658,403 @@ export function pageRootStyle(brush = 'GameOverviewBackgroundBrush', targetType 
 </${targetType}.Style>`;
 }
 
+/**
+ * Compact GameActivity summary section integrated directly inside the game details/metadata pane.
+ * Transparent by default so it inherits the theme's metadata card/frame surface, padding, and width,
+ * and matches the theme's exact metadata label/value typography, colors, column widths, and divider.
+ * Collapses completely when ShowGameActivity (ThemeModifier) is False, GameActivity is not installed/enabled,
+ * or the selected game has no recorded sessions (HasData != True).
+ * Requires xmlns:sys="clr-namespace:System;assembly=mscorlib" on the enclosing ResourceDictionary.
+ */
+export function gameActivityCard({
+  name = 'GameActivityPanel',
+  backgroundBrush = '',
+  borderBrush = '',
+  borderThickness = '0',
+  cornerRadius = '',
+  padding = '0',
+  margin = '0,0,0,12',
+  headerFontFamily = '',
+  headerFontSize = 'FontSize',
+  headerFontWeight = 'Bold',
+  headerForeground = 'TextBrush',
+  dividerBrush = 'WindowPanelSeparatorBrush',
+  dividerThickness = '0,1,0,0',
+  dividerXaml = '',
+  labelStyle = '',
+  labelFontFamily = '',
+  labelFontSize = 'FontSizeSmall',
+  labelFontWeight = 'Normal',
+  labelForeground = 'TextBrushDarker',
+  valueStyle = '',
+  valueFontFamily = '',
+  valueFontSize = '',
+  valueFontWeight = '',
+  valueForeground = 'TextBrush',
+  valueAlign = 'Left',
+  col0Width = '2*',
+  colGap = '12',
+  col2Width = '3*',
+  buttonStyle = 'PropertyItemButton',
+  buttonStyleKind = 'DynamicResource',
+  buttonForeground = '',
+  buttonFontSize = '',
+  rowSpacing = '6',
+  bottomDivider = true,
+} = {}) {
+  const bgAttr = backgroundBrush ? ` Background="${backgroundBrush.startsWith('{') ? backgroundBrush : `{DynamicResource ${backgroundBrush}}`}"` : '';
+  const brAttr = borderBrush && borderThickness !== '0'
+    ? ` BorderBrush="{DynamicResource ${borderBrush}}" BorderThickness="${borderThickness}"`
+    : '';
+  const crAttr = cornerRadius ? ` CornerRadius="${cornerRadius}"` : '';
+  const contentMarginAttr = padding && padding !== '0' ? ` Margin="${padding}"` : '';
+  const attrOrResource = (val) => (val.startsWith('{') ? val : resourceOrLiteral(val));
+  const hdrFamily = headerFontFamily ? ` FontFamily="${attrOrResource(headerFontFamily)}"` : '';
+  const hdrSize = headerFontSize ? ` FontSize="${attrOrResource(headerFontSize)}"` : '';
+  const hdrFg = headerForeground ? ` Foreground="${headerForeground.startsWith('{') ? headerForeground : `{DynamicResource ${headerForeground}}`}"` : '';
+
+  const lblAttrs = [
+    labelStyle ? `Style="${labelStyle}"` : '',
+    labelFontFamily ? `FontFamily="${attrOrResource(labelFontFamily)}"` : '',
+    labelFontSize ? `FontSize="${attrOrResource(labelFontSize)}"` : '',
+    labelFontWeight && labelFontWeight !== 'Normal' ? `FontWeight="${labelFontWeight}"` : '',
+    labelForeground ? `Foreground="${labelForeground.startsWith('{') ? labelForeground : `{DynamicResource ${labelForeground}}`}"` : '',
+  ].filter(Boolean).join(' ');
+  const lblAttrStr = lblAttrs ? ' ' + lblAttrs : '';
+
+  const valAttrs = [
+    valueStyle ? `Style="${valueStyle}"` : '',
+    valueFontFamily ? `FontFamily="${attrOrResource(valueFontFamily)}"` : '',
+    valueFontSize ? `FontSize="${attrOrResource(valueFontSize)}"` : '',
+    valueFontWeight && valueFontWeight !== 'Normal' ? `FontWeight="${valueFontWeight}"` : '',
+    valueForeground ? `Foreground="${valueForeground.startsWith('{') ? valueForeground : `{DynamicResource ${valueForeground}}`}"` : '',
+  ].filter(Boolean).join(' ');
+  const valAttrStr = valAttrs ? ' ' + valAttrs : '';
+
+  const btnFg = buttonForeground ? ` Foreground="${buttonForeground.startsWith('{') ? buttonForeground : `{DynamicResource ${buttonForeground}}`}"` : '';
+  const btnSize = buttonFontSize ? ` FontSize="${attrOrResource(buttonFontSize)}"` : '';
+  const valAlignAttrs = valueAlign === 'Right'
+    ? ' HorizontalAlignment="Right" TextAlignment="Right"'
+    : ' HorizontalAlignment="Left" TextAlignment="Left"';
+  const bottomRule = !bottomDivider
+    ? ''
+    : dividerXaml
+      ? `\n        <Border${dividerThickness && dividerThickness !== '0' ? ` BorderThickness="${dividerThickness}"` : ''}${dividerBrush ? ` BorderBrush="${dividerBrush.startsWith('{') ? dividerBrush : `{DynamicResource ${dividerBrush}}`}"` : ''} Margin="0,12,0,0" IsHitTestVisible="False">\n${indent(dividerXaml, 12)}\n        </Border>`
+      : dividerBrush
+        ? `\n        <Border BorderBrush="${dividerBrush.startsWith('{') ? dividerBrush : `{DynamicResource ${dividerBrush}}`}" BorderThickness="${dividerThickness}" Margin="0,12,0,0" IsHitTestVisible="False" />`
+        : '';
+  const colDefs = `<Grid.ColumnDefinitions>
+                <ColumnDefinition Width="${col0Width}" />
+                <ColumnDefinition Width="${colGap}" />
+                <ColumnDefinition Width="${col2Width}" />
+            </Grid.ColumnDefinitions>`;
+  return `<Border x:Name="${name}" Tag="{DynamicResource ShowGameActivity}" Margin="${margin}"${bgAttr}${brAttr}${crAttr}>
+    <Border.Style>
+        <Style TargetType="Border">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}">
+                            <Condition.Value>
+                                <sys:Boolean>True</sys:Boolean>
+                            </Condition.Value>
+                        </Condition>
+                        <Condition Binding="{PluginSettings Plugin=GameActivity, Path=HasData, FallbackValue=PluginUnavailable}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Border.Style>
+    <StackPanel>
+        <StackPanel${contentMarginAttr}>
+        <DockPanel LastChildFill="True" Margin="0,0,0,8">
+            <Button x:Name="PART_CustomGameActivityButton" DockPanel.Dock="Right" Content="Full stats →" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"${btnSize}${btnFg} Style="{${buttonStyleKind} ${buttonStyle}}" ToolTip="{DynamicResource LOCGameActivityTitle}" />
+            <TextBlock Text="GameActivity"${hdrFamily}${hdrSize} FontWeight="${headerFontWeight}"${hdrFg} VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <Grid Margin="0,0,0,${rowSpacing}" ToolTip="{PluginSettings Plugin=GameActivity, Path=LastDateTimeSession, FallbackValue=''}">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{PluginSettings Plugin=GameActivity, Path=LastDateSession, FallbackValue=''}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            ${colDefs}
+            <TextBlock Text="Last Session"${lblAttrStr} TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2"${valAttrStr} VerticalAlignment="Center"${valAlignAttrs} TextWrapping="Wrap">
+                <Run Text="{PluginSettings Plugin=GameActivity, Path=LastDateSession, FallbackValue=''}" /><Run Text=" · " /><Run Text="{PluginSettings Plugin=GameActivity, Path=LastPlaytimeSession, FallbackValue=''}" />
+            </TextBlock>
+        </Grid>
+        <Grid Margin="0,0,0,${rowSpacing}">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{PluginSettings Plugin=GameActivity, Path=RecentActivity, FallbackValue=''}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            ${colDefs}
+            <TextBlock Text="Recent"${lblAttrStr} TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{PluginSettings Plugin=GameActivity, Path=RecentActivity, FallbackValue=''}"${valAttrStr} VerticalAlignment="Center"${valAlignAttrs} TextWrapping="Wrap" />
+        </Grid>
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{PluginSettings Plugin=GameActivity, Path=HasDataLog, FallbackValue=PluginUnavailable}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{PluginSettings Plugin=GameActivity, Path=AvgFpsAllSession, FallbackValue=0}" Value="0">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            ${colDefs}
+            <TextBlock Text="Avg FPS"${lblAttrStr} TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2"${valAttrStr} VerticalAlignment="Center"${valAlignAttrs} TextWrapping="Wrap">
+                <Run Text="{PluginSettings Plugin=GameActivity, Path=AvgFpsAllSession, FallbackValue=0}" /><Run Text=" FPS" />
+            </TextBlock>
+        </Grid>
+        </StackPanel>${bottomRule}
+    </StackPanel>
+</Border>`;
+}
+
 /** Resolve the theme's src directory (absolute) from CLI args or relative to art/gen-overviews.mjs. A Views/ path is
  *  kept as is: writeOverviews writes straight into it. */
 export function resolveThemeSrcDir(metaUrl, argv = process.argv) {
   return argv[2] ? resolve(argv[2]) : join(dirname(fileURLToPath(metaUrl)), '..', 'src');
 }
 
+/** Inspect a theme's src directory and overview XAML to copy exact metadata label, value, column, and divider styling for GameActivityPanel. */
+export function inferGameActivityThemeOptions(source, themeSrcDir) {
+  const readIf = (rel) => {
+    const p = themeSrcDir ? join(themeSrcDir, rel) : '';
+    return p && existsSync(p) ? readFileSync(p, 'utf8') : '';
+  };
+  const defs = readIf('Common.xaml') + '\n' + readIf('Constants.template.xaml') + '\n' + readIf('Constants.xaml');
+  const hasKey = (k) => defs.includes(`x:Key="${k}"`);
+  const getAttr = (tag, attr) => {
+    const m = new RegExp(`\\b${attr}="([^"]+)"`).exec(tag || '');
+    return m ? m[1] : '';
+  };
+
+  // Extract PART_ElemPlayTime block to copy exact label, value, and column definitions.
+  const ptIdx = source.indexOf('x:Name="PART_ElemPlayTime"');
+  const ptSlice = ptIdx >= 0 ? source.slice(ptIdx, ptIdx + 2200) : '';
+  const lblTag = (/<TextBlock\b[^>]*LOCTimePlayed[^>]*\/>/.exec(ptSlice) || [])[0] || '';
+  const valTag = (/<TextBlock\b[^>]*PART_TextPlayTime[^>]*\/>/.exec(ptSlice) || [])[0] || '';
+
+  const labelForeground = getAttr(lblTag, 'Foreground') || 'TextBrushDarker';
+  const labelFontFamily = getAttr(lblTag, 'FontFamily');
+  const labelFontSize = getAttr(lblTag, 'FontSize') || 'FontSizeSmall';
+  const labelFontWeight = getAttr(lblTag, 'FontWeight') || 'Normal';
+  const labelStyle = getAttr(lblTag, 'Style');
+
+  const valueForeground = getAttr(valTag, 'Foreground') || 'TextBrush';
+  const valueFontFamily = getAttr(valTag, 'FontFamily');
+  const valueFontSize = getAttr(valTag, 'FontSize');
+  const valueFontWeight = getAttr(valTag, 'FontWeight');
+  const valueStyle = getAttr(valTag, 'Style');
+  const valueAlign = getAttr(valTag, 'HorizontalAlignment') === 'Right' ? 'Right' : 'Left';
+
+  // Column widths: match PART_ElemPlayTime Grid.ColumnDefinitions or DockPanel caption Width.
+  let col0Width = '2*';
+  let colGap = '12';
+  let col2Width = '3*';
+  const colsMatch = /<Grid\.ColumnDefinitions>([\s\S]*?)<\/Grid\.ColumnDefinitions>/.exec(ptSlice);
+  if (colsMatch) {
+    const widths = [...colsMatch[1].matchAll(/\bWidth="([^"]+)"/g)].map(m => m[1]);
+    if (widths.length === 3) {
+      [col0Width, colGap, col2Width] = widths;
+    } else if (widths.length === 2) {
+      [col0Width, col2Width] = widths;
+      colGap = '12';
+    }
+  } else {
+    const dockW = getAttr(lblTag, 'Width');
+    if (dockW) {
+      col0Width = dockW;
+      colGap = '16';
+      col2Width = '*';
+    }
+  }
+
+  // Row vertical spacing, horizontal inset (Padding or Margin), and optional row Background from PART_ElemPlayTime
+  let rowSpacing = '6';
+  let padLeft = 0, padTop = 0, padRight = 0;
+  let rowBackground = '';
+  const ptOpenStart = ptIdx >= 0 ? source.lastIndexOf('<', ptIdx) : -1;
+  const ptOpenEnd = ptIdx >= 0 ? source.indexOf('>', ptIdx) : -1;
+  const ptOpenTag = ptOpenStart >= 0 && ptOpenEnd > ptOpenStart ? source.slice(ptOpenStart, ptOpenEnd + 1) : '';
+  const parseBox = (val) => {
+    const p = val.split(',').map(Number);
+    if (p.length === 1) return [p[0], p[0], p[0], p[0]];
+    if (p.length === 2) return [p[0], p[1], p[0], p[1]];
+    if (p.length === 4) return p;
+    return [0, 0, 0, 0];
+  };
+  const ptPad = getAttr(ptOpenTag, 'Padding');
+  if (ptPad) {
+    const [l, t, r] = parseBox(ptPad);
+    padLeft += l; padTop += t; padRight += r;
+  }
+  const ptBg = getAttr(ptOpenTag, 'Background');
+  if (ptBg && ptBg !== 'Transparent' && !ptBg.includes('ControlBackgroundBrush')) {
+    rowBackground = ptBg;
+  }
+  const rowMarginMatch = /Property="Margin"\s+Value="([^"]+)"/.exec(ptSlice);
+  if (rowMarginMatch) {
+    const [l, t, r] = parseBox(rowMarginMatch[1]);
+    if (t > 0) rowSpacing = String(Math.max(4, Math.min(12, Math.round(t * 2))));
+    padLeft += l;
+    padRight += r;
+    if ((l > 0 || r > 0) && padTop === 0) padTop = Math.max(8, t);
+  }
+  const padding = (padLeft > 0 || padTop > 0 || padRight > 0) ? `${padLeft},${padTop},${padRight},0` : '0';
+
+  // Button style & foreground from PART_ButtonCompletionStatus
+  const btnTag = (/<Button\b[^>]*PART_ButtonCompletionStatus[^>]*\/>/.exec(source) || [])[0] || '';
+  const btnKind = /Style="\{StaticResource PropertyItemButton\}"/.test(btnTag) ? 'StaticResource' : 'DynamicResource';
+  const buttonForeground = getAttr(btnTag, 'Foreground');
+  const buttonFontSize = getAttr(btnTag, 'FontSize') || labelFontSize;
+
+  // Exact divider cloned from MetaScores (custom inner template/grid, BorderBrush+BorderThickness, or plain space).
+  let dividerBrush = 'WindowPanelSeparatorBrush';
+  let dividerThickness = '0,1,0,0';
+  let dividerXaml = '';
+  const msIdx = source.indexOf('<Border x:Name="MetaScores"');
+  if (msIdx >= 0) {
+    const msEnd = findMatchingTagClose(source, msIdx, 'Border');
+    if (msEnd > msIdx) {
+      const msBlock = source.slice(msIdx, msEnd - '</Border>'.length);
+      const msOpen = msBlock.slice(0, msBlock.indexOf('>') + 1);
+      const styleEnd = msBlock.lastIndexOf('</Border.Style>');
+      const inner = styleEnd >= 0 ? msBlock.slice(styleEnd + '</Border.Style>'.length).trim() : '';
+      if (inner) {
+        // Strip any x:Name inside cloned divider to avoid duplicate names in the same namescope.
+        dividerXaml = inner.replace(/\s+x:Name="[^"]*"/g, '');
+        dividerBrush = getAttr(msOpen, 'BorderBrush');
+        dividerThickness = getAttr(msOpen, 'BorderThickness') || '0';
+      } else {
+        const msBorder = getAttr(msOpen, 'BorderBrush');
+        const msThick = getAttr(msOpen, 'BorderThickness');
+        if (msBorder) {
+          dividerBrush = msBorder;
+          dividerThickness = msThick || '0,1,0,0';
+        } else {
+          // Theme uses plain space between metadata groups (no visible rule).
+          dividerBrush = '';
+        }
+      }
+    }
+  }
+
+  return {
+    backgroundBrush: rowBackground,
+    borderBrush: '',
+    borderThickness: '0',
+    cornerRadius: '',
+    padding,
+    margin: '0,0,0,12',
+    headerFontFamily: hasKey('HeadingFontFamily') ? 'HeadingFontFamily' : (valueFontFamily || ''),
+    headerFontSize: valueFontSize || 'FontSize',
+    headerFontWeight: 'Bold',
+    // Use the metadata value foreground so the title ALWAYS has high contrast on light or dark metadata surfaces.
+    headerForeground: valueForeground,
+    dividerBrush,
+    dividerThickness,
+    dividerXaml,
+    labelStyle,
+    labelFontFamily,
+    labelFontSize,
+    labelFontWeight,
+    labelForeground,
+    valueStyle,
+    valueFontFamily,
+    valueFontSize,
+    valueFontWeight,
+    valueForeground,
+    valueAlign,
+    col0Width,
+    colGap,
+    col2Width,
+    buttonStyleKind: btnKind,
+    buttonForeground,
+    buttonFontSize,
+    rowSpacing,
+    bottomDivider: true,
+  };
+}
+
+function findMatchingTagClose(src, openStart, tag) {
+  const re = new RegExp(`<\\/?${tag}\\b[^>]*>`, 'g');
+  re.lastIndex = openStart;
+  let depth = 0;
+  let m;
+  while ((m = re.exec(src))) {
+    const tok = m[0];
+    if (tok.startsWith('</')) {
+      depth--;
+      if (depth === 0) return m.index + tok.length;
+    } else if (!tok.endsWith('/>')) {
+      depth++;
+    } else if (depth === 0) {
+      return m.index + tok.length;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Inject an inline, transparent GameActivityPanel inside the theme's metadata container
+ * directly above ${prefix}MetadataGroups (so it inherits the metadata card's surface, frame, and padding).
+ */
+export function injectGameActivityPanel(source, prefix = 'Details', themeSrcDir = '') {
+  if (source.includes('PART_CustomGameActivityButton') || source.includes('GameActivityPanel')) {
+    return source;
+  }
+  let out = source;
+  if (!out.includes('xmlns:sys=')) {
+    out = out.replace(
+      /(<ResourceDictionary\b[^>]*?)(>)/,
+      '$1\n                    xmlns:sys="clr-namespace:System;assembly=mscorlib"$2'
+    );
+  }
+  const groupsRe = new RegExp(`<WrapPanel\\b[^>]*\\bx:Name="${prefix}MetadataGroups"[^>]*>`);
+  const m = groupsRe.exec(out);
+  if (!m) return out;
+  const groupsStart = m.index;
+  const groupsEnd = findMatchingTagClose(out, groupsStart, 'WrapPanel');
+  if (groupsEnd < 0) return out;
+
+  const opts = inferGameActivityThemeOptions(out, themeSrcDir);
+  const card = gameActivityCard({
+    ...opts,
+    name: `${prefix}GameActivityPanel`,
+  });
+  const groupsBlock = out.slice(groupsStart, groupsEnd);
+  const wrapped = `<StackPanel>\n${card}\n<Border ClipToBounds="True">\n${groupsBlock}\n</Border>\n</StackPanel>`;
+  return out.slice(0, groupsStart) + wrapped + out.slice(groupsEnd);
+}
+
 /** Apply responsive breakpoints and write DetailsViewGameOverview.xaml and GridViewGameOverview.xaml. */
 export function writeOverviews(outDir, detailsSource, gridSource) {
   const viewsDir = basename(outDir) === 'Views' ? outDir : join(outDir, 'Views');
+  const themeSrcDir = basename(outDir) === 'Views' ? dirname(outDir) : outDir;
   mkdirSync(viewsDir, { recursive: true });
-  const responsiveDetails = applyGamePageBreakpoints(detailsSource, 'Details');
-  const responsiveGrid = applyGamePageBreakpoints(gridSource, 'Grid');
+  const responsiveDetails = injectGameActivityPanel(applyGamePageBreakpoints(detailsSource, 'Details'), 'Details', themeSrcDir);
+  const responsiveGrid = injectGameActivityPanel(applyGamePageBreakpoints(gridSource, 'Grid'), 'Grid', themeSrcDir);
   writeFileSync(join(viewsDir, 'DetailsViewGameOverview.xaml'), responsiveDetails, 'utf8');
   writeFileSync(join(viewsDir, 'GridViewGameOverview.xaml'), responsiveGrid, 'utf8');
   console.log('wrote both overviews');

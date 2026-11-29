@@ -1,0 +1,328 @@
+<!--
+    Overlay on Playnite Default/DefaultControls/Menu.xaml. Every popup menu (hamburger menu, top bar dropdowns, game and group
+    menus, tray) is the Protoss enamel board of the StarCraft console (ContextMenu.xaml: LocalTrinaryMenuBoardTemplate).
+    Menu signature (docs/themes/menus.md levers):
+    - Rows: 30px; a fixed 26px icon column (16px icon, LocalUnitDimBrush at rest), a plain star label column in unit white,
+      a shared shortcut column and the submenu mark on the right edge.
+    - Highlight: LocalTrinaryMenuWashTemplate, the lit enamel wash fading right into LocalEnamelBrush with a 2px gold tick at
+      the left edge. It sweeps in from the left (ScaleX 0.4 to 1 from the left edge, 180ms CubicEase, out in 180ms with
+      FillBehavior Stop); label and icon lift to LocalStopWhiteBrush (icon through TextElement.Foreground on TargetName="Icon").
+    - Group break: the Protoss break, a 1px inlay line with a 6px gem diamond in the middle (9px tall, inset 8px).
+    - Shortcuts: the timer lozenge (LocalTrinaryKeyLozengeTemplate): Michroma 9px LocalLabelBrush on black with an inlay rim;
+      the rim lights to LocalInlayLitBrush and the text to LocalCommandLitBrush on the highlighted row.
+    - Submenu mark: LocalTrinaryMenuArrowTemplate, the command-yellow ring with a right wedge, lit on highlight; an open
+      submenu holds the wash (setter, no animation) so moving into it never flickers.
+    - Checked rows: the green wireframe tick (IconCheck in LocalWireLitBrush) in the icon column.
+      Exit (Alt+Q): highlighted it is the Zerg blood plate (DangerBrush wash and tick) with white label and icon (7:1).
+    Roles: TopLevelHeader and TopLevelItem (a horizontal Menu bar), SubmenuHeader and SubmenuItem (every popup menu).
+    The Separator and MenuItem.SeparatorStyleKey are both redefined (the Default one points at its own sibling).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Group break: 9px, a 1px inlay line inset 8px with the gem diamond centred on it. -->
+    <ControlTemplate x:Key="LocalTrinaryMenuBreakTemplate" TargetType="Control">
+        <Grid Height="9" Margin="8,0" IsHitTestVisible="False" SnapsToDevicePixels="True">
+            <Rectangle Height="1" VerticalAlignment="Center" Fill="{DynamicResource LocalInlayBrush}" />
+            <Canvas Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Rectangle Canvas.Left="1" Canvas.Top="1" Width="6" Height="6" Fill="{DynamicResource LocalGemBrush}" RenderTransformOrigin="0.5,0.5">
+                    <Rectangle.RenderTransform><RotateTransform Angle="45" /></Rectangle.RenderTransform>
+                </Rectangle>
+            </Canvas>
+        </Grid>
+    </ControlTemplate>
+    <Style TargetType="{x:Type Separator}">
+        <Setter Property="Foreground" Value="{DynamicResource MenuSeparatorBrush}" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Control Template="{DynamicResource LocalTrinaryMenuBreakTemplate}" HorizontalAlignment="Stretch" VerticalAlignment="Center" Focusable="False" IsHitTestVisible="False" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="{x:Type Separator}">
+        <Setter Property="Foreground" Value="{DynamicResource MenuSeparatorBrush}" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Control Template="{DynamicResource LocalTrinaryMenuBreakTemplate}" HorizontalAlignment="Stretch" VerticalAlignment="Center" Focusable="False" IsHitTestVisible="False" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- SubmenuItem: a plain row. -->
+    <ControlTemplate x:Key="{x:Static MenuItem.SubmenuItemTemplateKey}" TargetType="{x:Type MenuItem}">
+        <Grid x:Name="MenuRow" Height="30" Background="Transparent" SnapsToDevicePixels="True">
+            <Control x:Name="MenuWash" Template="{DynamicResource LocalTrinaryMenuWashTemplate}" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False"
+                     Focusable="False" IsTabStop="False" RenderTransformOrigin="0,0.5" Background="{DynamicResource LocalEnamelBrush}"
+                     BorderBrush="{DynamicResource LocalEnamelLitBrush}" Foreground="{DynamicResource LocalGoldLitBrush}">
+                <Control.RenderTransform>
+                    <ScaleTransform x:Name="MenuWashSweep" ScaleX="0.4" />
+                </Control.RenderTransform>
+            </Control>
+            <Grid Margin="8,0,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGestureColumn" />
+                </Grid.ColumnDefinitions>
+                <ContentPresenter x:Name="Icon" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                  ContentSource="Icon" TextElement.Foreground="{DynamicResource LocalUnitDimBrush}" />
+                <ContentControl x:Name="GlyphPanel" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
+                                Focusable="False" IsTabStop="False" IsHitTestVisible="False" Foreground="{DynamicResource LocalWireLitBrush}"
+                                Content="{DynamicResource IconCheck}" ContentTemplate="{DynamicResource IconTemplate}" />
+                <TextBlock x:Name="MenuLabel" Grid.Column="1" VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource LocalUnitWhiteBrush}" TextTrimming="CharacterEllipsis">
+                    <ContentPresenter RecognizesAccessKey="True" ContentSource="Header" />
+                </TextBlock>
+                <Control x:Name="GestureKey" Grid.Column="2" Margin="14,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" Focusable="False" IsTabStop="False"
+                         Template="{DynamicResource LocalTrinaryKeyLozengeTemplate}" Tag="{TemplateBinding InputGestureText}"
+                         Background="{DynamicResource LocalScreenBrush}" BorderBrush="{DynamicResource LocalInlayBrush}" Foreground="{DynamicResource LocalLabelBrush}" />
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Icon" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" TargetName="Icon" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Visibility" Value="Visible" TargetName="GlyphPanel" />
+                <Setter Property="Visibility" Value="Collapsed" TargetName="Icon" />
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="">
+                <Setter Property="Visibility" Value="Collapsed" TargetName="GestureKey" />
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" TargetName="GestureKey" />
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="Alt+Q">
+                <Setter Property="Background" Value="{DynamicResource DangerBrush}" TargetName="MenuWash" />
+                <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" TargetName="MenuWash" />
+                <Setter Property="Foreground" Value="{DynamicResource DangerForegroundBrush}" TargetName="MenuWash" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource LocalStopWhiteBrush}" TargetName="MenuLabel" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource LocalStopWhiteBrush}" TargetName="Icon" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LocalInlayLitBrush}" TargetName="GestureKey" />
+                <Setter Property="Foreground" Value="{DynamicResource LocalCommandLitBrush}" TargetName="GestureKey" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="MenuWashIn">
+                        <Storyboard>
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="MenuWash" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="MenuWash" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="MenuWashSweep" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard x:Name="MenuWashOut">
+                        <Storyboard FillBehavior="Stop">
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="MenuWash" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="MenuWash" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="MenuWashSweep" Storyboard.TargetProperty="ScaleX" To="0.4" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsHighlighted" Value="True" />
+                    <Condition Property="InputGestureText" Value="Alt+Q" />
+                </MultiTrigger.Conditions>
+                <!-- White on the blood plate (7:1). -->
+                <Setter Property="Foreground" Value="{DynamicResource DangerForegroundBrush}" TargetName="MenuLabel" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource DangerForegroundBrush}" TargetName="Icon" />
+                <Setter Property="BorderBrush" Value="{DynamicResource DangerForegroundBrush}" TargetName="GestureKey" />
+                <Setter Property="Foreground" Value="{DynamicResource DangerForegroundBrush}" TargetName="GestureKey" />
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" TargetName="MenuRow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <!-- SubmenuHeader: a row that opens a submenu. The wash is held (setter) while it is open; its popup is the same board and slides in from the left. -->
+    <ControlTemplate x:Key="{x:Static MenuItem.SubmenuHeaderTemplateKey}" TargetType="{x:Type MenuItem}">
+        <Grid x:Name="MenuRow" Height="30" Background="Transparent" SnapsToDevicePixels="True">
+            <Control x:Name="MenuHeld" Template="{DynamicResource LocalTrinaryMenuWashTemplate}" Visibility="Collapsed" IsHitTestVisible="False"
+                     Focusable="False" IsTabStop="False" Background="{DynamicResource LocalEnamelBrush}"
+                     BorderBrush="{DynamicResource LocalEnamelLitBrush}" Foreground="{DynamicResource LocalGoldLitBrush}" />
+            <Control x:Name="MenuWash" Template="{DynamicResource LocalTrinaryMenuWashTemplate}" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False"
+                     Focusable="False" IsTabStop="False" RenderTransformOrigin="0,0.5" Background="{DynamicResource LocalEnamelBrush}"
+                     BorderBrush="{DynamicResource LocalEnamelLitBrush}" Foreground="{DynamicResource LocalGoldLitBrush}">
+                <Control.RenderTransform>
+                    <ScaleTransform x:Name="MenuWashSweep" ScaleX="0.4" />
+                </Control.RenderTransform>
+            </Control>
+            <Grid Margin="8,0,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGestureColumn" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ContentPresenter x:Name="Icon" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                  ContentSource="Icon" TextElement.Foreground="{DynamicResource LocalUnitDimBrush}" />
+                <TextBlock x:Name="MenuLabel" Grid.Column="1" VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource LocalUnitWhiteBrush}" TextTrimming="CharacterEllipsis">
+                    <ContentPresenter RecognizesAccessKey="True" ContentSource="Header" />
+                </TextBlock>
+                <Control x:Name="MenuArrow" Grid.Column="3" Margin="8,0,0,0" Template="{DynamicResource LocalTrinaryMenuArrowTemplate}" HorizontalAlignment="Right"
+                         VerticalAlignment="Center" Focusable="False" IsTabStop="False" Foreground="{DynamicResource LocalCommandBrush}" />
+            </Grid>
+            <Popup IsOpen="{Binding Path=IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Right"
+                   HorizontalOffset="8" VerticalOffset="-7" Focusable="False" AllowsTransparency="True">
+                <Grid x:Name="SubBoard" MinWidth="212" SnapsToDevicePixels="True">
+                    <Grid.RenderTransform>
+                        <TranslateTransform x:Name="SubSlide" />
+                    </Grid.RenderTransform>
+                    <Control Template="{DynamicResource LocalTrinaryMenuBoardTemplate}" Focusable="False" IsTabStop="False" />
+                    <ScrollViewer Margin="7" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Grid.IsSharedSizeScope="True" IsItemsHost="True"
+                                    KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </ScrollViewer>
+                </Grid>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Icon" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" TargetName="Icon" />
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter Property="Visibility" Value="Visible" TargetName="MenuHeld" />
+                <Setter Property="Foreground" Value="{DynamicResource LocalStopWhiteBrush}" TargetName="MenuLabel" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource LocalStopWhiteBrush}" TargetName="Icon" />
+                <Setter Property="Foreground" Value="{DynamicResource LocalCommandLitBrush}" TargetName="MenuArrow" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="SubPowerOn">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="SubBoard" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="SubSlide" Storyboard.TargetProperty="X" From="-6" To="0" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="SubPowerOn" />
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource LocalStopWhiteBrush}" TargetName="MenuLabel" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource LocalStopWhiteBrush}" TargetName="Icon" />
+                <Setter Property="Foreground" Value="{DynamicResource LocalCommandLitBrush}" TargetName="MenuArrow" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="MenuWashIn">
+                        <Storyboard>
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="MenuWash" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="MenuWash" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="MenuWashSweep" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard x:Name="MenuWashOut">
+                        <Storyboard FillBehavior="Stop">
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="MenuWash" Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="MenuWash" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="MenuWashSweep" Storyboard.TargetProperty="ScaleX" To="0.4" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" TargetName="MenuRow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style TargetType="{x:Type Menu}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Menu">
+                    <StackPanel Orientation="Horizontal" IsItemsHost="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- TopLevelHeader: a horizontal menu bar entry; highlighted it sits on the enamel wash with white text, its list is the enamel board. -->
+    <ControlTemplate x:Key="{x:Static MenuItem.TopLevelHeaderTemplateKey}" TargetType="{x:Type MenuItem}">
+        <Grid x:Name="Border" Background="Transparent">
+            <Control x:Name="TopWash" Visibility="Collapsed" Template="{DynamicResource LocalTrinaryMenuWashTemplate}" Background="{DynamicResource LocalEnamelBrush}"
+                     BorderBrush="{DynamicResource LocalEnamelLitBrush}" Foreground="{DynamicResource LocalGoldLitBrush}" Focusable="False" IsTabStop="False" />
+            <TextBlock x:Name="TopLabel" VerticalAlignment="Center" Padding="12,5" Style="{DynamicResource BaseTextBlockStyle}"
+                       Foreground="{TemplateBinding Foreground}">
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+            </TextBlock>
+            <Popup Placement="Bottom" IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True" Focusable="False">
+                <Grid MinWidth="212" Margin="0,4,0,0" SnapsToDevicePixels="True">
+                    <Control Template="{DynamicResource LocalTrinaryMenuBoardTemplate}" Focusable="False" IsTabStop="False" />
+                    <StackPanel Margin="7" Grid.IsSharedSizeScope="True" IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                </Grid>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter Property="Visibility" Value="Visible" TargetName="TopWash" />
+                <Setter Property="Foreground" Value="{DynamicResource LocalStopWhiteBrush}" TargetName="TopLabel" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <!-- TopLevelItem -->
+    <ControlTemplate x:Key="{x:Static MenuItem.TopLevelItemTemplateKey}" TargetType="{x:Type MenuItem}">
+        <Border x:Name="Border" Style="{DynamicResource PopupBorder}">
+            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+        </Border>
+    </ControlTemplate>
+    <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Style.Triggers>
+            <Trigger Property="Role" Value="TopLevelHeader">
+                <Setter Property="Template" Value="{DynamicResource {x:Static MenuItem.TopLevelHeaderTemplateKey}}" />
+                <Setter Property="Grid.IsSharedSizeScope" Value="true" />
+            </Trigger>
+            <Trigger Property="Role" Value="TopLevelItem">
+                <Setter Property="Template" Value="{DynamicResource {x:Static MenuItem.TopLevelItemTemplateKey}}" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+                <Setter Property="Template" Value="{DynamicResource {x:Static MenuItem.SubmenuHeaderTemplateKey}}" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuItem">
+                <Setter Property="Template" Value="{DynamicResource {x:Static MenuItem.SubmenuItemTemplateKey}}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>
