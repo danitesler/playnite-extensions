@@ -8,10 +8,16 @@ I'm a product designer, and these are what I make when I'm not doing that. They'
 
 ### Plugins
 
-| | |
-| :--- | :--- |
-| <a href="src/Autogrid/README.md"><img src="src/Autogrid/info/icon.png" alt="Autogrid" width="64" height="64" /></a><br>[**Autogrid**](src/Autogrid/README.md) · [Download 1.2.0](https://github.com/danitesler/playnite-extensions/releases/tag/autogrid-v1.2.0)<br>Tight Desktop Grid with stable columns—auto-adjusts cover width on resize. | <a href="src/GameHoverDetails/README.md"><img src="src/GameHoverDetails/info/icon.png" alt="GameHoverDetails" width="64" height="64" /></a><br>[**GameHoverDetails**](src/GameHoverDetails/README.md) · [Download 1.1.5](https://github.com/danitesler/playnite-extensions/releases/tag/gamehoverdetails-v1.1.5)<br>Peek game info on hover—resize the card and choose what it shows. |
-| <a href="src/AutoStatus/README.md"><img src="src/AutoStatus/info/icon.png" alt="AutoStatus" width="64" height="64" /></a><br>[**AutoStatus**](src/AutoStatus/README.md) · [Download 1.1.0](https://github.com/danitesler/playnite-extensions/releases/tag/autostatus-v1.1.0)<br>Keeps completion status honest—stale "Playing" games go On Hold, and starting a game sets it back to Playing. | <a href="src/RandomTheme/README.md"><img src="src/RandomTheme/info/icon.png" alt="RandomTheme" width="64" height="64" /></a><br>[**RandomTheme**](src/RandomTheme/README.md) · [Download 1.0.1](https://github.com/danitesler/playnite-extensions/releases/tag/randomtheme-v1.0.1)<br>Randomly selects a Playnite theme on each launch. |
+<table width="100%">
+<tr>
+<td width="50%" valign="top"><a href="src/Autogrid/README.md"><img src="src/Autogrid/info/icon.png" alt="Autogrid" width="64" height="64" /></a><br><a href="src/Autogrid/README.md"><b>Autogrid</b></a> · <a href="https://github.com/danitesler/playnite-extensions/releases/tag/autogrid-v1.2.0">Download 1.2.0</a><br>Tight Desktop Grid with stable columns—auto-adjusts cover width on resize.</td>
+<td width="50%" valign="top"><a href="src/GameHoverDetails/README.md"><img src="src/GameHoverDetails/info/icon.png" alt="GameHoverDetails" width="64" height="64" /></a><br><a href="src/GameHoverDetails/README.md"><b>GameHoverDetails</b></a> · <a href="https://github.com/danitesler/playnite-extensions/releases/tag/gamehoverdetails-v1.1.5">Download 1.1.5</a><br>Peek game info on hover—resize the card and choose what it shows.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="src/AutoStatus/README.md"><img src="src/AutoStatus/info/icon.png" alt="AutoStatus" width="64" height="64" /></a><br><a href="src/AutoStatus/README.md"><b>AutoStatus</b></a> · <a href="https://github.com/danitesler/playnite-extensions/releases/tag/autostatus-v1.1.0">Download 1.1.0</a><br>Keeps completion status honest—stale "Playing" games go On Hold, and starting a game sets it back to Playing.</td>
+<td width="50%" valign="top"><a href="src/RandomTheme/README.md"><img src="src/RandomTheme/info/icon.png" alt="RandomTheme" width="64" height="64" /></a><br><a href="src/RandomTheme/README.md"><b>RandomTheme</b></a> · <a href="https://github.com/danitesler/playnite-extensions/releases/tag/randomtheme-v1.0.1">Download 1.0.1</a><br>Randomly selects a Playnite theme on each launch.</td>
+</tr>
+</table>
 
 ### Themes
 

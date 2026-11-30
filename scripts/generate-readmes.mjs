@@ -184,6 +184,17 @@ function updateRootReadme(text) {
   let heading = '';
   const out = lines.map((line) => {
     if (line.startsWith('#')) heading = line.replace(/^#+\s*/, '');
+    // Plugin grid: an HTML table so both columns are exactly 50% wide on GitHub (a markdown table sizes columns to content).
+    if (line.startsWith('<td')) {
+      const pl = addons.find((x) => x.kind === 'plugin' && line.includes(`${x.dir}/info/icon.png`));
+      if (!pl) return line;
+      used.add(pl.key);
+      const img = /<img\b[^>]*\/>/.exec(line);
+      const rel = latestRelease(pl.key);
+      const status = rel ? `<a href="${rel.url}">Download ${rel.version}</a>` : '<i>not released yet</i>';
+      const t = (parseYaml(read(`${pl.dir}/info/${DB_PREFIX}${pl.key}.yaml`)).ShortDescription || '').trim().replace(/\s+/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      return `<td width="50%" valign="top"><a href="${pl.dir}/README.md">${img ? img[0] : ''}</a><br><a href="${pl.dir}/README.md"><b>${pl.name}</b></a> · ${status}${t ? `<br>${t}` : ''}</td>`;
+    }
     if (!line.startsWith('| ')) return line;
     const cells = line.replace(/^\|\s*/, '').replace(/\s*\|\s*$/, '').split(/ \| /);
     // Plugin grid: two cells per row, each the icon (linking to the add-on page), a line break, then name and status.
