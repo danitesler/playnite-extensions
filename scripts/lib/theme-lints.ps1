@@ -1728,6 +1728,47 @@ function Test-NotificationVisibility {
     $errors
 }
 
+function Test-SteamScreenshotsLoader {
+    <#
+        Both game overviews show a loading skeleton while the SteamScreenshots plugin fetches a Steam game's
+        screenshots (src/themes/AGENTS.md -> Game page, docs/themes/reference.md -> SteamScreenshots gate).
+        Inside SteamScreenshotsGameScope there must be a timed loader: a Visibility keyframe that shows it at
+        0:0:0 and one that collapses it at 0:0:12. A loader drawn with {DynamicResource SteamScreenshotsSkeletonTemplate}
+        needs that key defined somewhere in the theme. The loader's own look is the theme's to design.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $entries = @(Get-CachedThemeXamlEntries -Directory $Directory)
+    $templateDefined = @($entries | Where-Object { $_.Raw -match 'x:Key="SteamScreenshotsSkeletonTemplate"' }).Count -gt 0
+    foreach ($entry in $entries) {
+        if ($entry.Relative -notmatch '(^|/)Views/(Details|Grid)ViewGameOverview\.xaml$') { continue }
+        if ($entry.Raw -notmatch 'SteamScreenshots_SteamScreenshotsViewControl') { continue }
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $entry.Relative
+        $scope = $null
+        if ($entry.Doc) {
+            $ns = New-Object System.Xml.XmlNamespaceManager($entry.Doc.NameTable)
+            $ns.AddNamespace("x", $script:XamlNamespace)
+            $scope = $entry.Doc.SelectSingleNode("//*[@x:Name='SteamScreenshotsGameScope']", $ns)
+        }
+        if (-not $scope) {
+            $errors.Add("$where`: the Steam screenshots section is not inside a SteamScreenshotsGameScope element, so its loader cannot be checked (docs/themes/reference.md, SteamScreenshots gate).") | Out-Null
+            continue
+        }
+        $xml = $scope.OuterXml
+        $shows = $xml -match 'KeyTime="0:0:0"[^>]*Visibility\.Visible|KeyTime="0:0:0"[^>]*Value="Visible"'
+        $hides = $xml -match 'KeyTime="0:0:12"[^>]*Visibility\.Collapsed|KeyTime="0:0:12"[^>]*Value="Collapsed"'
+        if (-not ($shows -and $hides)) {
+            $errors.Add("$where`: no Steam screenshots loading skeleton. Inside SteamScreenshotsGameScope, add a loader that a Visibility keyframe shows at 0:0:0 and collapses at 0:0:12, restarted per game (Tag=`"{Binding Game.Id, NotifyOnTargetUpdated=True}`" + Binding.TargetUpdated), drawn in the theme's own style; Silver98 and ColdSeat show the pattern.") | Out-Null
+            continue
+        }
+        if ($xml -match 'SteamScreenshotsSkeletonTemplate' -and -not $templateDefined) {
+            $errors.Add("$where`: the Steam screenshots loader uses {DynamicResource SteamScreenshotsSkeletonTemplate} but the theme defines no such key. Add a themed ControlTemplate with that key (usually in Common.xaml).") | Out-Null
+        }
+    }
+    $errors
+}
+
 function Test-WpfRuntimeTraps {
     <#
         Catches XAML patterns that parse cleanly in XmlDocument / static checks but throw at runtime in Playnite:

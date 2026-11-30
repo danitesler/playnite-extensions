@@ -23,7 +23,6 @@ import {
   bannerSpacer,
   heroVisibilityStyle,
   hideWhenNoGame,
-  hideWhenNoTitle,
   indent,
   inlineCloseButton,
   metadataValue,
@@ -139,7 +138,7 @@ ${indent(rows, 8)}
             <Border Padding="12,10,12,12">
                 <StackPanel Width="{DynamicResource ${widthKey}}">
                     <Grid ClipToBounds="True">
-                        <StackPanel Margin="0,-8,0,0">
+                        <StackPanel Margin="0,-17,0,0">
 ${indent(blocks, 28)}
                         </StackPanel>
                     </Grid>
@@ -177,7 +176,46 @@ const steamSection = steamGameScope(`    <ContentControl x:Name="SteamScreenshot
                 </Style.Triggers>
             </Style>
         </ContentControl.Style>
-    </ContentControl>`);
+    </ContentControl>
+    <Grid>
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Game.PluginId}" Value="CB91DFC9-B977-43BF-8E70-55F46E410FAB" />
+                            <Condition Binding="{PluginSettings Plugin=SteamScreenshots, Path=IsControlVisible, FallbackValue=PluginUnavailable}" Value="False" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Game.Source.Name}" Value="Steam" />
+                            <Condition Binding="{PluginSettings Plugin=SteamScreenshots, Path=IsControlVisible, FallbackValue=PluginUnavailable}" Value="False" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
+        <Control x:Name="SteamScreenshotsSkeleton" Tag="{Binding Game.Id, NotifyOnTargetUpdated=True}" Visibility="Collapsed"
+                 Margin="0,0,0,18" Template="{DynamicResource SteamScreenshotsSkeletonTemplate}"
+                 Focusable="False" IsTabStop="False">
+            <Control.Triggers>
+                <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
+                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                <DiscreteObjectKeyFrame KeyTime="0:0:12" Value="{x:Static Visibility.Collapsed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Control.Triggers>
+        </Control>
+    </Grid>`);
 
 const mainContent = `<StackPanel Grid.Column="0">
 ${indent(steamSection, 4)}
@@ -210,7 +248,7 @@ ${indent(sectionHeading('LOCNotesLabel'), 8)}
 
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" /><!-- 1px short of the fade so no art row shows below it at fractional DPI -->
 ${indent(bannerDarkeningFloor(), 4)}
     <Rectangle>
         <Rectangle.Fill>
@@ -249,15 +287,6 @@ const titleStack = `<StackPanel VerticalAlignment="Center">
             </Style>
         </TextBlock.Style>
     </TextBlock>
-    <Border Height="2" Margin="0,6,0,0" Background="{DynamicResource GlyphBrush}" IsHitTestVisible="False">
-${indent(hideWhenNoTitle('Border'), 8)}
-        <Border.OpacityMask>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#FF000000" Offset="0" />
-                <GradientStop Color="#00000000" Offset="0.85" />
-            </LinearGradientBrush>
-        </Border.OpacityMask>
-    </Border>
 </StackPanel>`;
 
 const emptyState = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeight, ElementName=PART_ScrollViewHost}">
