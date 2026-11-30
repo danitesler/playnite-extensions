@@ -4,7 +4,7 @@
 
 <img src="info/icon.png" alt="AutoStatus" width="64" height="64" />
 
-**Keeps completion status honest—stale "Playing" games go On Hold, and starting a game sets it back to Playing.**
+**Flips stale Playing games to On Hold, and back on launch.**
 
 **[Download AutoStatus 1.1.0](https://github.com/danitesler/playnite-extensions/releases/tag/autostatus-v1.1.0)**
 
