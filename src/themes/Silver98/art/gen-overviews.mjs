@@ -139,7 +139,6 @@ ${indent(rows, 8)}
             <Grid>
                 <Border Background="{DynamicResource InputBackgroundBrush}" Padding="14,12,14,12">
                     <StackPanel Width="{DynamicResource ${widthKey}}">
-                        <Control Template="{DynamicResource DividerTemplate}" Margin="0,0,0,10" Focusable="False" />
                         <Grid ClipToBounds="True">
                             <StackPanel Margin="0,-28,0,-4">
 ${indent(blocks, 32)}
@@ -249,7 +248,7 @@ ${indent(heroVisibilityStyle(), 4)}
     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Smooth dissolve into PageRoot.Background (#FFFFFF) so title and Explorer 4.0 Web View header sit cleanly -->
-    <Rectangle>
+    <Rectangle Margin="0,0,0,-2">
         <Rectangle.Fill>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                 <GradientStop Color="#00000000" Offset="0.28" />
