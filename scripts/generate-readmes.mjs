@@ -7,8 +7,8 @@
 // git tags `<key>-v<version>` (an add-on counts as released when such a tag exists).
 //
 // Rules: a README is only overwritten when it is missing or starts with the generated marker, so a hand-written one
-// (RandomTheme) is kept. The root README rows are name plus release status only: the generator rewrites each add-on
-// row's image link (it opens the Details page) and its title line (name · Download or not released yet).
+// (RandomTheme) is kept. The root README cells are image, title line (name · Download or not released yet) and the
+// ShortDescription blurb: the generator rewrites each add-on cell's image link (it opens the Details page), title line and blurb.
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
@@ -157,13 +157,20 @@ function releaseStatus(a) {
   return rel ? `[Download ${rel.version}](${rel.url})` : '_not released yet_';
 }
 
+// One-to-two sentence blurb under the title, from the listing yaml's ShortDescription (table-safe).
+function blurb(a) {
+  const listing = parseYaml(read(`${a.dir}/info/${DB_PREFIX}${a.key}.yaml`));
+  const t = (listing.ShortDescription || '').trim().replace(/\s+/g, ' ').replace(/\|/g, '&#124;').replace(/</g, '&lt;');
+  return t ? `<br>${t}` : '';
+}
+
 function themeCell(a, cell) {
   const [preview, heading] = cell.split('<br>');
   const imgTag = /<img\b[^>]*>/.exec(preview)?.[0];
   const img = imgTag ? `<a href="${a.dir}/README.md">${imgTag}</a>` : preview;
   // The heading may already carry a status from an earlier run ("[**Name**](...) · status"); keep only the name part.
   const name = heading ? heading.split(' · ')[0] : `[**${a.name}**](${a.dir}/README.md)`;
-  return [img, `${name} · ${releaseStatus(a)}`].join('<br>');
+  return [img, `${name} · ${releaseStatus(a)}`].join('<br>') + blurb(a);
 }
 
 // Themes sit in one table per group (scripts/data/theme-groups.json) under a `#### <title>` heading; each theme's
@@ -188,7 +195,7 @@ function updateRootReadme(text) {
         used.add(pl.key);
         const img = /<img\b[^>]*\/>/.exec(c);
         const icon = img ? `<a href="${pl.dir}/README.md">${img[0]}</a>` : c.split('<br>')[0];
-        return `${icon}<br>[**${pl.name}**](${pl.dir}/README.md) · ${releaseStatus(pl)}`;
+        return `${icon}<br>[**${pl.name}**](${pl.dir}/README.md) · ${releaseStatus(pl)}${blurb(pl)}`;
       });
       return `| ${updated.join(' | ')} |`;
     }
