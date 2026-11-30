@@ -4,7 +4,7 @@
 
 <img src="info/icon.png" alt="Subway360" width="64" height="64" />
 
-**A light, gray-gradient Playnite theme inspired by the Xbox 360 Metro dashboard: flat green tiles, hub labels, Guide-style menus.**
+**An unofficial Playnite theme inspired by the Xbox 360 Metro dashboard: flat green tiles on a gray gradient, Guide-style lists and menus.**
 
 _Not released yet._
 
@@ -16,7 +16,7 @@ _Not released yet._
 
 ## About
 
-A light, gray-gradient Playnite theme inspired by the Xbox 360 Metro dashboard: flat green tiles, hub labels, Guide-style menus.
+An unofficial Playnite theme inspired by the Xbox 360 Metro dashboard (2011-2013): a gray gradient ground, flat green tiles that raise when selected, light Guide-style lists and menus, green A and red B orbs on the dialog buttons, and a five-tile mosaic mark. Not affiliated with or endorsed by Microsoft or Xbox.
 
 ## Install
 
@@ -37,6 +37,7 @@ A light, gray-gradient Playnite theme inspired by the Xbox 360 Metro dashboard: 
 ## Notices and licenses
 
 - [LICENSE-Playnite.txt](info/LICENSE-Playnite.txt)
+- [NOTICE-Subway360.txt](info/NOTICE-Subway360.txt)
 
 ---
 
