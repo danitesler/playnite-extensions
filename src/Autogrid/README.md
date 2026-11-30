@@ -4,7 +4,7 @@
 
 <img src="info/icon.png" alt="Autogrid" width="64" height="64" />
 
-**Tight Desktop grid with stable, auto-sized cover columns.**
+**Tight Desktop grid with stable columns that auto-adjusts the cover width as you resize.**
 
 **[Download Autogrid 1.2.0](https://github.com/danitesler/playnite-extensions/releases/tag/autogrid-v1.2.0)**
 

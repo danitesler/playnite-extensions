@@ -4,7 +4,7 @@
 
 <img src="info/icon.png" alt="GameHoverDetails" width="64" height="64" />
 
-**Shows a resizable info card when you hover over any game.**
+**Shows a resizable info card when you hover over a game, and you pick which fields show.**
 
 **[Download GameHoverDetails 1.1.5](https://github.com/danitesler/playnite-extensions/releases/tag/gamehoverdetails-v1.1.5)**
 
