@@ -38,6 +38,8 @@ Tokens live in `src/tokens.css` under `--cg-*`; `src/Constants.template.xaml` ma
 
 Surface plates (`ShellBackgroundBrush`, `ContentBackgroundBrush`, `TopPanelBackgroundBrush`, `GameOverviewBackgroundBrush`, `WindowBackgourndBrush`, `ExpanderBackgroundBrush`, `PopupBackgroundBrush`), button fills (`ButtonBackgroundBrush`, `PrimaryButtonBackgroundBrush`, `SecondaryButtonBackgroundBrush`), selection (`SelectedBrush`, `SelectedForegroundBrush`, `RunningIndicatorBrush`), inputs (`InputBackgroundBrush`), banner controls (`GameBannerHeight`, `GameBannerDarken`, `GameBannerTintBrush`), and metadata layout controls (`GameDetailsPaneWidth`, `GridDetailsPaneWidth`, `GameDetailsPanePosition`) are registered via `scripts/data/theme-keys.json`.
 
+Colors pickers (generated): Window, Panels & sections (CRT glass, header bands, property chips), Cards & page paper, Play button, Menus & popups, Selection (`cg-crt-lit`: active rows, tabs, checked toggles, top bar items and the steel-lit hover washes) and Accent. Shades follow their picker as translucent layers: Play hover/pressed and the tooltip's deep glass are white/black overlays over the plate or popup base, the dialog title band is the top bar's black shade over the window, and pressed buttons and the progress capsule sit on the window color.
+
 ## Component spacing (`src/Common.xaml`)
 
 | Key | Value | Purpose |

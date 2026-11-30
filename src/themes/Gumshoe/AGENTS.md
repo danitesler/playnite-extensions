@@ -31,7 +31,7 @@ Shared roles this theme added to `scripts/data/theme-keys.json`: `PosterFontFami
 
 ## ThemeModifier
 
-Keep the ThemeModifier Edit constants list focused on main backgrounds, button fills and text, selection, and inputs. Include existing sidebar and panel surface brushes through the shared catalog. When panels share a brush or are transparent, use the existing background control. Keep the existing layout controls. Use the shared opt-ins in scripts/data/theme-keys.json and let the build generate thememodifier.yaml. Hover, pressed, and decorative colors stay in the theme. The accent picker lives in the Editor tab.
+Keep the ThemeModifier Edit constants list focused on main backgrounds, button fills and text, selection, and inputs. Include existing sidebar and panel surface brushes through the shared catalog. When panels share a brush or are transparent, use the existing background control. Keep the existing layout controls. Use the shared opt-ins in scripts/data/theme-keys.json and let the build generate thememodifier.yaml. Colors has one picker per family master (`colorFamilies`); hover, pressed, chip, header-band, check-disc, title-band and tooltip shades are translucent white/black washes over their master (`Constants.template.xaml`), so they follow its picker. The accent picker lives in the Editor tab.
 
 ## Component spacing (`src/Common.xaml`)
 

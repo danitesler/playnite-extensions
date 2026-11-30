@@ -27,7 +27,7 @@ Radii: none (`ControlCornerRadius` 0 everywhere); plates are cut by a 10px slant
 
 ## ThemeModifier
 
-Edit constants keep the shared catalog (backgrounds, buttons, selection, inputs). Hairline strengths, the painted washes and the brush masks stay in the theme as `Local*` brushes and `Local*Mask` image brushes.
+Edit constants keep the shared catalog (backgrounds, buttons, selection, inputs). Colors: every paper plate (button hover, toggled segment, tooltip, chips, slider thumb, cover frame) paints `PrimaryButtonBackgroundBrush`, so the Play button picker moves them all; crimson bands paint `SelectedBrush`; pressed and hover steps are translucent shades over them. Hairline strengths, the painted washes and the brush masks stay in the theme as `Local*` brushes and `Local*Mask` image brushes.
 
 ## Component spacing (`src/Common.xaml`)
 

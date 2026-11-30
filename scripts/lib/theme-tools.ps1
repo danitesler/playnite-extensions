@@ -181,12 +181,31 @@ function Get-ThemeKeyCatalog {
         }
     }
 
+    # colorFamilies: master -> member keys, in ThemeModifier picker order ("_comment" is documentation).
+    $familyMasters = [System.Collections.Generic.List[string]]::new()
+    $familyOf = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
+    if ($data.colorFamilies) {
+        foreach ($prop in $data.colorFamilies.PSObject.Properties) {
+            if ($prop.Name -like "_*") { continue }
+            $familyMasters.Add($prop.Name) | Out-Null
+            $familyOf[$prop.Name] = $prop.Name
+            foreach ($member in @($prop.Value)) {
+                if ($familyOf.ContainsKey($member)) {
+                    throw "data/theme-keys.json: colorFamilies lists '$member' twice."
+                }
+                $familyOf[$member] = $prop.Name
+            }
+        }
+    }
+
     $script:ThemeCatalogCache = [pscustomobject]@{
         Entries          = @($data.keys)
         ByKey            = $byKey
         Types            = $data.types
         Groups           = @($data.groups)
         PaletteConstants = @($paletteConstants)
+        ColorMasters     = @($familyMasters)
+        ColorFamilyOf    = $familyOf
     }
     $script:ThemeCatalogTicks = $ticks
     return $script:ThemeCatalogCache
@@ -304,7 +323,7 @@ function Get-ThemeXamlBrushUsage {
     if (-not (Test-Path -LiteralPath $Directory -PathType Container)) {
         return [pscustomobject]@{ All = $all; ByFile = $byFile }
     }
-    $pat = '\{(?:Dynamic|Static)Resource\s+([A-Za-z0-9_]+Brush)\s*\}'
+    $pat = '\{(?:Dynamic|Static)Resource\s+([A-Za-z0-9_]+Brush(?:Dark)?)\s*\}'
     foreach ($f in Get-ChildItem -Path $Directory -Recurse -Filter "*.xaml" -File) {
         if ($f.Name -eq "Constants.xaml") { continue }
         $rel = (Get-RelativePathCompat -Root $Directory -Path $f.FullName) -replace '\\', '/'
@@ -320,14 +339,51 @@ function Get-ThemeXamlBrushUsage {
     return [pscustomobject]@{ All = $all; ByFile = $byFile }
 }
 
+function Get-ThemeGradientBrushMap {
+    <#
+        Gradient brushes in a built theme's Constants.xaml: key -> @{ Type; MinAlpha } where MinAlpha is the lowest
+        alpha among literal stop colors (255 when every literal stop is opaque, -1 when no stop is a literal).
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory)
+
+    $map = @{}
+    $constPath = Join-Path $Directory "Constants.xaml"
+    if (-not (Test-Path -LiteralPath $constPath -PathType Leaf)) { return $map }
+    try { [xml]$doc = Get-Content -Raw -Path $constPath } catch { return $map }
+    $ns = New-Object System.Xml.XmlNamespaceManager($doc.NameTable)
+    $ns.AddNamespace("x", $script:XamlNamespace)
+    foreach ($node in $doc.SelectNodes("//*[@x:Key]", $ns)) {
+        if ($node.LocalName -notin @("LinearGradientBrush", "RadialGradientBrush")) { continue }
+        $k = $node.GetAttribute("Key", $script:XamlNamespace)
+        $min = -1
+        foreach ($stop in $node.GetElementsByTagName("GradientStop")) {
+            $c = ConvertFrom-ThemeHexArgb -Value $stop.GetAttribute("Color")
+            if ($c) { $min = if ($min -lt 0) { $c.A } else { [Math]::Min($min, $c.A) } }
+        }
+        $opacity = $node.GetAttribute("Opacity")
+        if ($opacity -and $min -gt 0) { $min = [int]($min * [double]::Parse($opacity, [Globalization.CultureInfo]::InvariantCulture)) }
+        $map[$k] = @{ Type = $node.LocalName; MinAlpha = $min }
+    }
+    return $map
+}
+
+function Test-ThemeSurfaceBrushOpaque {
+    # True when a brush key paints an opaque surface: a solid color with alpha >= 242, or a gradient whose literal stops are all opaque.
+    param([string]$Key, $Brushes, $Gradients)
+    $c = $Brushes[$Key]
+    if ($c) { return $c.A -ge 242 }
+    $g = $Gradients[$Key]
+    if ($g) { return $g.MinAlpha -ge 242 }
+    return $false
+}
+
 function Get-ThemeModifierExpectedEntries {
     <#
         Returns the curated ThemeModifier Edit constants entries for a built theme.
         Configuration & sizing sections come first (Game page, Spacing), followed by Colors.
-        Completeness-first color switcher: exposes every opaque, distinct, actually-used main
-        layout & accent color zone (Window, Sidebar/Top bar, Library/Game page, Paper, Primary
-        accent, Selection highlight, Play button), omitting only auto-shaded translucent layers
-        and brushes unified into another master color, with labels describing what each controls.
+        Colors: one picker per color family (data/theme-keys.json colorFamilies). A family master is exposed when the
+        theme paints it as an opaque surface in its XAML; every other surface of that family is the master itself or a
+        translucent overlay layered over it (Test-ThemeColorCoverage), so one picker moves every shade of its zone.
     #>
     param(
         [Parameter(Mandatory = $true)] [string]$Directory,
@@ -336,18 +392,14 @@ function Get-ThemeModifierExpectedEntries {
     )
 
     $brushes = Get-ThemeBrushArgbMap -Directory $Directory
+    $gradients = Get-ThemeGradientBrushMap -Directory $Directory
     $usage = Get-ThemeXamlBrushUsage -Directory $Directory
-    $wb = $brushes["WindowBackgourndBrush"]
-    $sb = $brushes["ShellBackgroundBrush"]
-    $cb = $brushes["ContentBackgroundBrush"]
-    $pb = $brushes["ParchmentBrush"]
-    $gl = $brushes["GlyphBrush"]
-    $play = $brushes["PrimaryButtonBackgroundBrush"]
 
     $topUsed = $usage.ByFile["Views/TopPanel.xaml"]
+    $sideUsed = $usage.ByFile["Views/Sidebar.xaml"]
     $ovUsed = $usage.ByFile["Views/DetailsViewGameOverview.xaml"]
     $playUsed = $usage.ByFile["DerivedStyles/PlayButton.xaml"]
-    $rowUsed = $usage.ByFile["DerivedStyles/DetailsViewItemStyle.xaml"]
+    $masters = @($Catalog.ColorMasters)
 
     $candidates = @($Catalog.PaletteConstants) + @($Catalog.Entries | Where-Object { $_.themeModifier })
     $kept = [System.Collections.Generic.List[object]]::new()
@@ -358,73 +410,31 @@ function Get-ThemeModifierExpectedEntries {
 
         $desc = $entry.description
         if ($entry.type -eq "Brush") {
-            $c = $brushes[$entry.key]
-            $include = $true
+            if ($entry.key -notin $masters) { continue }
+            # ThemeModifier edits solid and linear-gradient constants only.
+            $g = $gradients[$entry.key]
+            if ($g -and $g.Type -ne "LinearGradientBrush") { continue }
+            if ($entry.key -ne "WindowBackgourndBrush") {
+                if (-not $usage.All.Contains($entry.key)) { continue }
+                if (-not (Test-ThemeSurfaceBrushOpaque -Key $entry.key -Brushes $brushes -Gradients $gradients)) { continue }
+            }
             switch ($entry.key) {
-                "WindowBackgourndBrush" {
-                    # Master background color: always exposed.
-                }
                 "ShellBackgroundBrush" {
-                    if (-not $c -or $c.A -lt 242) { $include = $false }
-                    elseif (-not $usage.All.Contains("ShellBackgroundBrush")) { $include = $false }
-                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
-                    elseif ($topUsed -and $topUsed.Contains("ShellBackgroundBrush")) { $desc = "Top bar & sidebar" }
+                    if ($topUsed -and $topUsed.Contains("ShellBackgroundBrush")) { $desc = "Top bar & sidebar" }
                 }
                 "TopPanelBackgroundBrush" {
-                    if (-not $c -or $c.A -lt 242) { $include = $false }
-                    elseif (-not ($topUsed -and $topUsed.Contains("TopPanelBackgroundBrush"))) { $include = $false }
-                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
+                    if ($sideUsed -and $sideUsed.Contains("TopPanelBackgroundBrush")) { $desc = "Top bar & sidebar" }
                 }
                 "ContentBackgroundBrush" {
-                    if (-not $c -or $c.A -lt 242) { $include = $false }
-                    elseif (-not $usage.All.Contains("ContentBackgroundBrush")) { $include = $false }
-                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
-                    elseif ($ovUsed -and $ovUsed.Contains("ContentBackgroundBrush")) { $desc = "Library & game page background" }
-                }
-                "GameOverviewBackgroundBrush" {
-                    if (-not $c -or $c.A -lt 242) { $include = $false }
-                    elseif (-not ($ovUsed -and $ovUsed.Contains("GameOverviewBackgroundBrush"))) { $include = $false }
-                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
+                    if ($ovUsed -and $ovUsed.Contains("ContentBackgroundBrush")) { $desc = "Library & game page" }
                 }
                 "ParchmentBrush" {
-                    if (-not $c -or $c.A -lt 242) { $include = $false }
-                    elseif (-not $usage.All.Contains("ParchmentBrush")) { $include = $false }
-                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 20) { $include = $false }
-                    elseif ($ovUsed -and $ovUsed.Contains("ParchmentBrush")) { $desc = "Card & page paper" }
+                    if ($ovUsed -and $ovUsed.Contains("ParchmentBrush")) { $desc = "Cards & page paper" }
                 }
                 "GlyphBrush" {
-                    if (-not $c -or $c.A -lt 242) { $include = $false }
-                    else {
-                        $sat = Get-ThemeColorSaturation $c
-                        $mx = [Math]::Max($c.R, [Math]::Max($c.G, $c.B))
-                        $mn = [Math]::Min($c.R, [Math]::Min($c.G, $c.B))
-                        if ($sat -lt 0.12 -and ($mn -ge 220 -or $mx -le 35)) { $include = $false }
-                        else {
-                            $drivesPlay = $playUsed -and $playUsed.Contains("GlyphBrush")
-                            $playDrivesSel = $rowUsed -and $rowUsed.Contains("PrimaryButtonBackgroundBrush")
-                            $drivesSel = (-not $usage.All.Contains("SelectedBrush")) -and (-not $playDrivesSel) -and ($rowUsed -and $rowUsed.Contains("GlyphBrush"))
-                            if ($drivesPlay -and $drivesSel) { $desc = "Accent, selection & Play button" }
-                            elseif ($drivesPlay) { $desc = "Accent & Play button" }
-                            elseif ($drivesSel) { $desc = "Accent & selection" }
-                        }
-                    }
-                }
-                "SelectedBrush" {
-                    if (-not $c -or $c.A -lt 242) { $include = $false }
-                    elseif (-not $usage.All.Contains("SelectedBrush")) { $include = $false }
-                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 24) { $include = $false }
-                }
-                "PrimaryButtonBackgroundBrush" {
-                    if (-not $c -or $c.A -lt 242) { $include = $false }
-                    elseif (-not ($playUsed -and $playUsed.Contains("PrimaryButtonBackgroundBrush"))) { $include = $false }
-                    elseif ($wb -and (Get-ThemeColorMaxDiff $wb $c) -le 24) { $include = $false }
-                    elseif ($rowUsed -and $rowUsed.Contains("PrimaryButtonBackgroundBrush")) { $desc = "Play button & selection" }
-                }
-                default {
-                    if ($c -and $c.A -lt 242) { $include = $false }
+                    if ($playUsed -and $playUsed.Contains("GlyphBrush") -and -not $playUsed.Contains("PrimaryButtonBackgroundBrush")) { $desc = "Accent & Play button" }
                 }
             }
-            if (-not $include) { continue }
         }
         $kept.Add([pscustomobject]@{
             key = $entry.key
@@ -434,18 +444,19 @@ function Get-ThemeModifierExpectedEntries {
             description = $desc
         }) | Out-Null
     }
-    # If WindowBackgourndBrush is the sole color picker, give it the self-explanatory auto-shade label.
-    $colorEntries = @($kept | Where-Object { $_.group -eq "Colors" })
+
+    # Colors in family order (theme-keys.json colorFamilies), everything else in catalog order.
+    $colorEntries = @($kept | Where-Object { $_.group -eq "Colors" } | Sort-Object { [Array]::IndexOf($masters, $_.key) })
     if ($colorEntries.Count -eq 1 -and $colorEntries[0].key -eq "WindowBackgourndBrush") {
         $colorEntries[0].description = "Theme color (all shades)"
     }
-    return @($kept)
+    return @(@($kept | Where-Object { $_.group -ne "Colors" }) + $colorEntries)
 }
 
 function Write-ThemeModifierManifest {
     <#
         Writes thememodifier.yaml next to theme.yaml. ThemeModifier edits Playnite's palette brushes on its own; this
-        file adds the theme's curated master colors (1-3 pickers) and layout/spacing sliders to its "Edit constants"
+        file adds the theme's color family masters (one picker per family) and layout/spacing sliders to its "Edit constants"
         tab, grouped and labelled from data/theme-keys.json. A name that is not a resource shows as a title.
     #>
     param([Parameter(Mandatory = $true)] [string]$Directory)
@@ -1013,6 +1024,65 @@ function Test-ThemeModifierManifest {
     if ($rows -gt 105) { "thememodifier.yaml needs $rows rows, but ThemeModifier 3.0.2 supports 105." }
 }
 
+function Test-ThemeColorCoverage {
+    <#
+        Every surface the theme paints must follow a ThemeModifier Colors picker (docs/themes/reference.md#thememodifier).
+        For each brush the theme XAML (outside Constants.xaml) reads that paints an opaque surface:
+          - a family master (data/theme-keys.json colorFamilies) must be a Colors picker in thememodifier.yaml;
+          - a family member, or a theme-only Local*Brush named like a surface, fails: point the element at its master,
+            or make the brush a translucent white/black (or master-tinted) overlay layered over the master.
+        A Local brush that is not a recolorable surface (art letterbox, logo plate) is exempted in Constants.template.xaml
+        with a comment: <!-- ThemeModifier fixed: LocalFooBrush, LocalBarBrush (reason) -->.
+    #>
+    param(
+        [Parameter(Mandatory = $true)] [string]$Directory,
+        $Catalog
+    )
+
+    $brushes = Get-ThemeBrushArgbMap -Directory $Directory
+    $gradients = Get-ThemeGradientBrushMap -Directory $Directory
+    $usage = Get-ThemeXamlBrushUsage -Directory $Directory
+
+    $fixed = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $constPath = Join-Path $Directory "Constants.xaml"
+    if (Test-Path -LiteralPath $constPath -PathType Leaf) {
+        foreach ($m in [regex]::Matches((Get-Content -Raw -Path $constPath), '<!--\s*ThemeModifier fixed:\s*([^(>]+?)(?:\([^)]*\))?\s*-->')) {
+            foreach ($k in $m.Groups[1].Value -split '[,\s]+') { if ($k) { $null = $fixed.Add($k) } }
+        }
+    }
+
+    $exposed = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $yamlPath = Join-Path $Directory "thememodifier.yaml"
+    if (Test-Path -LiteralPath $yamlPath -PathType Leaf) {
+        foreach ($line in Get-Content -LiteralPath $yamlPath -Encoding UTF8) {
+            if ($line -match '^  - "([A-Za-z0-9_]+Brush)": ".+"$') { $null = $exposed.Add($Matches[1]) }
+        }
+    }
+
+    $localSurface = '^Local\w*(Background|Surface|Face|Fill|Plate|Board|Card|Panel|Band|Paper|Tile|Sheet)Brush$'
+    foreach ($key in @($usage.All | Sort-Object)) {
+        $isLocal = $key -match $localSurface
+        if (-not $Catalog.ColorFamilyOf.ContainsKey($key) -and -not $isLocal) { continue }
+        if ($fixed.Contains($key)) { continue }
+        if (-not (Test-ThemeSurfaceBrushOpaque -Key $key -Brushes $brushes -Gradients $gradients)) { continue }
+
+        $files = @($usage.ByFile.Keys | Where-Object { $usage.ByFile[$_].Contains($key) } | Sort-Object)
+        $where = ($files | Select-Object -First 4) -join ", "
+        if ($files.Count -gt 4) { $where += ", +$($files.Count - 4) more" }
+        $g = $gradients[$key]
+        if ($Catalog.ColorMasters -contains $key) {
+            if ($g -and $g.Type -ne "LinearGradientBrush") {
+                "Colors: master '$key' is a $($g.Type); ThemeModifier edits only solid and linear-gradient brushes. Make it a SolidColorBrush and draw the gradient as a translucent overlay ($where)."
+            } elseif (-not $exposed.Contains($key)) {
+                "Colors: '$key' paints an opaque surface ($where) but thememodifier.yaml has no picker for it. Add it to Colors, or point those elements at another master."
+            }
+        } else {
+            $master = if ($isLocal) { "its family master" } else { "'$($Catalog.ColorFamilyOf[$key])'" }
+            "Colors: '$key' paints an opaque surface ($where) that no picker reaches. Point those elements at $master, or make '$key' a translucent overlay layered over the master."
+        }
+    }
+}
+
 function Test-ThemeBuild {
     <#
         Static checks for a built theme folder. Playnite fails quietly on most of these, so they are the closest
@@ -1125,6 +1195,7 @@ function Test-ThemeBuild {
     }
 
     $errors.AddRange([string[]]@(Test-ThemeModifierManifest -Directory $Directory -Catalog $catalog -DefinedKeys $allOverlayKeys))
+    $errors.AddRange([string[]]@(Test-ThemeColorCoverage -Directory $Directory -Catalog $catalog))
 
     return @($errors | Select-Object -Unique)
 }

@@ -179,14 +179,18 @@ function updateRootReadme(text) {
     if (line.startsWith('#')) heading = line.replace(/^#+\s*/, '');
     if (!line.startsWith('| ')) return line;
     const cells = line.replace(/^\|\s*/, '').replace(/\s*\|\s*$/, '').split(/ \| /);
-    // Check if this is a plugin row (single addon with icon.png)
-    const plugin = addons.find((x) => x.kind === 'plugin' && line.includes(`${x.dir}/info/icon.png`));
-    if (plugin) {
-      used.add(plugin.key);
-      const firstCell = cells.shift();
-      const img = /<img\b[^>]*\/>/.exec(firstCell);
-      const first = img ? `<a href="${plugin.dir}/README.md">${img[0]}</a>` : firstCell;
-      return `| ${first} | **${plugin.name}** · ${releaseStatus(plugin)} |`;
+    // Plugin grid: two cells per row, each the icon (linking to the add-on page), a line break, then name and status.
+    const rowPlugins = cells.map((c) => addons.find((x) => x.kind === 'plugin' && c.includes(`${x.dir}/info/icon.png`)));
+    if (rowPlugins.some(Boolean)) {
+      const updated = cells.map((c, idx) => {
+        const pl = rowPlugins[idx];
+        if (!pl) return c;
+        used.add(pl.key);
+        const img = /<img\b[^>]*\/>/.exec(c);
+        const icon = img ? `<a href="${pl.dir}/README.md">${img[0]}</a>` : c.split('<br>')[0];
+        return `${icon}<br>[**${pl.name}**](${pl.dir}/README.md) · ${releaseStatus(pl)}`;
+      });
+      return `| ${updated.join(' | ')} |`;
     }
     // Otherwise, check if this is a 2-column theme grid row
     const rowThemes = cells.map((c) => addons.find((x) => x.kind === 'theme' && c.includes(`${x.dir}/art/screenshot-details.png`)));

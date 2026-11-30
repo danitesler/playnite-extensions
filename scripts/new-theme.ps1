@@ -302,7 +302,7 @@ Which $DesignSystem token plays each key (Playnite palette first, then shared ke
 
 ## ThemeModifier
 
-ThemeModifier's Edit constants list puts configuration and sizing sections first (``Game page``, ``Spacing``), followed right after by ``Colors`` (auto-generated from ``scripts/data/theme-keys.json`` with layout-aware labels, or a ``# custom`` ``src/thememodifier.yaml`` in the same order). Identify the theme's main color families (backgrounds, top bar/sidebar chrome, accent/selection, Play/Start buttons) and wire every shade, glossy gradient, and sibling surface in each family to its single master ``{DynamicResource ...Brush}`` via translucent ``#AARRGGBB`` black/white overlays so editing one color shifts all its shades live without hiding any distinct visible zone. Keep ``PopupBackgroundBrush``, ``TooltipBackgroundBrush``, and light-theme controls opaque, and bind ``WindowArtSwatch`` / ``PageRoot`` fade stops to opaque ``WindowBackgourndBrush``.
+ThemeModifier's Edit constants list puts configuration and sizing sections first (``Game page``, ``Spacing``), followed right after by ``Colors`` (auto-generated from ``scripts/data/theme-keys.json`` with layout-aware labels, or a ``# custom`` ``src/thememodifier.yaml`` in the same order). Colors has one picker per color family (``colorFamilies`` in ``scripts/data/theme-keys.json``), shown when the theme paints that master opaque. Every other surface of a family (hover, pressed, checked, light/deep steps, title bars, search boxes, chips, tooltips, Local faces and gloss) is the master itself or a translucent ``#AARRGGBB`` white/black overlay drawn over it, so one picker moves every shade of its zone. Check with ``pwsh scripts/theme-color-shades.ps1 -Extension <key>``; ``validate-extension.ps1`` fails an unreachable surface. Keep ``PopupBackgroundBrush``, ``TooltipBackgroundBrush``, and light-theme controls opaque, and bind ``WindowArtSwatch`` / ``PageRoot`` fade stops to opaque ``WindowBackgourndBrush``.
 
 ## Component spacing (``src/Common.xaml``)
 
@@ -416,5 +416,7 @@ Write-Host "     In DefaultControls/Button.xaml add the ThemeModifier icon-butto
 Write-Host "     Window background (src/themes/AGENTS.md): Views/Library.xaml shows PART_ImageBackground at full strength (no scrim, tint, mask, blur); a"
 Write-Host "     {Settings ShowBackgroundImageOnWindow} trigger turns the top bar, side panels and game pages see-through and collapses HeroArt;"
 Write-Host "     DefaultControls/Slider.xaml disables ThemeModifier's GameBannerHeight slider while it is on."
+Write-Host "     ThemeModifier Colors: every surface follows one family picker; hover/pressed/checked shades are translucent overlays over the master"
+Write-Host "     (docs/themes/reference.md#thememodifier). .\scripts\theme-color-shades.ps1 -Extension $Key lists what no picker reaches."
 Write-Host "  6. Add info/icon.png (512x512), then .\scripts\build-theme.ps1 -Extension $Key (deploys and restarts Playnite if running)."
 
