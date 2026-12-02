@@ -58,7 +58,7 @@ function pane(layout, widthKey, padding) {
     </Control>
     <Border Background="{DynamicResource ShellBackgroundBrush}" BorderBrush="{DynamicResource GiltFadeBrush}" BorderThickness="1" Padding="${padding}">
         <StackPanel Width="{DynamicResource ${widthKey}}">
-${indent(header('LOCGameDetails', 'GiltFade0Brush', '0,0,0,4', 'GiltFade0Brush'), 12)}
+${indent(header('LOCGameDetails', 'GiltFade0Brush', '0,0,0,14', 'GiltFade0Brush'), 12)}
             <Grid ClipToBounds="True">
                 <StackPanel Margin="0,-33,0,-8">
 ${indent(META_GROUPS.map((g, i) => metadataGroup(g, layout, { fieldOptions: { ...fieldOptions, captionForeground: 'GiltFade5Brush' }, borderBrush: `GiltFadeDim${i}Brush` })).join('\n'), 20)}

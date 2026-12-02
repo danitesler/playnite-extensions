@@ -1,4 +1,4 @@
-# --- AGENTS.md rule checks ---------------------------------------------------------------------------------------
+﻿# --- AGENTS.md rule checks ---------------------------------------------------------------------------------------
 # Static lints for rules that have regressed before. They read parsed XAML (comments are not nodes, so a comment
 # that mentions IconPadding or CornerRadiusFull never trips them) and return error strings like Test-ThemeBuild.
 
@@ -1878,4 +1878,208 @@ function Add-TemplateScopeNames {
         if ($name) { $Names.Add($name) | Out-Null }
         Add-TemplateScopeNames -Node $child -Names $Names -XamlNs $XamlNs
     }
+}
+
+function Test-SidebarAchievementsParity {
+    <#
+        AGENTS.md "Plugin integration standard": sidebar Achievements ({prefix}AchievementsPanel) must sit inside
+        {prefix}MetadataColumn inheriting GameActivity's styling — transparent inline section with matching header
+        typography/foreground, flush padding/alignment, and the theme's MetaScores bottom divider (never a nested
+        boxed card when GameActivity is inline; grouped-card themes match their GameActivityPanel card).
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    foreach ($pair in @(
+        @{ Relative = 'Views/DetailsViewGameOverview.xaml'; Prefix = 'Details' },
+        @{ Relative = 'Views/GridViewGameOverview.xaml';    Prefix = 'Grid' }
+    )) {
+        $entry = Get-CachedThemeXamlEntries -Directory $Directory | Where-Object { ($_.Relative -replace '\\', '/') -eq $pair.Relative } | Select-Object -First 1
+        if (-not $entry -or -not $entry.Doc) { continue }
+        $doc = $entry.Doc
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $pair.Relative
+        $prefix = $pair.Prefix
+
+        $col = $doc.SelectSingleNode("//*[@*[local-name()='Name']='${prefix}MetadataColumn']")
+        if (-not $col) { continue }
+        $gaPanel = $col.SelectSingleNode(".//*[@Tag='{DynamicResource ShowGameActivity}']")
+        $achPanel = $col.SelectSingleNode(".//*[@*[local-name()='Name']='${prefix}AchievementsPanel']")
+        if (-not $gaPanel) { continue }
+        if (-not $achPanel) {
+            $errors.Add("${where}: missing ${prefix}AchievementsPanel inside ${prefix}MetadataColumn (must integrate Achievements inline above GameActivity).") | Out-Null
+            continue
+        }
+        # Achievements must sit at the top of the metadata sidebar directly ABOVE GameActivity.
+        if ($gaPanel.ParentNode -and $achPanel.ParentNode -eq $gaPanel.ParentNode) {
+            $siblings = @($gaPanel.ParentNode.ChildNodes | Where-Object { $_.NodeType -eq 'Element' })
+            $achIdx = [Array]::IndexOf($siblings, $achPanel)
+            $gaIdx = [Array]::IndexOf($siblings, $gaPanel)
+            if ($achIdx -lt 0 -or $gaIdx -lt 0 -or $achIdx -gt $gaIdx) {
+                $errors.Add("${where}: ${prefix}AchievementsPanel must sit above GameActivity in ${prefix}MetadataColumn (found Achievements index $achIdx, GameActivity index $gaIdx).") | Out-Null
+            }
+        }
+        if ($achPanel.GetAttribute('Style') -match 'LocalPluginSectionCardStyle') {
+            $errors.Add("${where}: ${prefix}AchievementsPanel must not use LocalPluginSectionCardStyle; inherit GameActivity's styling inside the metadata container.") | Out-Null
+        }
+
+        $gaBg = $gaPanel.GetAttribute('Background')
+        $achBg = $achPanel.GetAttribute('Background')
+        $achBorder = $achPanel.GetAttribute('BorderThickness')
+        if ([string]::IsNullOrWhiteSpace($gaBg)) {
+            if (-not [string]::IsNullOrWhiteSpace($achBg) -and $achBg -ne 'Transparent') {
+                $errors.Add("${where}: ${prefix}AchievementsPanel sets Background=`"$achBg`" while GameActivity is transparent; remove the nested card background.") | Out-Null
+            }
+            if (-not [string]::IsNullOrWhiteSpace($achBorder) -and $achBorder -ne '0') {
+                $errors.Add("${where}: ${prefix}AchievementsPanel sets BorderThickness=`"$achBorder`" while GameActivity is borderless; remove the nested card border.") | Out-Null
+            }
+        } elseif ($achBg -ne $gaBg) {
+            $errors.Add("${where}: ${prefix}AchievementsPanel Background=`"$achBg`" must match GameActivity Background=`"$gaBg`".") | Out-Null
+        }
+
+        $gaTitle = $gaPanel.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='GameActivity']")
+        $achTitle = $achPanel.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='Achievements']")
+        if (-not $achTitle) {
+            $errors.Add("${where}: ${prefix}AchievementsPanel is missing its 'Achievements' header TextBlock.") | Out-Null
+        } elseif ($gaTitle) {
+            foreach ($attr in @('FontFamily', 'FontSize', 'FontWeight', 'Foreground')) {
+                $expected = $gaTitle.GetAttribute($attr)
+                $actual = $achTitle.GetAttribute($attr)
+                if ($expected -ne $actual) {
+                    $errors.Add("${where}: ${prefix}AchievementsPanel title ${attr}=`"$actual`" must match GameActivity title ${attr}=`"$expected`".") | Out-Null
+                }
+            }
+        }
+
+        $gaDivider = $gaPanel.SelectSingleNode(".//*[local-name()='Border' and @Margin='0,12,0,0' and @IsHitTestVisible='False']")
+        $achDivider = $achPanel.SelectSingleNode(".//*[local-name()='Border' and @Margin='0,12,0,0' and @IsHitTestVisible='False']")
+        if ($gaDivider -and -not $achDivider) {
+            $errors.Add("${where}: ${prefix}AchievementsPanel is missing its bottom divider matching GameActivity.") | Out-Null
+        }
+    }
+    return @($errors | Select-Object -Unique)
+}
+
+function Test-MediaShowcaseRules {
+    <#
+        AGENTS.md "Plugin integration standard" (Finding F20):
+        - {prefix}MediaHeader ("Media" title + subtabs) must collapse when no media is loaded (including during skeleton loading)
+          and when fewer than 2 media plugin hosts are available.
+        - {prefix}SrcSteamHost and {prefix}SrcTrailerHost must disable unavailable Steam/Trailer subtabs (IsEnabled=False default
+          with ShowOnDisabled tooltips) and LocalMediaSubtabButtonStyle must style IsEnabled=False cleanly.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $commonEntry = Get-CachedThemeXamlEntries -Directory $Directory | Where-Object { ($_.Relative -replace '\\', '/') -eq 'Common.xaml' } | Select-Object -First 1
+    if ($commonEntry -and $commonEntry.Doc) {
+        $subtabStyle = $commonEntry.Doc.SelectSingleNode("//*[@*[local-name()='Key']='LocalMediaSubtabButtonStyle']")
+        if ($subtabStyle) {
+            $whereCommon = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative 'Common.xaml'
+            if (-not $subtabStyle.SelectSingleNode(".//*[local-name()='Trigger' and @Property='IsEnabled' and @Value='False']")) {
+                $errors.Add("${whereCommon}: LocalMediaSubtabButtonStyle must define an IsEnabled='False' trigger so unavailable Steam/Trailer buttons look disabled.") | Out-Null
+            }
+        }
+    }
+
+    $tabCtrlEntry = Get-CachedThemeXamlEntries -Directory $Directory | Where-Object { ($_.Relative -replace '\\', '/') -eq 'DefaultControls/TabControl.xaml' } | Select-Object -First 1
+    if ($tabCtrlEntry -and $tabCtrlEntry.Doc) {
+        $whereTab = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative 'DefaultControls/TabControl.xaml'
+        $hdrTrigger = $tabCtrlEntry.Doc.SelectSingleNode(".//*[local-name()='Trigger' and @Property='Tag' and @Value='HeaderOnly']")
+        if (-not $hdrTrigger) {
+            $errors.Add("${whereTab}: TabControl style must define <Trigger Property='Tag' Value='HeaderOnly'> collapsing its content container, stretching HeaderBorder if present, and keeping overview tabs on a single row.") | Out-Null
+        } elseif (-not $hdrTrigger.SelectSingleNode(".//*[local-name()='Viewbox' and @*[local-name()='Name']='HeaderSingleRowBox' and @StretchDirection='DownOnly']")) {
+            $errors.Add("${whereTab}: Tag='HeaderOnly' TabControl template must wrap HeaderPanel in <Viewbox x:Name='HeaderSingleRowBox' Stretch='Uniform' StretchDirection='DownOnly'> so overview tabs never split into 2 rows.") | Out-Null
+        } else {
+            $hdrRule = $hdrTrigger.SelectSingleNode(".//*[@*[local-name()='Name']='HeaderRule']")
+            if ($hdrRule) {
+                $hrMargin = $hdrRule.GetAttribute('Margin')
+                if ($hrMargin -and $hrMargin -ne '0' -and $hrMargin -notmatch ',0$') {
+                    $errors.Add("${whereTab}: Tag='HeaderOnly' HeaderRule must align with HeaderBorder (bottom margin 0, found '$hrMargin') so tab underlines never shift.") | Out-Null
+                }
+            }
+        }
+    }
+
+    foreach ($pair in @(
+        @{ Relative = 'Views/DetailsViewGameOverview.xaml'; Prefix = 'Details' },
+        @{ Relative = 'Views/GridViewGameOverview.xaml';    Prefix = 'Grid' }
+    )) {
+        $entry = Get-CachedThemeXamlEntries -Directory $Directory | Where-Object { ($_.Relative -replace '\\', '/') -eq $pair.Relative } | Select-Object -First 1
+        if (-not $entry -or -not $entry.Doc) { continue }
+        $doc = $entry.Doc
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $pair.Relative
+        $prefix = $pair.Prefix
+
+        $carousel = $doc.SelectSingleNode("//*[@*[local-name()='Name']='${prefix}MediaCarousel']")
+        if (-not $carousel) { continue }
+
+        # Standard full-width theme TabControl on game overview (never generic RadioButton tabs)
+        $tabCtrlNode = $doc.SelectSingleNode("//*[local-name()='TabControl' and @*[local-name()='Name']='${prefix}TabControl']")
+        if (-not $tabCtrlNode) {
+            $errors.Add("${where}: game overview tabs must use standard theme <TabControl x:Name='${prefix}TabControl' Tag='HeaderOnly' HorizontalAlignment='Stretch'> (not custom RadioButton pills).") | Out-Null
+        } else {
+            if ($tabCtrlNode.GetAttribute('Tag') -ne 'HeaderOnly' -or $tabCtrlNode.GetAttribute('HorizontalAlignment') -ne 'Stretch') {
+                $errors.Add("${where}: ${prefix}TabControl must set Tag='HeaderOnly' and HorizontalAlignment='Stretch' to span full width without an empty content frame.") | Out-Null
+            }
+            $tabItems = @($tabCtrlNode.SelectNodes("./*[local-name()='TabItem']"))
+            if ($tabItems.Count -lt 6) {
+                $errors.Add("${where}: ${prefix}TabControl must host all 6 standard <TabItem>s (found $($tabItems.Count)).") | Out-Null
+            }
+            foreach ($ti in $tabItems) {
+                if ($ti.GetAttribute('Focusable') -eq 'False') {
+                    $errors.Add("${where}: <TabItem> inside ${prefix}TabControl must not set Focusable='False' (breaks WPF mouse-click selection).") | Out-Null
+                }
+            }
+        }
+
+        foreach ($req in @("${prefix}MediaHeader", "${prefix}HasSteamMedia", "${prefix}TrailerCheckPending", "${prefix}TrailerHoldActive", "${prefix}HasTrailerMedia", "${prefix}HasStoreMedia", "${prefix}HasCapturesMedia")) {
+            if (-not $carousel.SelectSingleNode(".//*[@*[local-name()='Name']='${req}']")) {
+                $errors.Add("${where}: ${prefix}MediaCarousel missing ${req} (Finding F20).") | Out-Null
+            }
+        }
+        $header = $carousel.SelectSingleNode(".//*[@*[local-name()='Name']='${prefix}MediaHeader']")
+        if ($header) {
+            $headerXml = $header.OuterXml
+            if ($headerXml -notmatch "ElementName=${prefix}HasSteamMedia") {
+                $errors.Add("${where}: ${prefix}MediaHeader must collapse when no media is loaded (${prefix}HasSteamMedia..HasCapturesMedia).") | Out-Null
+            }
+            if ($headerXml -notmatch "ElementName=${prefix}SrcTrailerHost") {
+                $errors.Add("${where}: ${prefix}MediaHeader must collapse when fewer than 2 media plugin hosts exist.") | Out-Null
+            }
+        }
+        foreach ($hostName in @("${prefix}SrcSteamHost", "${prefix}SrcTrailerHost")) {
+            $hostNode = $carousel.SelectSingleNode(".//*[@*[local-name()='Name']='${hostName}']")
+            if ($hostNode -and $hostNode.OuterXml -notmatch 'Property="IsEnabled"\s+Value="False"') {
+                $errors.Add("${where}: ${hostName} must default IsEnabled='False' so unavailable Steam/Trailer tabs appear disabled.") | Out-Null
+            }
+        }
+        # Verify Steam loading skeleton uses responsive 16:9 stage height (599 / 480+111), never a fixed short 110..240px box.
+        $scopeNode = $carousel.SelectSingleNode(".//*[@*[local-name()='Name']='SteamScreenshotsGameScope']")
+        if ($scopeNode) {
+            $scopeXml = $scopeNode.OuterXml
+            if ($scopeXml -match 'LOC_SteamScreenshots_SteamScreenshotsLabel|LOCScreenshotsLabel|<GroupBox\b') {
+                $errors.Add("${where}: SteamScreenshotsGameScope must not contain a duplicate legacy Screenshots heading/divider or GroupBox wrapper (causes Steam vs Trailer vertical jump).") | Out-Null
+            }
+            if ($scopeXml -match 'SteamScreenshotsSkeletonTemplate') {
+                $tplNode = $doc.SelectSingleNode("//*[@*[local-name()='Key']='SteamScreenshotsSkeletonTemplate']")
+                if (-not $tplNode) {
+                    $detEntry = Get-CachedThemeXamlEntries -Directory $Directory | Where-Object { ($_.Relative -replace '\\', '/') -eq 'Views/DetailsViewGameOverview.xaml' } | Select-Object -First 1
+                    if ($detEntry -and $detEntry.Doc) { $tplNode = $detEntry.Doc.SelectSingleNode("//*[@*[local-name()='Key']='SteamScreenshotsSkeletonTemplate']") }
+                }
+                if (-not $tplNode -and $commonEntry -and $commonEntry.Doc) {
+                    $tplNode = $commonEntry.Doc.SelectSingleNode("//*[@*[local-name()='Key']='SteamScreenshotsSkeletonTemplate']")
+                }
+                if ($tplNode) {
+                    $tplXml = $tplNode.OuterXml
+                    $hasStageHeight = ($tplXml -match '\(x \* 9 / 16 (?:&gt;|>) 480\) \? (?:599|480)') -or ($tplXml -match 'MaxHeight="480"' -and $tplXml -match 'MaxHeight="111"')
+                    if (-not $hasStageHeight) {
+                        $errors.Add("${where}: SteamScreenshotsSkeletonTemplate must scale to the full 16:9 media stage height (capped at 480 + 111 = 599), never a fixed short box.") | Out-Null
+                    }
+                }
+            } elseif ($scopeXml -match 'NotifyOnTargetUpdated=True' -and $scopeXml -notmatch '\(x \* 9 / 16 (?:&gt;|>) 480\) \? 599') {
+                $errors.Add("${where}: Notify-mode Steam loading skeleton must use responsive 16:9 stage height (599 / +119), never a fixed short height.") | Out-Null
+            }
+        }
+    }
+    return @($errors | Select-Object -Unique)
 }

@@ -159,22 +159,22 @@ ${indent(pageRootStyle('GameOverviewBackgroundBrush', 'Grid'), 24)}
                                       CanContentScroll="False"
                                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                             <Grid>
-                                <!-- Hero Art Layer -->
+                                <!-- Hero Art Layer (smooth multi-stop opacity mask so no horizontal seam appears over PageAtmosphere) -->
                                 <Grid x:Name="HeroArt" VerticalAlignment="Top" ClipToBounds="True">
 ${indent(heroVisibilityStyle({ mode: 'height', includeNullGame: true }), 36)}
+                                    <Grid.OpacityMask>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#FF000000" Offset="0" />
+                                            <GradientStop Color="#FA000000" Offset="0.25" />
+                                            <GradientStop Color="#CC000000" Offset="0.50" />
+                                            <GradientStop Color="#73000000" Offset="0.72" />
+                                            <GradientStop Color="#26000000" Offset="0.88" />
+                                            <GradientStop Color="#00000000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Grid.OpacityMask>
                                     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
 ${indent(bannerDarkeningFloor(), 36)}
-                                    <!-- Seamless Midnight Sapphire bottom fade -->
-                                    <Rectangle IsHitTestVisible="False">
-                                        <Rectangle.Fill>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                <GradientStop Color="#1406112A" Offset="0" />
-                                                <GradientStop Color="#6606112A" Offset="0.55" />
-                                                <GradientStop Color="#FF06112A" Offset="1" />
-                                            </LinearGradientBrush>
-                                        </Rectangle.Fill>
-                                    </Rectangle>
                                 </Grid>
 
                                 <!-- Selected Game Content Stack -->
@@ -182,45 +182,42 @@ ${indent(bannerDarkeningFloor(), 36)}
 ${indent(hideWhenNoGame('StackPanel'), 36)}
 ${indent(bannerSpacer('x * 168 / 320', 20, isGrid ? 'GridBannerSpacer' : 'BannerSpacer'), 36)}
 
-                                    <!-- Header Band (Panel.ZIndex=2 on StackPanel & DockPanel keeps inline close button clickable while scrolling) -->
-                                    <StackPanel x:Name="HeaderBlock" Panel.ZIndex="2" Margin="0,0,0,18">
-                                        <DockPanel Panel.ZIndex="2" Margin="0,0,0,14">${inlineClose}
-                                            <Image x:Name="PART_ImageIcon" DockPanel.Dock="Left"
-                                                   MaxWidth="44" MaxHeight="44" Margin="0,0,14,0"
-                                                   VerticalAlignment="Center"
-                                                   RenderOptions.BitmapScalingMode="Fant" Stretch="Uniform" />
-
-                                            <TextBlock x:Name="PART_TextDisplayName" VerticalAlignment="Center"
-                                                       FontFamily="{DynamicResource HeadingFontFamily}"
-                                                       FontSize="{DynamicResource FontSizeLargest}"
-                                                       FontWeight="Bold"
-                                                       Foreground="{DynamicResource TextBrush}"
-                                                       TextWrapping="Wrap" />
-                                        </DockPanel>
-
-                                        <!-- Hero Action Bar: Solar Halo Play + RunningActionIndicator + More & Edit squares -->
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Grid Margin="0,0,10,0">
+                                    <!-- Header Band (Panel.ZIndex=2 keeps inline close button clickable while scrolling; action buttons right-aligned with title) -->
+                                    <DockPanel x:Name="HeaderBlock" Panel.ZIndex="2" LastChildFill="True" Margin="0,0,0,18">
+                                        <!-- Hero Action Bar: Solar Halo Play + RunningActionIndicator + More & Edit squares (uniform 10px spacing) -->
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <Grid Margin="0">
                                                 <Button x:Name="PART_ButtonPlayAction" Style="{DynamicResource PlayButton}" />
                                                 <Button x:Name="PART_ButtonContextAction" Style="{DynamicResource PlayButton}" Tag="ContextAction" />
                                                 <Control Style="{DynamicResource RunningActionIndicator}" />
                                             </Grid>
                                             <Button x:Name="PART_ButtonMoreActions" Style="{DynamicResource SecondaryButton}"
-                                                    Width="38" Height="38" MinWidth="38" MinHeight="38" Padding="0" Margin="0"
+                                                    Width="38" Height="38" MinWidth="38" MinHeight="38" Padding="0" Margin="10,0,0,0"
                                                     Focusable="False" ToolTip="{DynamicResource LOCMoreAction}">
                                                 <ContentControl Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                 Focusable="False" IsTabStop="False"
                                                                 Content="{DynamicResource IconOptions}" ContentTemplate="{DynamicResource IconTemplate}" />
                                             </Button>
                                             <Button x:Name="PART_ButtonEditGame" Style="{DynamicResource SecondaryButton}"
-                                                    Width="38" Height="38" MinWidth="38" MinHeight="38" Padding="0"
+                                                    Width="38" Height="38" MinWidth="38" MinHeight="38" Padding="0" Margin="10,0,0,0"
                                                     Focusable="False" ToolTip="{DynamicResource LOCEditGame}">
                                                 <ContentControl Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                 Focusable="False" IsTabStop="False"
                                                                 Content="{DynamicResource IconEdit}" ContentTemplate="{DynamicResource IconTemplate}" />
                                             </Button>
-                                        </StackPanel>
-                                    </StackPanel>
+                                        </StackPanel>${inlineClose}
+                                        <Image x:Name="PART_ImageIcon" DockPanel.Dock="Left"
+                                               MaxWidth="44" MaxHeight="44" Margin="0,0,14,0"
+                                               VerticalAlignment="Center"
+                                               RenderOptions.BitmapScalingMode="Fant" Stretch="Uniform" />
+
+                                        <TextBlock x:Name="PART_TextDisplayName" VerticalAlignment="Center"
+                                                   FontFamily="{DynamicResource HeadingFontFamily}"
+                                                   FontSize="{DynamicResource FontSizeLargest}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </DockPanel>
 
                                     <!-- Cover art (shown only when Playnite's ShowCoverImage setting enables it) -->
                                     <Image x:Name="PART_ImageCover" MaxHeight="240" HorizontalAlignment="Left"

@@ -72,11 +72,11 @@
          testing off, in a Grid next to the plugin's ContentControl, visible while that control has no height. -->
     <ControlTemplate x:Key="SteamScreenshotsSkeletonTemplate" TargetType="{x:Type Control}">
         <StackPanel x:Name="SkeletonRoot" IsHitTestVisible="False" SnapsToDevicePixels="True">
-            <Viewbox Stretch="Uniform">
+            <Viewbox Stretch="Uniform" MaxHeight="480">
                 <Border Width="1600" Height="900" CornerRadius="16"
                         Background="{TemplateBinding Foreground}" Opacity="0.2" />
             </Viewbox>
-            <Viewbox Stretch="Uniform" Margin="0,8,0,0">
+            <Viewbox Stretch="Uniform" Margin="0,8,0,0" MaxHeight="111">
                 <Grid Width="1600" Height="173">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -233,4 +233,518 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
     <!-- menu-mark end LocalQuestlogMenuMarkTemplate -->
+
+    <!-- PLUGIN-INTEGRATION:START -->
+    <!-- Shared plugin integration styles aligned to this theme's palette, typography, and corner radius (docs/themes/plugin-integration.md). -->
+    <Style x:Key="LocalPluginSectionCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource ExpanderBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SlotBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <Style x:Key="LocalPluginSectionHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <Style x:Key="LocalPluginPillStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NormalBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <!-- Game page segmented tab button styled in the theme's own surface, hover, selection, and corner radius. -->
+    <Style x:Key="LocalSegmentedTabButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="TabGrid" Background="Transparent" MinHeight="28" SnapsToDevicePixels="True">
+                        <Border x:Name="HoverFace" Opacity="0" IsHitTestVisible="False" Background="{DynamicResource SelectedBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" />
+                        <Border x:Name="SelectedPlate" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False"
+                                Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" />
+                        <TextBlock x:Name="TextContent" Padding="14,2,14,2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Style="{DynamicResource BaseTextBlockStyle}" FontSize="13" Foreground="{TemplateBinding Foreground}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0" />
+                        </TextBlock>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" TargetName="TextContent" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="SegHoverIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverFace" Storyboard.TargetProperty="Opacity" To="0.28" Duration="0:0:0.11" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="SegHoverOut">
+                                    <Storyboard>
+                                        <DoubleAnimation FillBehavior="Stop" Storyboard.TargetName="HoverFace" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Visibility" Value="Visible" TargetName="SelectedPlate" />
+                            <Setter Property="Visibility" Value="Hidden" TargetName="HoverFace" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" TargetName="TextContent" />
+                            <Setter Property="FontWeight" Value="SemiBold" TargetName="TextContent" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="SegSelectIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="SegSelectIn" />
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Compact media/filter subtab button (supports disabled state + active-pane Tag highlight for Media subtabs) -->
+    <Style x:Key="LocalMediaSubtabButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="SubtabGrid" Background="Transparent" MinHeight="24" SnapsToDevicePixels="True">
+                        <Border x:Name="HoverFace" Opacity="0" IsHitTestVisible="False" Background="{DynamicResource SelectedBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" />
+                        <Border x:Name="SelectedPlate" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False"
+                                Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" />
+                        <TextBlock x:Name="TextContent" Padding="10,2,10,2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Style="{DynamicResource BaseTextBlockStyle}" FontSize="12" Foreground="{TemplateBinding Foreground}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="1,0" />
+                        </TextBlock>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" TargetName="TextContent" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="SubHoverIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverFace" Storyboard.TargetProperty="Opacity" To="0.28" Duration="0:0:0.11" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard x:Name="SubHoverOut">
+                                    <Storyboard>
+                                        <DoubleAnimation FillBehavior="Stop" Storyboard.TargetName="HoverFace" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="True" />
+                                <Condition Property="Tag" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" TargetName="SelectedPlate" />
+                            <Setter Property="Visibility" Value="Hidden" TargetName="HoverFace" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" TargetName="TextContent" />
+                            <Setter Property="FontWeight" Value="SemiBold" TargetName="TextContent" />
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard x:Name="SubSelectIn">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedPlate" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="SubSelectIn" />
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                        <Trigger Property="Tag" Value="{x:Static Visibility.Visible}">
+                            <Setter Property="Visibility" Value="Visible" TargetName="SelectedPlate" />
+                            <Setter Property="Opacity" Value="1" TargetName="SelectedPlate" />
+                            <Setter Property="Visibility" Value="Hidden" TargetName="HoverFace" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" TargetName="TextContent" />
+                            <Setter Property="FontWeight" Value="SemiBold" TargetName="TextContent" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed" TargetName="SelectedPlate" />
+                            <Setter Property="Visibility" Value="Collapsed" TargetName="HoverFace" />
+                            <Setter Property="Opacity" Value="0.35" TargetName="TextContent" />
+                            <Setter Property="FontWeight" Value="Normal" TargetName="TextContent" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" TargetName="TextContent" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- PlayniteAchievements rarity medals (distinct geometric silhouettes: Bronze -> Silver -> Gold -> Platinum). -->
+    <ControlTemplate x:Key="LocalMedalBronzeTemplate" TargetType="Control">
+        <Viewbox Width="14" Height="14" Stretch="Uniform" IsHitTestVisible="False">
+            <Canvas Width="24" Height="24">
+                <Path Data="M 12,2.2 L 21.8,20.6 L 2.2,20.6 Z" Stroke="#B3FFEBDC" StrokeThickness="1.3" StrokeLineJoin="Round">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0.00" Color="#5A3320" />
+                            <GradientStop Offset="0.35" Color="#B56A37" />
+                            <GradientStop Offset="0.58" Color="#F2C08C" />
+                            <GradientStop Offset="1.00" Color="#7A442A" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+            </Canvas>
+        </Viewbox>
+    </ControlTemplate>
+    <ControlTemplate x:Key="LocalMedalSilverTemplate" TargetType="Control">
+        <Viewbox Width="14" Height="14" Stretch="Uniform" IsHitTestVisible="False">
+            <Canvas Width="24" Height="24">
+                <Path Data="M 12,1.8 L 22.2,12 L 12,22.2 L 1.8,12 Z" Stroke="#B3FFFFFF" StrokeThickness="1.3" StrokeLineJoin="Round">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0.00" Color="#3B4452" />
+                            <GradientStop Offset="0.35" Color="#A6B1BF" />
+                            <GradientStop Offset="0.58" Color="#F7F9FF" />
+                            <GradientStop Offset="1.00" Color="#5E6B7A" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+            </Canvas>
+        </Viewbox>
+    </ControlTemplate>
+    <ControlTemplate x:Key="LocalMedalGoldTemplate" TargetType="Control">
+        <Viewbox Width="14" Height="14" Stretch="Uniform" IsHitTestVisible="False">
+            <Canvas Width="24" Height="24">
+                <Path Data="M 12,2.2 L 21,8.2 L 17.6,19.8 L 6.4,19.8 L 3,8.2 Z" Stroke="#B3FFFAD2" StrokeThickness="1.3" StrokeLineJoin="Round">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0.00" Color="#593F0A" />
+                            <GradientStop Offset="0.35" Color="#CF9B1F" />
+                            <GradientStop Offset="0.58" Color="#FFF2A8" />
+                            <GradientStop Offset="1.00" Color="#8A600B" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+            </Canvas>
+        </Viewbox>
+    </ControlTemplate>
+    <ControlTemplate x:Key="LocalMedalPlatinumTemplate" TargetType="Control">
+        <Viewbox Width="14" Height="14" Stretch="Uniform" IsHitTestVisible="False">
+            <Canvas Width="24" Height="24">
+                <Path Data="M 12,1.8 L 20.6,6.9 L 20.6,17.1 L 12,22.2 L 3.4,17.1 L 3.4,6.9 Z" Stroke="#B3EBFAFF" StrokeThickness="1.3" StrokeLineJoin="Round">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0.00" Color="#293B4D" />
+                            <GradientStop Offset="0.35" Color="#86C8FF" />
+                            <GradientStop Offset="0.58" Color="#FFFFFF" />
+                            <GradientStop Offset="1.00" Color="#5E7A94" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+            </Canvas>
+        </Viewbox>
+    </ControlTemplate>
+
+    <Style x:Key="LocalRarityBadgeToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Margin" Value="0,0,6,4" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NormalBorderBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Chip" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                            <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource GlyphBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Pulsing skeleton placeholders for async plugin panels (stop animation immediately when hidden). -->
+    <ControlTemplate x:Key="LocalAchievementsSkeletonTemplate" TargetType="{x:Type Control}">
+        <StackPanel x:Name="SkeletonRoot" IsHitTestVisible="False" SnapsToDevicePixels="True">
+            <DockPanel Margin="0,0,0,8">
+                <Border DockPanel.Dock="Right" Width="46" Height="10" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.16" />
+                <Border HorizontalAlignment="Left" Width="32" Height="10" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.22" />
+            </DockPanel>
+            <Border Height="6" CornerRadius="3" Background="{TemplateBinding Foreground}" Opacity="0.14" Margin="0,0,0,12" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Border Width="58" Height="22" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.12" Margin="0,0,6,0" />
+                <Border Width="58" Height="22" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.12" Margin="0,0,6,0" />
+                <Border Width="58" Height="22" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.12" Margin="0,0,6,0" />
+                <Border Width="58" Height="22" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.12" />
+            </StackPanel>
+            <DockPanel Margin="0,6">
+                <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.14" Margin="0,0,10,0" />
+                <Border DockPanel.Dock="Right" Width="34" Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.12" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <Border HorizontalAlignment="Left" Width="150" Height="10" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.18" Margin="0,0,0,5" />
+                    <Border HorizontalAlignment="Left" Width="230" Height="8" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.10" />
+                </StackPanel>
+            </DockPanel>
+            <DockPanel Margin="0,6">
+                <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.14" Margin="0,0,10,0" />
+                <Border DockPanel.Dock="Right" Width="34" Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.12" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <Border HorizontalAlignment="Left" Width="180" Height="10" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.18" Margin="0,0,0,5" />
+                    <Border HorizontalAlignment="Left" Width="200" Height="8" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.10" />
+                </StackPanel>
+            </DockPanel>
+            <DockPanel Margin="0,6">
+                <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.14" Margin="0,0,10,0" />
+                <Border DockPanel.Dock="Right" Width="34" Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.12" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <Border HorizontalAlignment="Left" Width="135" Height="10" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.18" Margin="0,0,0,5" />
+                    <Border HorizontalAlignment="Left" Width="260" Height="8" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.10" />
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="AchSkeletonPulse">
+                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                            <DoubleAnimation Storyboard.TargetName="SkeletonRoot" Storyboard.TargetProperty="Opacity"
+                                             From="1" To="0.45" Duration="0:0:0.85">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="AchSkeletonPulse" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="LocalNewsSkeletonTemplate" TargetType="{x:Type Control}">
+        <StackPanel x:Name="SkeletonRoot" IsHitTestVisible="False" SnapsToDevicePixels="True">
+            <StackPanel Margin="0,0,0,16">
+                <Border HorizontalAlignment="Left" Width="78" Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.14" Margin="0,0,0,7" />
+                <Border HorizontalAlignment="Left" Width="240" Height="12" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.20" Margin="0,0,0,7" />
+                <Border Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.11" Margin="0,0,0,5" />
+                <Border HorizontalAlignment="Left" Width="310" Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.10" />
+            </StackPanel>
+            <StackPanel Margin="0,0,0,16">
+                <Border HorizontalAlignment="Left" Width="72" Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.14" Margin="0,0,0,7" />
+                <Border HorizontalAlignment="Left" Width="210" Height="12" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.20" Margin="0,0,0,7" />
+                <Border Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.11" Margin="0,0,0,5" />
+                <Border HorizontalAlignment="Left" Width="270" Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.10" />
+            </StackPanel>
+            <StackPanel>
+                <Border HorizontalAlignment="Left" Width="84" Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.14" Margin="0,0,0,7" />
+                <Border HorizontalAlignment="Left" Width="190" Height="12" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.20" Margin="0,0,0,7" />
+                <Border Height="9" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.11" />
+            </StackPanel>
+        </StackPanel>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="NewsSkeletonPulse">
+                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                            <DoubleAnimation Storyboard.TargetName="SkeletonRoot" Storyboard.TargetProperty="Opacity"
+                                             From="1" To="0.45" Duration="0:0:0.85">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="NewsSkeletonPulse" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- BackToGame pill button: high-contrast RunningIndicatorBrush pill shown only while a game is running. -->
+    <Style x:Key="LocalBackToGameButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseStyle}">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Background" Value="{DynamicResource RunningIndicatorBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" Background="Transparent" SnapsToDevicePixels="True">
+                        <Border x:Name="Plate" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource NormalBorderBrush}"
+                                BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False" />
+                        <Border x:Name="HoverWash" Background="{DynamicResource SelectedBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                Opacity="0" IsHitTestVisible="False" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="{TemplateBinding Padding}" IsHitTestVisible="False">
+                            <Ellipse Width="7" Height="7" Fill="{TemplateBinding Foreground}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HoverWash" Property="Opacity" Value="0.35" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.82" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- DuplicateHider: crisp monochrome icons with dimmed uninstalled copies and selection frame. -->
+    <Style x:Key="DuplicateHider_IconStackPanelStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="DuplicateHider_IconContentControlStyle" TargetType="ContentControl">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Margin" Value="1,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Opacity" Value="0.88" />
+        <Setter Property="ToolTip" Value="{Binding SourceName}" />
+        <Setter Property="ToolTipService.Placement" Value="Top" />
+        <Setter Property="ToolTipService.VerticalOffset" Value="-4" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="150" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border x:Name="IconPlate" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                            CornerRadius="{DynamicResource ControlCornerRadius}" Padding="2" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="IconPlate" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                            <Setter TargetName="IconPlate" Property="BorderBrush" Value="{DynamicResource NormalBorderBrush}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                            <Setter TargetName="IconPlate" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                            <Setter TargetName="IconPlate" Property="BorderBrush" Value="{DynamicResource GlyphBrush}" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Game.IsInstalled}" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                <Setter Property="Opacity" Value="1" />
+            </DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Opacity" Value="1" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- DuplicateHider_ContentControl inline store switcher pills (applied via Tag on DuplicateHider_ContentControl). -->
+    <Style x:Key="LocalDuplicateHiderSwitcherStyle" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{DynamicResource ButtonBackgroundBrush}" BorderBrush="{DynamicResource NormalBorderBrush}"
+                            BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="3" Height="36"
+                            VerticalAlignment="Center" SnapsToDevicePixels="True">
+                        <ItemsControl ItemsSource="{Binding Games}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding SelectCommand}" ToolTip="{Binding DisplayString}" Cursor="Hand" Focusable="False" Height="28" Margin="1,0">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Pill" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                                        CornerRadius="{DynamicResource ControlCornerRadius}" Padding="7,0" SnapsToDevicePixels="True">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Image Source="{Binding Icon}" Width="15" Height="15" Stretch="Uniform"
+                                                               RenderOptions.BitmapScalingMode="Fant" VerticalAlignment="Center" />
+                                                        <TextBlock x:Name="PillText" Text="{Binding SourceName}" Margin="5,0,0,0" FontSize="12"
+                                                                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                                        <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" />
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                                        <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource GlyphBrush}" />
+                                                        <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource PrimaryButtonForegroundBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Game.IsInstalled}" Value="False">
+                                                        <Setter TargetName="Pill" Property="Opacity" Value="0.55" />
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding MoreThanOneCopy}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Games.Count, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 0'}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- PLUGIN-INTEGRATION:END -->
 </ResourceDictionary>
