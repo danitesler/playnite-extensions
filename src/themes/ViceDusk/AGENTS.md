@@ -82,6 +82,8 @@ Both `Views/DetailsViewGameOverview.xaml` and `Views/GridViewGameOverview.xaml` 
 
 ## Deviations
 
+- Play CTA (`PlayButton`, and the grid cover Play tile via `GridTileButton` `Tag="Play"`) is a Vice sunset orange gradient (`--vd-orange-hi` → `--vd-orange` → `--vd-orange-deep`, `LocalPlayGradientBrush`) with dark plum ink, not flamingo pink; hover washes to gold (`LocalPlayHotGradientBrush`). Other primary surfaces stay flamingo.
+
 - Running state uses Leonida GPS Cyan (`#0E7894` + scrim) rather than neon flamingo (`#F77BB8`) so running/launching indicators stay unmistakably separate from the Play CTA and active selections.
 - `LocalWhiteFadePlateTemplate` backs the `white-fade-bar.png` `OpacityMask` rectangle with solid `LocalWhiteFadeBrush` (`#D5BDD9`) so dark plum text (`#191223`) keeps high contrast across the full row width while the left 38% plateau reads pure white.
 

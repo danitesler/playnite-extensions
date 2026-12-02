@@ -67,7 +67,7 @@ namespace GameHoverDetails
         {
             game = null;
             anchor = null;
-            if (focus == null || IsHitOnMenu(focus))
+            if (focus == null || IsHitOnMenu(focus) || IsHitOnNonLibraryHost(focus))
             {
                 return false;
             }
@@ -97,8 +97,9 @@ namespace GameHoverDetails
         /// Outer-most visual ancestor that still carries the same game (stable anchor). Outside grid view,
         /// suppresses hover when the pointer is on an embedded ButtonBase under that host (play/info/toggles).
         /// Grid view keeps the hover so moving from cover to those icons does not dismiss the popup.
+        /// Ignores menus, game overview panes, and achievement plugin views/items.
         /// </summary>
-        private static void TryResolveGameAndAnchor(DependencyObject hit, IPlayniteAPI api, out Game game, out FrameworkElement anchor)
+        internal static void TryResolveGameAndAnchor(DependencyObject hit, IPlayniteAPI api, out Game game, out FrameworkElement anchor)
         {
             game = null;
             anchor = null;
@@ -107,7 +108,7 @@ namespace GameHoverDetails
                 return;
             }
 
-            if (IsHitOnMenu(hit))
+            if (IsHitOnMenu(hit) || IsHitOnNonLibraryHost(hit))
             {
                 return;
             }
@@ -185,6 +186,62 @@ namespace GameHoverDetails
         }
 
         /// <summary>
+        /// Suppress hover inside game overview panes (DetailsViewGameOverview / GridViewGameOverview)
+        /// and achievement plugin views (PlayniteAchievements / SuccessStory full views, sidebars, and lists),
+        /// while keeping small ViewItem badges embedded inside library game tiles hoverable.
+        /// </summary>
+        private static bool IsHitOnNonLibraryHost(DependencyObject hit)
+        {
+            for (var current = hit; current != null; current = GetTreeParent(current))
+            {
+                var type = current.GetType();
+                var name = type.Name;
+                if (string.Equals(name, "DetailsViewGameOverview", StringComparison.Ordinal)
+                    || string.Equals(name, "GridViewGameOverview", StringComparison.Ordinal))
+                {
+                    return true;
+                }
+
+                var ns = type.Namespace;
+                if (IsAchievementPluginNamespace(ns)
+                    && name.IndexOf("ViewItem", StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool IsAchievementPluginNamespace(string ns)
+        {
+            if (string.IsNullOrEmpty(ns))
+            {
+                return false;
+            }
+
+            return ns.Equals("PlayniteAchievements", StringComparison.OrdinalIgnoreCase)
+                || ns.StartsWith("PlayniteAchievements.", StringComparison.OrdinalIgnoreCase)
+                || ns.Equals("SuccessStory", StringComparison.OrdinalIgnoreCase)
+                || ns.StartsWith("SuccessStory.", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsIgnoredGameHolderType(Type type)
+        {
+            if (type == null)
+            {
+                return false;
+            }
+
+            if (IsAchievementPluginNamespace(type.Namespace))
+            {
+                return true;
+            }
+
+            return type.Name.IndexOf("Achievement", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>
         /// Parent of a hit-test or focus result. <see cref="VisualTreeHelper.GetParent"/> throws on
         /// <see cref="ContentElement"/> (e.g. a <c>Run</c> inside a TextBlock).
         /// </summary>
@@ -244,6 +301,11 @@ namespace GameHoverDetails
             try
             {
                 var t = dc.GetType();
+                if (IsIgnoredGameHolderType(t))
+                {
+                    return null;
+                }
+
                 var p = t.GetProperty("Game", BindingFlags.Instance | BindingFlags.Public);
                 if (p != null && typeof(Game).IsAssignableFrom(p.PropertyType))
                 {
