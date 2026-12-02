@@ -103,6 +103,7 @@ if ($onWindows -and $themes.Count -gt 0 -and -not $failed.Contains("build themes
         'GamePageBreakpointsRegressionTests.ps1'
         'GridDetailsPanelWidthRegressionTests.ps1'
         'GridOverviewLayoutRegressionTests.ps1'
+        'PluginIntegrationRegressionTests.ps1'
         'ProgressWindowRegressionTests.ps1'
         'SidePanelCloseButtonRegressionTests.ps1'
         'ThemeLoadRegressionTests.ps1'

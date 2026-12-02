@@ -6,6 +6,8 @@ Rules that make Playnite load a theme (overlays, `DynamicResource`, brushes only
 
 Multi-theme fix (shell, game page, sidebar across all registered themes): **`docs/themes/theme-patch-workflow.md`**.
 
+Plugin integration standard (supported/unsupported plugins, Media height contract, Achievements branding/sidebar/tab, GameActivity expand icon, TopPanel/Grid rules, ThemeModifier defaults, WPF findings F1–F18, and tests): **`docs/themes/plugin-integration.md`**.
+
 ## Folder layout
 
 | Path | What |

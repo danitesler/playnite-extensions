@@ -10,7 +10,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-                    mc:Ignorable="d">
+                    mc:Ignorable="d"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <Style x:Key="GridTileButton" TargetType="Button">
         <Setter Property="Width" Value="54" />
@@ -108,7 +109,143 @@
                                         </Button>
                                     </StackPanel>
                                 </Viewbox>
-                            </Grid>
+                            
+                                    <!-- Live Steam player count (NewsViewer), top-left on hover, gated by ShowGridPlayerCount. Only plugin host allowed on a tile (Finding F1). -->
+                                    <Grid x:Name="GridTileBadges" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6" Panel.ZIndex="4">
+                                        <ContentControl x:Name="NewsViewer_PlayersInGameViewerControl" Focusable="False"
+                                                        Tag="{DynamicResource ShowGridPlayerCount}">
+                                            <ContentControl.Style>
+                                                <Style TargetType="ContentControl">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginStatus Plugin=NewsViewer_15e03ffe-90f6-4e8e-bd4d-94514777481d, Status=Installed}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}">
+                                                            <DataTrigger.Value>
+                                                                <sys:Boolean>False</sys:Boolean>
+                                                            </DataTrigger.Value>
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ContentControl.Style>
+                                            <ContentControl.Resources>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Cursor" Value="Hand" />
+                                                    <Setter Property="Focusable" Value="False" />
+                                                    <Setter Property="ToolTip" Value="Current Steam players (click to open SteamDB)" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                    <Setter Property="FontSize" Value="12" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="Pill" Background="{DynamicResource PopupBackgroundBrush}" BorderBrush="{DynamicResource NormalBorderBrush}"
+                                                                        BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8,3" SnapsToDevicePixels="True">
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource PositiveRatingBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                                        <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                                                        <TextBlock x:Name="PlayingSuffix" Text=" playing" FontSize="11" FontWeight="Normal" Foreground="{DynamicResource TextBrushDarker}" VerticalAlignment="Center" />
+                                                                    </StackPanel>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                                        <Setter TargetName="PlayingSuffix" Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ContentControl.Resources>
+                                        </ContentControl>
+                                        <TextBlock x:Name="GridTileSteamDbUrl" Visibility="Collapsed"
+                   Text="{Binding Game.GameId, StringFormat='https://steamdb.info/app/{0}/graphs/', FallbackValue=''}" />
+        <Button x:Name="GridTileSteamDbOverlayButton" Cursor="Hand" Focusable="False"
+                ToolTip="Current Steam players (click to open SteamDB)"
+                Command="{x:Static GlobalCommands.NavigateUrlCommand}"
+                CommandParameter="{Binding Text, ElementName=GridTileSteamDbUrl}">
+            <Button.Style>
+                <Style TargetType="Button">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="HitPlate" Background="#01000000" CornerRadius="{DynamicResource ControlCornerRadius}" SnapsToDevicePixels="True" />
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="HitPlate" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                        <Setter TargetName="HitPlate" Property="Opacity" Value="0.28" />
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="HitPlate" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                        <Setter TargetName="HitPlate" Property="Opacity" Value="0.45" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Game.PluginId, FallbackValue={x:Null}}" Value="cb91dfc9-b977-43bf-8e70-55f46e410fab" />
+                                <Condition Binding="{Binding ActualWidth, ElementName=NewsViewer_PlayersInGameViewerControl, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 0'}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+                                    </Grid>
+                                    <!-- DuplicateHider launcher icons, bottom-left on hover, gated by ShowDuplicateHiderIcons.
+                                         SourceSelector exits immediately while Collapsed (IsVisible == false), so grid scrolling stays zero-cost. -->
+                                    <!-- DuplicateHider launcher icons, bottom-left on hover, gated by ShowDuplicateHiderIcons.
+                                         SourceSelector exits immediately while Collapsed (IsVisible == false), so grid scrolling stays zero-cost. -->
+                                    <!-- DuplicateHider launcher icons, bottom-left on hover, gated by ShowDuplicateHiderIcons.
+                                         SourceSelector exits immediately while Collapsed (IsVisible == false), so grid scrolling stays zero-cost. -->
+                                    <!-- DuplicateHider launcher icons, bottom-left on hover, gated by ShowDuplicateHiderIcons.
+                                         SourceSelector exits immediately while Collapsed (IsVisible == false), so grid scrolling stays zero-cost. -->
+                                    <Grid x:Name="GridTileDuplicateHider" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6" Panel.ZIndex="4">
+                                        <Grid Tag="{DynamicResource ShowDuplicateHiderIcons}">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{PluginStatus Plugin=felixkmh_DuplicateHider_Plugin, Status=Installed}" Value="True" />
+                                                                <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}">
+                                                                    <Condition.Value>
+                                                                        <sys:Boolean>True</sys:Boolean>
+                                                                    </Condition.Value>
+                                                                </Condition>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Border Background="{DynamicResource PopupBackgroundBrush}" BorderBrush="{DynamicResource NormalBorderBrush}"
+                                                    BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False" SnapsToDevicePixels="True">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActualWidth, ElementName=DuplicateHider_SourceSelector, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 0'}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                            <ContentControl x:Name="DuplicateHider_SourceSelector" Margin="4,2" Focusable="False" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Grid>
+</Grid>
                             <TextBlock Text="{Binding DisplayName}"
                                        Style="{DynamicResource BaseTextBlockStyle}"
                                        TextAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -137,6 +274,8 @@
                             <Setter Property="Visibility" Value="Visible" TargetName="TextGameName" />
                         </MultiDataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Visibility" Value="Visible" TargetName="GridTileDuplicateHider" />
+                            <Setter Property="Visibility" Value="Visible" TargetName="GridTileBadges" />
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>

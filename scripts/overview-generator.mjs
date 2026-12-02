@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyGamePageBreakpoints } from './game-page-breakpoints.mjs';
+import { injectPluginIntegrations } from './lib/theme-plugins.mjs';
 
 const STEAM_PLUGIN_ID = 'cb91dfc9-b977-43bf-8e70-55f46e410fab';
 
@@ -416,7 +417,7 @@ export function steamScreenshotsGate({
   backgroundBrush = 'ExpanderBackgroundBrush',
   borderBrush = 'SlotBorderBrush',
   borderThickness = '1',
-  skeletonHeight = 150,
+  skeletonHeight = "{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource MathConverter}, ConverterParameter='(x * 9 / 16 > 480) ? 599 : (x * 9 / 16 + 119)'}",
   skeletonAttrs = '',
   skeletonContent = DEFAULT_SKELETON_CELLS,
   heading = '',
@@ -699,6 +700,10 @@ export function gameActivityCard({
   buttonStyleKind = 'DynamicResource',
   buttonForeground = '',
   buttonFontSize = '',
+  expandHoverBrush = 'SelectedBrush',
+  expandPressedBrush = 'ButtonBackgroundBrush',
+  expandCornerRadius = '{DynamicResource ControlCornerRadius}',
+  expandTooltip = 'Open full GameActivity stats',
   rowSpacing = '6',
   bottomDivider = true,
 } = {}) {
@@ -731,8 +736,15 @@ export function gameActivityCard({
   ].filter(Boolean).join(' ');
   const valAttrStr = valAttrs ? ' ' + valAttrs : '';
 
-  const btnFg = buttonForeground ? ` Foreground="${buttonForeground.startsWith('{') ? buttonForeground : `{DynamicResource ${buttonForeground}}`}"` : '';
-  const btnSize = buttonFontSize ? ` FontSize="${attrOrResource(buttonFontSize)}"` : '';
+  const expandFg = labelForeground
+    ? (labelForeground.startsWith('{') ? labelForeground : `{DynamicResource ${labelForeground}}`)
+    : '{DynamicResource TextBrushDarker}';
+  const expandHoverFg = valueForeground
+    ? (valueForeground.startsWith('{') ? valueForeground : `{DynamicResource ${valueForeground}}`)
+    : '{DynamicResource TextBrush}';
+  const expandHoverBg = expandHoverBrush.startsWith('{') ? expandHoverBrush : `{DynamicResource ${expandHoverBrush}}`;
+  const expandPressedBg = expandPressedBrush.startsWith('{') ? expandPressedBrush : `{DynamicResource ${expandPressedBrush}}`;
+  const expandCr = expandCornerRadius.startsWith('{') ? expandCornerRadius : expandCornerRadius;
   const valAlignAttrs = valueAlign === 'Right'
     ? ' HorizontalAlignment="Right" TextAlignment="Right"'
     : ' HorizontalAlignment="Left" TextAlignment="Left"';
@@ -770,7 +782,24 @@ export function gameActivityCard({
     <StackPanel>
         <StackPanel${contentMarginAttr}>
         <DockPanel LastChildFill="True" Margin="0,0,0,8">
-            <Button x:Name="PART_CustomGameActivityButton" DockPanel.Dock="Right" Content="Full stats →" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"${btnSize}${btnFg} Style="{${buttonStyleKind} ${buttonStyle}}" ToolTip="{DynamicResource LOCGameActivityTitle}" />
+            <Button x:Name="PART_CustomGameActivityButton" DockPanel.Dock="Right" Width="28" Height="28" MinWidth="28" MinHeight="28" Padding="0" Focusable="False" Cursor="Hand" VerticalAlignment="Center" Margin="8,-5,0,-5" Foreground="${expandFg}" ToolTip="${expandTooltip}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Plate" Width="28" Height="28" CornerRadius="${expandCr}" Background="Transparent" SnapsToDevicePixels="True">
+                            <TextBlock x:Name="Glyph" Text="&#xE740;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Plate" Property="Background" Value="${expandHoverBg}" />
+                                <Setter TargetName="Glyph" Property="Foreground" Value="${expandHoverFg}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Plate" Property="Background" Value="${expandPressedBg}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
             <TextBlock Text="GameActivity"${hdrFamily}${hdrSize} FontWeight="${headerFontWeight}"${hdrFg} VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
         <Grid Margin="0,0,0,${rowSpacing}" ToolTip="{PluginSettings Plugin=GameActivity, Path=LastDateTimeSession, FallbackValue=''}">
@@ -941,11 +970,16 @@ export function inferGameActivityThemeOptions(source, themeSrcDir) {
       const msOpen = msBlock.slice(0, msBlock.indexOf('>') + 1);
       const styleEnd = msBlock.lastIndexOf('</Border.Style>');
       const inner = styleEnd >= 0 ? msBlock.slice(styleEnd + '</Border.Style>'.length).trim() : '';
-      if (inner) {
+      if (inner && !/<TextBlock\b/i.test(inner)) {
         // Strip any x:Name inside cloned divider to avoid duplicate names in the same namescope.
         dividerXaml = inner.replace(/\s+x:Name="[^"]*"/g, '');
         dividerBrush = getAttr(msOpen, 'BorderBrush');
         dividerThickness = getAttr(msOpen, 'BorderThickness') || '0';
+      } else if (inner) {
+        // MetaScores uses a titled section banner (e.g. "SCORES"), not an untitled rule; use a clean subtle 1px divider line.
+        dividerXaml = '';
+        dividerBrush = 'WindowPanelSeparatorBrush';
+        dividerThickness = '0,1,0,0';
       } else {
         const msBorder = getAttr(msOpen, 'BorderBrush');
         const msThick = getAttr(msOpen, 'BorderThickness');
@@ -1053,8 +1087,16 @@ export function writeOverviews(outDir, detailsSource, gridSource) {
   const viewsDir = basename(outDir) === 'Views' ? outDir : join(outDir, 'Views');
   const themeSrcDir = basename(outDir) === 'Views' ? dirname(outDir) : outDir;
   mkdirSync(viewsDir, { recursive: true });
-  const responsiveDetails = injectGameActivityPanel(applyGamePageBreakpoints(detailsSource, 'Details'), 'Details', themeSrcDir);
-  const responsiveGrid = injectGameActivityPanel(applyGamePageBreakpoints(gridSource, 'Grid'), 'Grid', themeSrcDir);
+  const responsiveDetails = injectPluginIntegrations(
+    injectGameActivityPanel(applyGamePageBreakpoints(detailsSource, 'Details'), 'Details', themeSrcDir),
+    'Details',
+    themeSrcDir
+  );
+  const responsiveGrid = injectPluginIntegrations(
+    injectGameActivityPanel(applyGamePageBreakpoints(gridSource, 'Grid'), 'Grid', themeSrcDir),
+    'Grid',
+    themeSrcDir
+  );
   writeFileSync(join(viewsDir, 'DetailsViewGameOverview.xaml'), responsiveDetails, 'utf8');
   writeFileSync(join(viewsDir, 'GridViewGameOverview.xaml'), responsiveGrid, 'utf8');
   console.log('wrote both overviews');

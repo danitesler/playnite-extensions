@@ -216,6 +216,8 @@ $sharedBlock = $sharedLines -join "`n"
     <!-- Game page metadata pane: Left, Center / Stretch (full-width divider-free 3/2/1-col item grid above content), or Right. ThemeModifier edits it. -->
     <HorizontalAlignment x:Key="GameDetailsPanePosition">Right</HorizontalAlignment>
     <sys:Boolean x:Key="ShowGameActivity">True</sys:Boolean>
+    <sys:Boolean x:Key="ShowDuplicateHiderIcons">True</sys:Boolean>
+    <sys:Boolean x:Key="ShowGridPlayerCount">True</sys:Boolean>
 
     <!-- Shape (Playnite keys). ControlCornerRadius is the medium step of the radius scale. -->
     <Thickness x:Key="PopupBorderThickness">1</Thickness>
