@@ -86,13 +86,17 @@ namespace PlayniteExtensions.Tests
                 pin.Grow(200);
                 Assert.Equal(DependencyProperty.UnsetValue, content.ReadLocalValue(FrameworkElement.WidthProperty));
 
+                var reportedWidth = 0.0;
+                pin.Resized += w => reportedWidth = w;
                 pin.TryPin(content, panelOnLeft: false);
                 pin.Grow(240);
                 WaitForResize();
                 Assert.Equal(1240, content.Width);
+                Assert.Equal(1240, reportedWidth);
                 pin.Grow(-300);
                 WaitForResize();
                 Assert.Equal(940, content.Width);
+                Assert.Equal(940, reportedWidth);
                 pin.Release();
             });
         }

@@ -55,7 +55,7 @@ Panel: options-panel column (`#141018` -> `#08060C` at 92%), 1px lit left edge, 
 ## Motion language
 
 - fast 120ms (hover brightness), base 200ms (grow and slide, bloom), slow 360ms (menu slide-in, empty-state fade); `CubicEase EaseOut` only; entrance from the right for menus (like the options panel), from below for covers; 60ms stagger on cover buttons.
-- One ambient loop: the wave drift (36s and 52s periods). Running state: lime pulse 3s.
+- One ambient background loop at a time, picked in ThemeModifier: Wave (default, 36s and 52s periods), Silk, Swell, Glow, Sheen, Contour, or Still. All are faint white light on the sky with no focal objects, slow drift and sine breathing, never over the Theme color. Running state: lime pulse 3s.
 
 ## Brand
 

@@ -75,7 +75,7 @@ function pane(layout, widthKey, padding) {
     <Border Padding="${padding}">
         <StackPanel Width="{DynamicResource ${widthKey}}" Margin="0,8,0,4">
             <Grid ClipToBounds="True">
-                <StackPanel Margin="0,-32,0,-7">
+                <StackPanel Margin="0,-32,0,0">
 ${indent(META_GROUPS.map(g => metadataGroup(g, layout, {
     margin: '0,12,0,0',
     padding: '0,12,0,0',

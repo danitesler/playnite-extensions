@@ -47,6 +47,7 @@ namespace Autogrid
         {
             settings = new AutogridSettings(this);
             settings.PropertyChanged += OnSettingsPropertyChanged;
+            gridPin.Resized += OnPinnedGridResized;
             Properties = new GenericPluginProperties
             {
                 HasSettings = true
@@ -72,6 +73,7 @@ namespace Autogrid
 
         public override void OnApplicationStopped(OnApplicationStoppedEventArgs args)
         {
+            gridPin.Resized -= OnPinnedGridResized;
             settings.PropertyChanged -= OnSettingsPropertyChanged;
             settings.PersistPluginSettings();
             DetachWindowHooks();
@@ -343,6 +345,102 @@ namespace Autogrid
             if (e.WidthChanged && e.PreviousSize.Width > 0)
             {
                 gridPin.Grow(e.NewSize.Width - e.PreviousSize.Width);
+            }
+        }
+
+        private void OnPinnedGridResized(double newPinnedWidth)
+        {
+            if (reflectionBroken || !settings.Enabled || PlayniteApi.MainView.ActiveDesktopView != DesktopView.Grid)
+            {
+                return;
+            }
+
+            try
+            {
+                var window = hookedWindow ?? Application.Current?.MainWindow;
+                var appSettings = window != null ? GridLayoutService.TryResolveAppSettings(window) : null;
+                if (appSettings == null)
+                {
+                    return;
+                }
+
+                if (!GridLayoutService.TryGetGridLayoutInputs(appSettings, out var currentSpacing, out var currentWidth))
+                {
+                    LatchReflectionBroken(null);
+                    return;
+                }
+
+                CaptureUserLayoutIfNeeded(currentWidth, currentSpacing);
+
+                double targetWidth;
+                var targetSpacing = settings.HasSavedUserLayout
+                    ? settings.SavedUserGridItemSpacing
+                    : currentSpacing;
+
+                if (settings.SizingMode == GridSizingMode.Rows)
+                {
+                    var sv = GridWidthPin.FindGamesScrollViewer(window);
+                    if (sv == null || !GridLayoutService.TryMeasureTileVerticalPitch(sv, out var tileMeasurements))
+                    {
+                        return;
+                    }
+
+                    var scrollH = sv.ViewportHeight > 0 ? Math.Min(sv.ViewportHeight, sv.ActualHeight) : sv.ActualHeight;
+                    var viewportHeight = scrollH > 100
+                        ? Math.Max(100, scrollH + settings.ViewportAdjustPx)
+                        : (window.ActualHeight > 0 ? Math.Max(100, window.ActualHeight * 0.65 + settings.ViewportAdjustPx) : 0);
+                    var verticalMargin = GridLayoutService.SpacingToAxisMargin(targetSpacing);
+                    targetWidth = GridLayoutService.ComputeTargetGridItemWidthForRows(
+                        viewportHeight,
+                        settings.TargetRows,
+                        verticalMargin,
+                        currentWidth,
+                        tileMeasurements);
+                }
+                else
+                {
+                    var viewport = Math.Max(100, newPinnedWidth + settings.ViewportAdjustPx);
+                    if (!GridLayoutService.ComputeColumnLayout(
+                            viewport,
+                            settings.TargetColumns,
+                            targetSpacing,
+                            out targetWidth,
+                            out targetSpacing))
+                    {
+                        return;
+                    }
+                }
+
+                if (targetWidth <= 0)
+                {
+                    return;
+                }
+
+                var widthChanged = Math.Abs(currentWidth - targetWidth) >= 0.01;
+                var spacingChanged = currentSpacing != targetSpacing;
+                if (!widthChanged && !spacingChanged)
+                {
+                    return;
+                }
+
+                if (spacingChanged && !GridLayoutService.TrySetGridItemSpacing(appSettings, targetSpacing))
+                {
+                    LatchReflectionBroken(null);
+                    return;
+                }
+
+                if (widthChanged && !GridLayoutService.TrySetGridItemWidth(appSettings, targetWidth))
+                {
+                    LatchReflectionBroken(null);
+                    return;
+                }
+
+                ResetGridTileSizeCache(window);
+                ScheduleSaveAppSettings(appSettings);
+            }
+            catch (Exception ex)
+            {
+                LatchReflectionBroken(ex);
             }
         }
 

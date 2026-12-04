@@ -37,7 +37,7 @@ const out = resolveThemeSrcDir(import.meta.url);
 // 28x28 close plate: a gray tab tile holding the ring-X; hover = the B-orb red tile.
 const closeTemplate = `<ControlTemplate TargetType="{x:Type Button}">
     <Grid Background="Transparent" SnapsToDevicePixels="True">
-        <Border x:Name="Plate" Background="{DynamicResource NormalBrush}" IsHitTestVisible="False" />
+        <Border x:Name="Plate" Background="{DynamicResource ButtonBackgroundBrush}" IsHitTestVisible="False" />
         <Border x:Name="HoverPlate" Background="{DynamicResource DangerBrush}" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False" />
         <Viewbox x:Name="Glyph" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
             <Canvas Width="16" Height="16">
@@ -179,7 +179,7 @@ const steamSection = steamGameScope(`    <ContentControl x:Name="SteamScreenshot
 // Description and notes live on the gray info pane (capture 10): white text, 2px apart.
 const mainContent = `<StackPanel Grid.Column="0">
 ${indent(steamSection, 4)}
-    <Border x:Name="PART_ElemDescription" Background="Transparent" Padding="10,14,20,16">
+    <Border x:Name="PART_ElemDescription" Background="Transparent" Padding="0,14,0,16">
         <HtmlTextView x:Name="PART_HtmlDescription" HtmlFontFamily="{DynamicResource FontFamily}" HtmlFontSize="{DynamicResource FontSize}"
                       Tag="{DynamicResource LinkBrush}"
                       HtmlForeground="{Binding Path=(TextElement.Foreground).Color, RelativeSource={RelativeSource Self}}"
@@ -191,7 +191,7 @@ ${indent(steamSection, 4)}
             </HtmlTextView.Style>
         </HtmlTextView>
     </Border>
-    <Border x:Name="PART_ElemNotes" Margin="0,4,0,0" Background="Transparent" Padding="10,8,20,16">
+    <Border x:Name="PART_ElemNotes" Margin="0,4,0,0" Background="Transparent" Padding="0,8,0,16">
         <StackPanel>
             <TextBlock Text="{DynamicResource LOCNotesLabel}" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="{DynamicResource FontSizeLarge}"
                        Foreground="{DynamicResource TabItemForegroundBrush}" Margin="0,0,0,6" />
@@ -201,7 +201,13 @@ ${indent(steamSection, 4)}
 </StackPanel>`;
 
 // Featured art tile: hard bottom edge, no fade; the caption band below carries the title.
-const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" Margin="10,2,0,0" IsHitTestVisible="False">
+// The caption band's black 62% is painted inside the art, so the two share one edge. Drawn by the band itself (a
+// separate element) the art showed a bright hairline under it: WPF renders the image a fraction of a pixel further.
+// TitleBand only paints its own shade when the art cannot carry it (no art, collapsed, or shorter than the band).
+// EdgeMode Aliased: with a 51-unit top bar at 175% the art starts a quarter of a pixel off the grid, so its soft bottom
+// edge would still leave a faint row; hard edges end it on a whole pixel.
+const SHADE = '#9E000000';
+const heroBanner = () => `<Grid x:Name="HeroArt" VerticalAlignment="Top" Margin="10,4,0,0" IsHitTestVisible="False" RenderOptions.EdgeMode="Aliased">
 ${indent(heroVisibilityStyle(), 4)}
     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
 ${indent(bannerDarkeningFloor(), 4)}
@@ -212,10 +218,27 @@ const actionsRow = `<Grid MinWidth="132" Height="56">
     <Button x:Name="PART_ButtonContextAction" Tag="ContextAction" Style="{DynamicResource PlayButton}" />
     <Control Style="{DynamicResource RunningActionIndicator}" />
 </Grid>
-<Button x:Name="PART_ButtonMoreActions" Width="56" Height="56" Padding="0" Margin="2,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
-    <ContentControl Content="{DynamicResource IconOptions}" ContentTemplate="{DynamicResource IconTemplate}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-</Button>
-<Button x:Name="PART_ButtonEditGame" Width="56" Height="56" Padding="0" Margin="2,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
+<!-- 10px between Play, More and Edit. DuplicateHider's slot before More brings 8 of its own; this wrapper adds them
+     when that slot is switched off, or filled (so the launcher icons keep the same distance from More). -->
+<Border Tag="{DynamicResource ShowDuplicateHiderIcons}">
+    <Border.Style>
+        <Style TargetType="Border">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}">
+                    <DataTrigger.Value><sys:Boolean>False</sys:Boolean></DataTrigger.Value>
+                    <Setter Property="Padding" Value="8,0,0,0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ActualWidth, ElementName=DuplicateHider_ContentControl, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 0'}" Value="True">
+                    <Setter Property="Padding" Value="8,0,0,0" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Border.Style>
+    <Button x:Name="PART_ButtonMoreActions" Width="56" Height="56" Padding="0" Margin="2,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
+        <ContentControl Content="{DynamicResource IconOptions}" ContentTemplate="{DynamicResource IconTemplate}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+    </Button>
+</Border>
+<Button x:Name="PART_ButtonEditGame" Width="56" Height="56" Padding="0" Margin="10,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
     <ContentControl Content="{DynamicResource IconEdit}" ContentTemplate="{DynamicResource IconTemplate}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
 </Button>`;
 
@@ -276,14 +299,56 @@ const emptyState = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeigh
     </StackPanel>
 </Grid>`;
 
+// The caption band is the bottom of the cover: it has a fixed height and the spacer ends the same height above the
+// art's bottom edge (the art's 4px top margin included). It holds the player count pill, so the band covers it too.
+// Margin, default banner and band heights are multiples of 4, so both edges land on whole pixels at 125-200% scaling.
+// The spacer follows the art one to one (not by a fraction), so the band stays on the edge at any ThemeModifier banner
+// height. "x * 1" is the form DetailsViewLayoutRegressionTests.ps1 looks the spacer up by.
+const BAND = { Details: 100, Grid: 88 };
+const bandSpacer = (prefix) => `<Border x:Name="${prefix}BannerSpacer" MinHeight="10" IsHitTestVisible="False">
+    <Border.Style>
+        <Style TargetType="Border">
+            <Setter Property="Height">
+                <Setter.Value>
+                    <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(10, x * 1 + 4 - y)">
+                        <Binding Path="ActualHeight" ElementName="HeroArt" />
+                        <Binding Path="ActualHeight" ElementName="TitleBand" />
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ActualHeight, ElementName=HeroArt}" Value="0">
+                    <Setter Property="Height" Value="10" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Visibility, ElementName=HeroArt}" Value="Collapsed">
+                    <Setter Property="Height" Value="10" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Border.Style>
+</Border>`;
+
+// Title block inside the band. apply-plugin-standards.mjs fills the empty PillHost with the NewsViewer player count.
+// \`leading\` goes immediately before the icon (the grid panel's inline close button has to sit there).
+const titleBlock = (prefix, iconSize, fontSize, leading = '') => `<StackPanel x:Name="${prefix}HeroHeaderStack" VerticalAlignment="Center">
+    <Grid x:Name="${prefix}PlayersInGamePillHost" />
+    <DockPanel>
+${indent(leading, 8)}
+        <Image x:Name="PART_ImageIcon" MaxWidth="${iconSize}" MaxHeight="${iconSize}" Margin="0,0,12,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
+${indent(titleText(fontSize), 8)}
+    </DockPanel>
+</StackPanel>`;
+
 function renderTwoColumnBody(prefix, isGrid) {
-  return `<Grid Margin="10,4,0,0">
+  // Left inset matches the band's content (10px band margin + its inner margin); the right one matches the actions.
+  const [margin, gap] = isGrid ? ['24,14,14,0', 24] : ['34,18,24,0', 32];
+  return `<Grid Margin="${margin}">
     <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
 ${indent(mainContent, 4)}
-    <Grid Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Top">
+    <Grid Grid.Column="1" Margin="${gap},0,0,0" VerticalAlignment="Top">
 ${indent(renderMetadata(prefix, isGrid), 8)}
     </Grid>
 </Grid>`;
@@ -296,7 +361,8 @@ const detailsXaml = `<!--
     GameBannerDarken + 50% floor.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <Style TargetType="DetailsViewGameOverview">
         <Setter Property="Template">
             <Setter.Value>
@@ -304,17 +370,16 @@ const detailsXaml = `<!--
                     <ScrollViewer x:Name="PART_ScrollViewHost" Visibility="Visible" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
                         <Grid x:Name="PageRoot" UseLayoutRounding="True">
 ${indent(pageRootStyle('ControlBackgroundBrush'), 28)}
-${indent(heroBanner, 28)}
+${indent(heroBanner(), 28)}
                             <StackPanel Margin="0,0,0,12">
 ${indent(hideWhenNoGame('StackPanel'), 32)}
-${indent(bannerSpacer('x * 214 / 280', 10, 'DetailsBannerSpacer'), 32)}
-                                <Border x:Name="TitleBand" Margin="10,0,0,0" Height="68" Background="#9E000000">
-                                    <DockPanel Margin="10,0,6,0">
+${indent(bandSpacer('Details'), 32)}
+                                <Border x:Name="TitleBand" Margin="10,0,0,0" MinHeight="${BAND.Details}" Padding="0,12,0,12" Background="${SHADE}" RenderOptions.EdgeMode="Aliased" SnapsToDevicePixels="True">
+                                    <DockPanel Margin="24,0,24,0">
                                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
 ${indent(actionsRow, 44)}
                                         </StackPanel>
-                                        <Image x:Name="PART_ImageIcon" MaxWidth="46" MaxHeight="46" Margin="0,0,12,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
-${indent(titleText(30), 40)}
+${indent(titleBlock('Details', 46, 30), 40)}
                                     </DockPanel>
                                 </Border>
 ${indent(renderTwoColumnBody('Details', false), 32)}
@@ -335,7 +400,8 @@ const gridXaml = `<!--
     description pane and the metadata blade, and a 28x28 gray close tile that turns red on hover.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <Style TargetType="GridViewGameOverview">
         <Setter Property="Template">
             <Setter.Value>
@@ -354,20 +420,18 @@ const gridXaml = `<!--
                             <ScrollViewer CanContentScroll="False" x:Name="PART_ScrollViewHost" Visibility="Visible" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
                                 <Grid x:Name="PageRoot" UseLayoutRounding="True">
 ${indent(pageRootStyle('ControlBackgroundBrush'), 36)}
-${indent(heroBanner, 36)}
+${indent(heroBanner(), 36)}
                                     <StackPanel Panel.ZIndex="2" Margin="0,0,0,12">
 ${indent(hideWhenNoGame('StackPanel'), 40)}
-${indent(bannerSpacer('x * 224 / 280', 10, 'GridBannerSpacer'), 40)}
-                                        <Border x:Name="TitleBand" Margin="10,0,0,0" Height="56" Background="#9E000000" Panel.ZIndex="2">
-                                            <DockPanel Margin="10,0,10,0" Panel.ZIndex="2">
-${indent(inlineCloseButton(), 48)}
-                                                <Image x:Name="PART_ImageIcon" MaxWidth="40" MaxHeight="40" Margin="0,0,12,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
-${indent(titleText(26), 48)}
+${indent(bandSpacer('Grid'), 40)}
+                                        <Border x:Name="TitleBand" Margin="10,0,0,0" MinHeight="${BAND.Grid}" Padding="0,10,0,10" Background="${SHADE}" RenderOptions.EdgeMode="Aliased" SnapsToDevicePixels="True" Panel.ZIndex="2">
+                                            <DockPanel Margin="14,0,14,0" Panel.ZIndex="2">
+                                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+${indent(actionsRow, 52)}
+                                                </StackPanel>
+${indent(titleBlock('Grid', 40, 26, inlineCloseButton()), 48)}
                                             </DockPanel>
                                         </Border>
-                                        <StackPanel Orientation="Horizontal" Margin="10,2,0,0">
-${indent(actionsRow, 44)}
-                                        </StackPanel>
 ${indent(renderTwoColumnBody('Grid', true), 40)}
                                     </StackPanel>
 ${indent(emptyState, 36)}
@@ -390,10 +454,6 @@ const viewsDir = basename(out) === 'Views' ? out : join(out, 'Views');
 for (const f of ['DetailsViewGameOverview.xaml', 'GridViewGameOverview.xaml']) {
   const p = join(viewsDir, f);
   let text = readFileSync(p, 'utf8');
-  // Remove outer bottom margin on GameActivityPanel (its internal bottom divider handles separation cleanly)
-  text = text.replace(
-    /(x:Name="(?:Details|Grid)GameActivityPanel"[^>]*?) Margin="0,0,0,12"/,
-    '$1 Margin="0,0,0,0"');
   // Balance divider spacing below GameActivity (10px above, 8px below)
   text = text.replace(
     /<Border BorderBrush="\{DynamicResource WindowBackgourndBrush\}" BorderThickness="0,1,0,0" Margin="0,12,0,0" IsHitTestVisible="False" \/>/,

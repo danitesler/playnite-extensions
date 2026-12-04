@@ -16,7 +16,7 @@ Zone map revised on 2026-11-29 at the user's request (after the first preview pa
 
 - **Terran = the chassis**: rail, top bar, window chrome, buttons, fields, Settings title band. Gunmetal plates, bevels, hazard tabs, red lamps.
 - **Protoss = secondary navigation and popups**: the game list (a black screen framed by lit inlay lines in an enamel surface), the pylon column between list and page, filter and explorer panels, the Settings section tree and body frame, scroll bars (enamel pills), popup menus, dropdown boards, tooltips, group boxes. Deep blue enamel, lit blue inlays, gold trim, cyan gems.
-- **Zerg = the whole game page and nothing else**: a living flesh deck, a thorned tendril ridge under the header, Zerg sockets for the icon, Play, More, Edit and close, Zerg screens (black in a flesh rim with a tendril over the top) for the description and the metadata, tendril group breaks, fleshy heading plates, larva-egg score readouts, flesh chips and links, the creep-ring empty page. Danger stays blood red.
+- **Zerg = the whole game page and nothing else**: a living flesh deck, Zerg sockets for the icon, Play, More, Edit and close, Zerg screens (black in a flesh rim with a tendril over the top) for the description and the metadata, tendril group breaks, fleshy heading plates, larva-egg score readouts, flesh chips and links, the creep-ring empty page. Danger stays blood red.
 - **Shared**: black screen wells, green wireframe for selection and numbers, yellow ring glyphs on black command cells, pale-yellow capital labels, cool-white unit text.
 
 ## Source DNA

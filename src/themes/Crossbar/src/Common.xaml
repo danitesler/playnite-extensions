@@ -1,7 +1,7 @@
 <!--
     Crossbar: src/Common.xaml.
     Spacing contract (ControlHeight 32, InputPadding 10,5, ButtonPadding 16,5, GameBannerHeight 340), the XMB kit:
-    wave / sparkle / bloom white masks (art/sprites.py -> Images/fx), the drifting sky backdrop (LocalCrossbarSkyTemplate,
+    white FX masks (art/sprites.py -> Images/fx), the sky backdrop with 6 switchable animations (LocalCrossbarSkyTemplate,
     Views/Library.xaml and dialog bodies), the animated cross main menu mark (LocalCrossbarMenuMarkTemplate), the static
     mark (LocalCrossbarMarkTemplate), the options-panel group break (DividerTemplate), the empty game page and FocusVisual.
 -->
@@ -31,6 +31,7 @@
     <sys:Double x:Key="IconSize">16</sys:Double>
     <sys:Double x:Key="GameBannerHeight">340</sys:Double>
     <sys:Double x:Key="GameBannerDarken">0</sys:Double>
+    <sys:Int32 x:Key="LocalBackgroundMotion">1</sys:Int32>       <!-- ThemeModifier: 0 still, 1-6 background animation -->
 
     <!-- FX white masks (art/sprites.py). The ribbons tile horizontally: 2400px source drawn at 1520x380. -->
     <ImageBrush x:Key="LocalWaveAMask" ImageSource="{ThemeFile 'Images/fx/wave-a.png'}"
@@ -41,22 +42,38 @@
                 TileMode="Tile" Viewport="0,0,1520,380" ViewportUnits="Absolute" Stretch="Fill" />
     <ImageBrush x:Key="LocalBloomMask" ImageSource="{ThemeFile 'Images/fx/bloom.png'}" Stretch="Fill" />
 
-    <!-- The XMB background: month gradient (evening level) with two strand ribbons and sparkle dust drifting in opposite
-         directions (36s / 52s per tile). One BitmapCache layer per ribbon; the loop runs only while the layer is visible.
-         Used once behind the library (Views/Library.xaml) and, calmer, behind dialog bodies (StandardWindowStyle.xaml). -->
-    <ControlTemplate x:Key="LocalCrossbarSkyTemplate" TargetType="Control">
-        <!-- No desired size: the fills are Rectangles and the ribbons live in a zero-size Canvas on a 0px middle row,
-             so SizeToContent dialogs never grow (tests/wpf/DialogSizeRegressionTests.ps1). -->
-        <Grid x:Name="Sky" ClipToBounds="True" IsHitTestVisible="False">
+    <!-- Background styles 2, 3, 5 and 6. Each viewport matches the layer that uses it (tile width = the layer's negative right margin). -->
+    <ImageBrush x:Key="LocalSilkFarMask" ImageSource="{ThemeFile 'Images/fx/silk.png'}"
+                TileMode="Tile" Viewport="0,0,1900,500" ViewportUnits="Absolute" Stretch="Fill" />
+    <ImageBrush x:Key="LocalSilkMidMask" ImageSource="{ThemeFile 'Images/fx/silk.png'}"
+                TileMode="Tile" Viewport="0,0,1500,420" ViewportUnits="Absolute" Stretch="Fill" />
+    <ImageBrush x:Key="LocalSilkNearMask" ImageSource="{ThemeFile 'Images/fx/silk.png'}"
+                TileMode="Tile" Viewport="0,0,1900,460" ViewportUnits="Absolute" Stretch="Fill" />
+    <ImageBrush x:Key="LocalSwellBackMask" ImageSource="{ThemeFile 'Images/fx/swell.png'}"
+                TileMode="Tile" Viewport="0,0,1600,500" ViewportUnits="Absolute" Stretch="Fill" />
+    <ImageBrush x:Key="LocalSwellFrontMask" ImageSource="{ThemeFile 'Images/fx/swell.png'}"
+                TileMode="Tile" Viewport="0,0,1200,360" ViewportUnits="Absolute" Stretch="Fill" />
+    <ImageBrush x:Key="LocalSheenMask" ImageSource="{ThemeFile 'Images/fx/sheen.png'}"
+                TileMode="Tile" Viewport="0,0,1400,2100" ViewportUnits="Absolute" Stretch="Fill" />
+    <ImageBrush x:Key="LocalSheenWideMask" ImageSource="{ThemeFile 'Images/fx/sheen.png'}"
+                TileMode="Tile" Viewport="0,0,2100,2700" ViewportUnits="Absolute" Stretch="Fill" />
+    <ImageBrush x:Key="LocalContourMask" ImageSource="{ThemeFile 'Images/fx/contour.png'}"
+                TileMode="Tile" Viewport="0,0,1600,640" ViewportUnits="Absolute" Stretch="Fill" />
+
+    <!-- The XMB background: month gradient (evening level) under one animation picked in ThemeModifier
+         (LocalBackgroundMotion: 0 still, 1 Wave, 2 Silk, 3 Swell, 4 Glow, 5 Sheen, 6 Contour). Only the picked template is built, and its loop runs only while
+         visible. Used once behind the library (Views/Library.xaml) and behind dialog bodies (StandardWindowStyle.xaml).
+         No template has a desired size (fixed-size art sits in zero-size canvases, tiled layers overhang by negative
+         margins), so SizeToContent dialogs never grow (tests/wpf/DialogSizeRegressionTests.ps1). -->
+
+    <!-- 1 Wave (default): two strand ribbons and sparkle dust drifting in opposite directions (36s / 52s per tile). -->
+    <ControlTemplate x:Key="LocalMotionWaveTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
                 <RowDefinition Height="0" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Rectangle Grid.RowSpan="3" Fill="{DynamicResource WindowBackgourndBrush}" />
-            <Rectangle Grid.RowSpan="3" Fill="{DynamicResource LocalSkyBrush}" />
-            <Rectangle Grid.RowSpan="3" Fill="{DynamicResource LocalSkyHiGlowBrush}" />
-            <Rectangle Grid.RowSpan="3" Fill="{DynamicResource LocalSkyWarmGlowBrush}" />
             <Canvas Grid.Row="1">
                 <Canvas x:Name="RibbonB" Canvas.Top="-170" CacheMode="BitmapCache">
                     <Canvas.RenderTransform><TranslateTransform x:Name="RibbonBShift" X="-1320" /></Canvas.RenderTransform>
@@ -75,7 +92,7 @@
         <ControlTemplate.Triggers>
             <Trigger Property="IsVisible" Value="True">
                 <Trigger.EnterActions>
-                    <BeginStoryboard Name="SkyDrift">
+                    <BeginStoryboard Name="Motion">
                         <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="RibbonAShift" Storyboard.TargetProperty="X"
                                              From="0" To="-1520" Duration="0:0:52" RepeatBehavior="Forever" />
@@ -85,10 +102,281 @@
                     </BeginStoryboard>
                 </Trigger.EnterActions>
                 <Trigger.ExitActions>
-                    <RemoveStoryboard BeginStoryboardName="SkyDrift" />
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
                 </Trigger.ExitActions>
             </Trigger>
         </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 2 Silk: three broad translucent sheets sliding past each other and breathing up and down. -->
+    <ControlTemplate x:Key="LocalMotionSilkTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="0" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Rectangle x:Name="Far" Grid.Row="1" Margin="0,-300,-1900,-200" Fill="{DynamicResource LocalInkBrush}" Opacity="0.14"
+                       OpacityMask="{DynamicResource LocalSilkFarMask}" CacheMode="BitmapCache">
+                <Rectangle.RenderTransform><TranslateTransform x:Name="FarShift" /></Rectangle.RenderTransform>
+            </Rectangle>
+            <Rectangle x:Name="Mid" Grid.Row="1" Margin="0,-170,-1500,-250" Fill="{DynamicResource LocalInkBrush}" Opacity="0.17"
+                       OpacityMask="{DynamicResource LocalSilkMidMask}" CacheMode="BitmapCache">
+                <Rectangle.RenderTransform><TranslateTransform x:Name="MidShift" /></Rectangle.RenderTransform>
+            </Rectangle>
+            <Rectangle x:Name="Near" Grid.Row="1" Margin="0,-90,-1900,-370" Fill="{DynamicResource LocalInkBrush}" Opacity="0.3"
+                       OpacityMask="{DynamicResource LocalSilkNearMask}" CacheMode="BitmapCache">
+                <Rectangle.RenderTransform><TranslateTransform x:Name="NearShift" /></Rectangle.RenderTransform>
+            </Rectangle>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="FarShift" Storyboard.TargetProperty="X"
+                                             From="0" To="-1900" Duration="0:1:4" BeginTime="-0:0:41" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="FarShift" Storyboard.TargetProperty="Y"
+                                             From="-26" To="26" Duration="0:0:13" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="MidShift" Storyboard.TargetProperty="X"
+                                             From="-1500" To="0" Duration="0:0:38" BeginTime="-0:0:9" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="MidShift" Storyboard.TargetProperty="Y"
+                                             From="30" To="-30" Duration="0:0:9" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="NearShift" Storyboard.TargetProperty="X"
+                                             From="0" To="-1900" Duration="0:0:46" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="NearShift" Storyboard.TargetProperty="Y"
+                                             From="-20" To="24" Duration="0:0:11" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 3 Swell: the handheld XMB, two solid waves rolling against each other along the foot of the screen. -->
+    <ControlTemplate x:Key="LocalMotionSwellTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="0" />
+            </Grid.RowDefinitions>
+            <Rectangle x:Name="Back" Grid.Row="1" Margin="0,-440,-1600,-60" Fill="{DynamicResource LocalInkBrush}" Opacity="0.14"
+                       OpacityMask="{DynamicResource LocalSwellBackMask}" CacheMode="BitmapCache">
+                <Rectangle.RenderTransform><TranslateTransform x:Name="BackShift" /></Rectangle.RenderTransform>
+            </Rectangle>
+            <Rectangle x:Name="Front" Grid.Row="1" Margin="0,-300,-1200,-60" Fill="{DynamicResource LocalInkBrush}" Opacity="0.19"
+                       OpacityMask="{DynamicResource LocalSwellFrontMask}" CacheMode="BitmapCache">
+                <Rectangle.RenderTransform><TranslateTransform x:Name="FrontShift" /></Rectangle.RenderTransform>
+            </Rectangle>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="BackShift" Storyboard.TargetProperty="X"
+                                             From="-1600" To="0" Duration="0:0:31" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="BackShift" Storyboard.TargetProperty="Y"
+                                             From="-18" To="20" Duration="0:0:7" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="FrontShift" Storyboard.TargetProperty="X"
+                                             From="0" To="-1200" Duration="0:0:19" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="FrontShift" Storyboard.TargetProperty="Y"
+                                             From="18" To="-14" Duration="0:0:5" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 4 Glow: three wide pools of light wandering slowly and breathing; no edges at all. -->
+    <ControlTemplate x:Key="LocalMotionGlowTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition /><RowDefinition /><RowDefinition />
+            </Grid.RowDefinitions>
+            <Ellipse x:Name="PoolA" Grid.ColumnSpan="2" Grid.RowSpan="2" Margin="-220,-220,-60,-60" Fill="{DynamicResource LocalInkBrush}" Opacity="0.13"
+                     OpacityMask="{DynamicResource LocalBloomMask}" CacheMode="BitmapCache">
+                <Ellipse.RenderTransform><TranslateTransform x:Name="PoolAShift" /></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse x:Name="PoolB" Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1" Grid.RowSpan="2" Margin="-60,-60,-260,-240" Fill="{DynamicResource LocalInkBrush}" Opacity="0.11"
+                     OpacityMask="{DynamicResource LocalBloomMask}" CacheMode="BitmapCache">
+                <Ellipse.RenderTransform><TranslateTransform x:Name="PoolBShift" /></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse x:Name="PoolC" Grid.Column="2" Grid.RowSpan="2" Margin="-240,-140,-220,-60" Fill="{DynamicResource LocalInkBrush}" Opacity="0.08"
+                     OpacityMask="{DynamicResource LocalBloomMask}" CacheMode="BitmapCache">
+                <Ellipse.RenderTransform><TranslateTransform x:Name="PoolCShift" /></Ellipse.RenderTransform>
+            </Ellipse>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="PoolAShift" Storyboard.TargetProperty="X"
+                                             From="-60" To="220" Duration="0:0:23" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="PoolAShift" Storyboard.TargetProperty="Y"
+                                             From="-30" To="130" Duration="0:0:31" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="PoolA" Storyboard.TargetProperty="Opacity"
+                                             From="0.07" To="0.15" Duration="0:0:13" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="PoolBShift" Storyboard.TargetProperty="X"
+                                             From="80" To="-240" Duration="0:0:29" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="PoolBShift" Storyboard.TargetProperty="Y"
+                                             From="60" To="-120" Duration="0:0:19" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="PoolB" Storyboard.TargetProperty="Opacity"
+                                             From="0.13" To="0.06" Duration="0:0:17" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="PoolCShift" Storyboard.TargetProperty="X"
+                                             From="90" To="-200" Duration="0:0:37" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="PoolCShift" Storyboard.TargetProperty="Y"
+                                             From="-40" To="190" Duration="0:0:27" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="PoolC" Storyboard.TargetProperty="Opacity"
+                                             From="0.04" To="0.11" Duration="0:0:11" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 5 Sheen: soft diagonal bands of light sliding across the whole window. -->
+    <ControlTemplate x:Key="LocalMotionSheenTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Rectangle x:Name="Broad" Margin="0,0,-1400,0" Fill="{DynamicResource LocalInkBrush}" Opacity="0.075"
+                       OpacityMask="{DynamicResource LocalSheenMask}" CacheMode="BitmapCache">
+                <Rectangle.RenderTransform><TranslateTransform x:Name="BroadShift" /></Rectangle.RenderTransform>
+            </Rectangle>
+            <Rectangle x:Name="Faint" Margin="0,0,-2100,0" Fill="{DynamicResource LocalInkBrush}" Opacity="0.04"
+                       OpacityMask="{DynamicResource LocalSheenWideMask}" CacheMode="BitmapCache">
+                <Rectangle.RenderTransform><TranslateTransform x:Name="FaintShift" /></Rectangle.RenderTransform>
+            </Rectangle>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="BroadShift" Storyboard.TargetProperty="X"
+                                             From="-1400" To="0" Duration="0:0:46" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="FaintShift" Storyboard.TargetProperty="X"
+                                             From="0" To="-2100" Duration="0:1:50" RepeatBehavior="Forever" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 6 Contour: parallel hairlines low on the screen, flowing like height lines. -->
+    <ControlTemplate x:Key="LocalMotionContourTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="0" />
+            </Grid.RowDefinitions>
+            <Rectangle x:Name="Lines" Grid.Row="1" Margin="0,-580,-1600,-60" Fill="{DynamicResource LocalInkBrush}" Opacity="0.19"
+                       OpacityMask="{DynamicResource LocalContourMask}" CacheMode="BitmapCache">
+                <Rectangle.RenderTransform><TranslateTransform x:Name="LinesShift" /></Rectangle.RenderTransform>
+            </Rectangle>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="LinesShift" Storyboard.TargetProperty="X"
+                                             From="-1600" To="0" Duration="0:1:20" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="LinesShift" Storyboard.TargetProperty="Y"
+                                             From="-16" To="22" Duration="0:0:14" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="LocalCrossbarSkyTemplate" TargetType="Control">
+        <Grid x:Name="Sky" ClipToBounds="True" IsHitTestVisible="False">
+            <Rectangle Fill="{DynamicResource WindowBackgourndBrush}" />
+            <Rectangle Fill="{DynamicResource LocalSkyBrush}" />
+            <Rectangle Fill="{DynamicResource LocalSkyHiGlowBrush}" />
+            <Rectangle Fill="{DynamicResource LocalSkyWarmGlowBrush}" />
+            <Control x:Name="Motion" Focusable="False" IsTabStop="False" IsHitTestVisible="False"
+                     Tag="{DynamicResource LocalBackgroundMotion}">
+                <Control.Style>
+                    <Style TargetType="Control">
+                        <Setter Property="Template" Value="{DynamicResource LocalMotionWaveTemplate}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="0">
+                                <Setter Property="Template" Value="{x:Null}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="2">
+                                <Setter Property="Template" Value="{DynamicResource LocalMotionSilkTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="3">
+                                <Setter Property="Template" Value="{DynamicResource LocalMotionSwellTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="4">
+                                <Setter Property="Template" Value="{DynamicResource LocalMotionGlowTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="5">
+                                <Setter Property="Template" Value="{DynamicResource LocalMotionSheenTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="6">
+                                <Setter Property="Template" Value="{DynamicResource LocalMotionContourTemplate}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Control.Style>
+            </Control>
+        </Grid>
     </ControlTemplate>
 
     <!-- Crossbar mark (static): the XMB's asymmetric cross. A category row high up, an item column hanging from a third of

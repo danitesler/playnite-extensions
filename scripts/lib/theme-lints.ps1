@@ -367,9 +367,34 @@ function Test-GameActionButtons {
             }
         }
         if ($more -and $edit) {
-            $moreSize = "$($more.GetAttribute('Width'))x$($more.GetAttribute('Height'))"
-            $editSize = "$($edit.GetAttribute('Width'))x$($edit.GetAttribute('Height'))"
-            if ($more.GetAttribute("Width") -ne $more.GetAttribute("Height") -or $moreSize -ne $editSize -or $moreSize -eq "x") {
+            $allEntries = @(Get-CachedThemeXamlEntries -Directory $Directory)
+            $resolveDim = {
+                param($btn, [string]$prop)
+                $val = $btn.GetAttribute($prop)
+                if ($val) { return $val }
+                $st = $btn.GetAttribute("Style")
+                if ($st -match '^\{(?:Dynamic|Static)Resource\s+([^}\s]+)\}$') {
+                    $styleKey = $Matches[1]
+                    foreach ($se in $allEntries) {
+                        if (-not $se.Doc) { continue }
+                        $ns = New-Object System.Xml.XmlNamespaceManager($se.Doc.NameTable)
+                        $ns.AddNamespace("x", "http://schemas.microsoft.com/winfx/2006/xaml")
+                        $styleNode = $se.Doc.SelectSingleNode("//*[local-name()='Style'][@x:Key='$styleKey']", $ns)
+                        if ($styleNode) {
+                            $setter = $styleNode.SelectSingleNode("./*[local-name()='Setter'][@Property='$prop']")
+                            if ($setter) { return $setter.GetAttribute("Value") }
+                        }
+                    }
+                }
+                return ""
+            }
+            $moreW = & $resolveDim $more "Width"; $moreH = & $resolveDim $more "Height"
+            $editW = & $resolveDim $edit "Width"; $editH = & $resolveDim $edit "Height"
+            $moreSize = "${moreW}x${moreH}"
+            $editSize = "${editW}x${editH}"
+            # Owner-approved exception: Stormrift's hex More/Edit are an equal pair wider than tall (64x48).
+            $wideHex = $more.GetAttribute("Style") -match "LocalStormriftActionButton" -and [double]$moreW -ge [double]$moreH
+            if (($moreW -ne $moreH -and -not $wideHex) -or $moreSize -ne $editSize -or $moreSize -eq "x") {
                 $errors.Add("${where}: More is $moreSize and Edit is $editSize. Both must be the same fixed square (Width == Height, equal on both) (AGENTS.md Game page action buttons).") | Out-Null
             }
         }
@@ -2078,6 +2103,317 @@ function Test-MediaShowcaseRules {
                 }
             } elseif ($scopeXml -match 'NotifyOnTargetUpdated=True' -and $scopeXml -notmatch '\(x \* 9 / 16 (?:&gt;|>) 480\) \? 599') {
                 $errors.Add("${where}: Notify-mode Steam loading skeleton must use responsive 16:9 stage height (599 / +119), never a fixed short height.") | Out-Null
+            }
+        }
+    }
+    return @($errors | Select-Object -Unique)
+}
+
+function Test-SplitXamlContent {
+    <#
+        WPF XAML rejects property elements (e.g. <Border.RenderTransform>) interleaved between content children
+        (content -> property element -> content) or placed on a wrong parent type; detect split content statically.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    foreach ($entry in @(Get-CachedThemeXamlEntries -Directory $Directory)) {
+        if (-not $entry.Doc) { continue }
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $entry.Relative
+        foreach ($el in $entry.Doc.SelectNodes('//*')) {
+            $seenContent = $false
+            $seenPropAfterContent = $null
+            foreach ($child in $el.ChildNodes) {
+                if ($child.NodeType -ne 'Element') { continue }
+                if ($child.LocalName.Contains('.')) {
+                    if ($seenContent -and -not $seenPropAfterContent) {
+                        $seenPropAfterContent = $child.LocalName
+                    }
+                } else {
+                    if ($seenPropAfterContent) {
+                        $errors.Add("${where}: <$($el.LocalName)> splits its content with <$seenPropAfterContent> between child elements; move property elements before content.") | Out-Null
+                        break
+                    }
+                    $seenContent = $true
+                }
+            }
+        }
+    }
+    return @($errors | Select-Object -Unique)
+}
+
+function Test-DetailsMaxWidth {
+    <#
+        Every theme's DetailsViewGameOverview centers its hero header and DetailsOverviewBody at
+        {DynamicResource GameDetailsMaxWidth} (default 1200, ThemeModifier 600..3000) over the full-width
+        HeroArt, with no legacy hardcoded numeric page MaxWidth (>= 800) left behind.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $entries = @(Get-CachedThemeXamlEntries -Directory $Directory)
+    $constEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq 'Constants.xaml' } | Select-Object -First 1
+    $commonEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq 'Common.xaml' } | Select-Object -First 1
+    $defValue = $null
+    foreach ($e in @($constEntry, $commonEntry)) {
+        if (-not $e -or -not $e.Doc) { continue }
+        $ns = New-Object System.Xml.XmlNamespaceManager($e.Doc.NameTable)
+        $ns.AddNamespace('x', 'http://schemas.microsoft.com/winfx/2006/xaml')
+        $node = $e.Doc.SelectSingleNode("//*[@x:Key='GameDetailsMaxWidth']", $ns)
+        if ($node) { $defValue = $node.InnerText.Trim() }
+    }
+    if ($null -eq $defValue) {
+        $errors.Add("GameDetailsMaxWidth is not defined in Constants.xaml / Common.xaml (default must be 1200).") | Out-Null
+    } elseif ([double]$defValue -ne 1200) {
+        $errors.Add("GameDetailsMaxWidth defaults to '$defValue' instead of 1200.") | Out-Null
+    }
+
+    $tmPath = Join-Path $Directory 'thememodifier.yaml'
+    if (Test-Path -LiteralPath $tmPath -PathType Leaf) {
+        $tmRaw = Get-Content -LiteralPath $tmPath -Raw
+        if ($tmRaw -notmatch '(?m)^\s*-\s*"?GameDetailsMaxWidth\(600,3000\)"?\s*:') {
+            $errors.Add("thememodifier.yaml is missing GameDetailsMaxWidth(600,3000) under Game page.") | Out-Null
+        }
+    }
+
+    $rel = 'Views/DetailsViewGameOverview.xaml'
+    $detEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq $rel } | Select-Object -First 1
+    if ($detEntry -and $detEntry.Doc) {
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $rel
+        $doc = $detEntry.Doc
+        $body = $doc.SelectSingleNode("//*[@*[local-name()='Name']='DetailsOverviewBody']")
+        if (-not $body) {
+            $errors.Add("${where}: missing DetailsOverviewBody.") | Out-Null
+        } else {
+            if ($body.GetAttribute('MaxWidth') -ne '{DynamicResource GameDetailsMaxWidth}') {
+                $errors.Add("${where}: DetailsOverviewBody must set MaxWidth=`"{DynamicResource GameDetailsMaxWidth}`" (run node scripts/game-page-breakpoints.mjs).") | Out-Null
+            }
+            $bodyHa = $body.GetAttribute('HorizontalAlignment')
+            if ($bodyHa -and $bodyHa -ne 'Stretch') {
+                $errors.Add("${where}: DetailsOverviewBody sets HorizontalAlignment=`"$bodyHa`"; leave omitted or Stretch so MaxWidth centers cleanly.") | Out-Null
+            }
+            $mwMatches = @($doc.SelectNodes("//*[@MaxWidth='{DynamicResource GameDetailsMaxWidth}']"))
+            if ($mwMatches.Count -lt 2) {
+                $errors.Add("${where}: hero header / content wrapper must also bind MaxWidth=`"{DynamicResource GameDetailsMaxWidth}`" so header and DetailsOverviewBody center together (found $($mwMatches.Count) binding(s)).") | Out-Null
+            }
+        }
+        foreach ($mwNode in $doc.SelectNodes("//*[@MaxWidth]")) {
+            $val = $mwNode.GetAttribute('MaxWidth')
+            if ($val -match '^\d+(?:\.\d+)?$' -and [double]$val -ge 800) {
+                $errors.Add("${where}: legacy hardcoded MaxWidth=`"$val`" on <$($mwNode.LocalName)>; use {DynamicResource GameDetailsMaxWidth} via scripts/game-page-breakpoints.mjs.") | Out-Null
+            }
+        }
+    }
+    return @($errors | Select-Object -Unique)
+}
+
+function Test-TopPanelItemsPosition {
+    <#
+        Every theme exposes TopPanelItemsPosition (HorizontalAlignment, default Left; ThemeModifier Left/Center/Right)
+        on TopPanelMainAndPluginHost so search (PART_TextMainSearch), filter (PART_ToggleFilter), main toolbar items,
+        and addon buttons align Left, Center, or Right together as one unified group while UpdateButton, ProgressCapsule,
+        BackToGameTopButton, and Notifications stay right (and MainMenu stays left when shown).
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $entries = @(Get-CachedThemeXamlEntries -Directory $Directory)
+    $constEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq 'Constants.xaml' } | Select-Object -First 1
+    $commonEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq 'Common.xaml' } | Select-Object -First 1
+    $defValue = $null
+    foreach ($e in @($constEntry, $commonEntry)) {
+        if (-not $e -or -not $e.Doc) { continue }
+        $ns = New-Object System.Xml.XmlNamespaceManager($e.Doc.NameTable)
+        $ns.AddNamespace('x', 'http://schemas.microsoft.com/winfx/2006/xaml')
+        $node = $e.Doc.SelectSingleNode("//*[@x:Key='TopPanelItemsPosition']", $ns)
+        if ($node) { $defValue = $node.InnerText.Trim() }
+    }
+    if ($null -eq $defValue) {
+        $errors.Add("TopPanelItemsPosition is not defined in Constants.xaml / Common.xaml (default must be Left).") | Out-Null
+    } elseif ($defValue -ne 'Left') {
+        $errors.Add("TopPanelItemsPosition defaults to '$defValue' instead of Left.") | Out-Null
+    }
+
+    $tmPath = Join-Path $Directory 'thememodifier.yaml'
+    if (Test-Path -LiteralPath $tmPath -PathType Leaf) {
+        $tmRaw = Get-Content -LiteralPath $tmPath -Raw
+        if ($tmRaw -notmatch '(?m)^\s*-\s*"?TopPanelItemsPosition"?\s*:') {
+            $errors.Add("thememodifier.yaml is missing TopPanelItemsPosition under Top bar.") | Out-Null
+        }
+    }
+
+    $rel = 'Views/TopPanel.xaml'
+    $topEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq $rel } | Select-Object -First 1
+    if ($topEntry -and $topEntry.Doc) {
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $rel
+        $doc = $topEntry.Doc
+        $hostNode = $doc.SelectSingleNode("//*[@*[local-name()='Name']='TopPanelMainAndPluginHost']")
+        if (-not $hostNode) {
+            $errors.Add("${where}: missing TopPanelMainAndPluginHost.") | Out-Null
+        } else {
+            if ($hostNode.GetAttribute('Tag') -ne '{DynamicResource TopPanelItemsPosition}') {
+                $errors.Add("${where}: TopPanelMainAndPluginHost must set Tag=`"{DynamicResource TopPanelItemsPosition}`".") | Out-Null
+            }
+            $searchHost = $hostNode.SelectSingleNode(".//*[@*[local-name()='Name']='TopPanelSearchAndFilterHost']")
+            if (-not $searchHost) {
+                $errors.Add("${where}: missing TopPanelSearchAndFilterHost inside TopPanelMainAndPluginHost (search and filter must move with toolbar items).") | Out-Null
+            } else {
+                if (-not $searchHost.SelectSingleNode(".//*[@*[local-name()='Name']='PART_TextMainSearch']") -or -not $searchHost.SelectSingleNode(".//*[@*[local-name()='Name']='PART_ToggleFilter']")) {
+                    $errors.Add("${where}: TopPanelSearchAndFilterHost must contain PART_TextMainSearch and PART_ToggleFilter.") | Out-Null
+                }
+            }
+            foreach ($gridName in @('TopPanelSearchAndFilterOverlay', 'PART_PanelMainItems', 'TopPanelPluginItemsOverlay')) {
+                $g = $hostNode.SelectSingleNode(".//*[@*[local-name()='Name']='$gridName']")
+                if (-not $g) {
+                    $errors.Add("${where}: missing $gridName inside TopPanelMainAndPluginHost.") | Out-Null
+                    continue
+                }
+                $cols = @($g.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*[local-name()='ColumnDefinition']"))
+                if ($cols.Count -ne 19) {
+                    $errors.Add("${where}: $gridName must have 19 columns (lead spring + TopColSearch + TopCol0..TopCol12 + TopColDiv + TopColPlug + trail spring + TopColUpd; found $($cols.Count)).") | Out-Null
+                    continue
+                }
+                $leadXml = $cols[0].OuterXml
+                $trailXml = $cols[17].OuterXml
+                if ($leadXml -notmatch 'ElementName=TopPanelMainAndPluginHost' -or $leadXml -notmatch 'Value="Center"' -or $leadXml -notmatch 'Value="Right"') {
+                    $errors.Add("${where}: $gridName column 0 must trigger Width=`"*`" on Center and Right of TopPanelMainAndPluginHost.Tag.") | Out-Null
+                }
+                if ($trailXml -notmatch 'ElementName=TopPanelMainAndPluginHost' -or $trailXml -notmatch 'Value="Right"') {
+                    $errors.Add("${where}: $gridName column 17 must trigger Width=`"0`" on Right of TopPanelMainAndPluginHost.Tag.") | Out-Null
+                }
+                if ($cols[1].GetAttribute('SharedSizeGroup') -ne 'TopColSearch' -or $cols[15].GetAttribute('SharedSizeGroup') -ne 'TopColDiv' -or $cols[16].GetAttribute('SharedSizeGroup') -ne 'TopColPlug' -or $cols[18].GetAttribute('SharedSizeGroup') -ne 'TopColUpd') {
+                    $errors.Add("${where}: $gridName columns 1/15/16/18 must carry SharedSizeGroup TopColSearch/TopColDiv/TopColPlug/TopColUpd.") | Out-Null
+                }
+            }
+        }
+    }
+    return @($errors | Select-Object -Unique)
+}
+
+function Test-GameActionButtonsPosition {
+    <#
+        Every theme exposes GameActionButtonsPosition (Int32, default 0; ThemeModifier 0..3: 0 Bottom, 1 Left, 2 Right, 3 Top)
+        with a snapping Slider.xaml trigger, and implements {prefix}HeroHeaderLayout / {prefix}HeroTitleHost /
+        {prefix}HeroActionsHost in both DetailsViewGameOverview.xaml and GridViewGameOverview.xaml so Play, More, Edit
+        (and adjacent plugin controls) default under the game title and move cleanly to all four positions.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $entries = @(Get-CachedThemeXamlEntries -Directory $Directory)
+    $constEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq 'Constants.xaml' } | Select-Object -First 1
+    $commonEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq 'Common.xaml' } | Select-Object -First 1
+    $defValue = $null
+    foreach ($e in @($constEntry, $commonEntry)) {
+        if (-not $e -or -not $e.Doc) { continue }
+        $ns = New-Object System.Xml.XmlNamespaceManager($e.Doc.NameTable)
+        $ns.AddNamespace('x', 'http://schemas.microsoft.com/winfx/2006/xaml')
+        $node = $e.Doc.SelectSingleNode("//*[@x:Key='GameActionButtonsPosition']", $ns)
+        if ($node) { $defValue = $node.InnerText.Trim() }
+    }
+    if ($null -eq $defValue) {
+        $errors.Add("GameActionButtonsPosition is not defined in Constants.xaml / Common.xaml (default must be 0 = Bottom).") | Out-Null
+    } elseif ($defValue -ne '0') {
+        $errors.Add("GameActionButtonsPosition defaults to '$defValue' instead of 0 (Bottom under title).") | Out-Null
+    }
+
+    $tmPath = Join-Path $Directory 'thememodifier.yaml'
+    if (Test-Path -LiteralPath $tmPath -PathType Leaf) {
+        $tmRaw = Get-Content -LiteralPath $tmPath -Raw
+        if ($tmRaw -notmatch '(?m)^\s*-\s*"?GameActionButtonsPosition\(0,3\)"?\s*:') {
+            $errors.Add("thememodifier.yaml is missing GameActionButtonsPosition(0,3) under Game page.") | Out-Null
+        }
+    }
+
+    $sliderEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq 'DefaultControls/Slider.xaml' } | Select-Object -First 1
+    if ($sliderEntry -and $sliderEntry.Raw) {
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative 'DefaultControls/Slider.xaml'
+        if ($sliderEntry.Raw -notmatch 'Value="GameActionButtonsPosition"' -or $sliderEntry.Raw -notmatch 'IsSnapToTickEnabled') {
+            $errors.Add("${where}: missing GameActionButtonsPosition IsSnapToTickEnabled DataTrigger for ThemeModifier's 0..3 slider.") | Out-Null
+        }
+    }
+
+    foreach ($spec in @(@('Details', 'Views/DetailsViewGameOverview.xaml'), @('Grid', 'Views/GridViewGameOverview.xaml'))) {
+        $prefix = $spec[0]
+        $rel = $spec[1]
+        $viewEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq $rel } | Select-Object -First 1
+        if (-not $viewEntry -or -not $viewEntry.Doc) { continue }
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $rel
+        $doc = $viewEntry.Doc
+        $layoutName = "${prefix}HeroHeaderLayout"
+        $titleHostName = "${prefix}HeroTitleHost"
+        $actionsHostName = "${prefix}HeroActionsHost"
+        $layout = $doc.SelectSingleNode("//*[@*[local-name()='Name']='$layoutName']")
+        if (-not $layout) {
+            $errors.Add("${where}: missing $layoutName (run node scripts/game-action-buttons-position.mjs).") | Out-Null
+            continue
+        }
+        if ($layout.GetAttribute('Tag') -ne '{DynamicResource GameActionButtonsPosition}') {
+            $errors.Add("${where}: $layoutName must set Tag=`"{DynamicResource GameActionButtonsPosition}`".") | Out-Null
+        }
+        $ha = $layout.GetAttribute('HorizontalAlignment')
+        if ($ha -and $ha -ne 'Stretch') {
+            $errors.Add("${where}: $layoutName must stretch horizontally (got HorizontalAlignment=`"$ha`").") | Out-Null
+        }
+        $titleHost = $layout.SelectSingleNode(".//*[@*[local-name()='Name']='$titleHostName']")
+        $actionsHost = $layout.SelectSingleNode(".//*[@*[local-name()='Name']='$actionsHostName']")
+        if (-not $titleHost) { $errors.Add("${where}: missing $titleHostName inside $layoutName.") | Out-Null }
+        if (-not $actionsHost) { $errors.Add("${where}: missing $actionsHostName inside $layoutName.") | Out-Null }
+        if ($titleHost) {
+            if (-not $titleHost.SelectSingleNode(".//*[@*[local-name()='Name']='PART_TextDisplayName']")) {
+                $errors.Add("${where}: $titleHostName must contain PART_TextDisplayName.") | Out-Null
+            }
+            foreach ($v in @('1', '2')) {
+                if (-not $titleHost.SelectSingleNode(".//*[local-name()='DataTrigger'][@Value='$v'][contains(@Binding,'ElementName=$layoutName')]")) {
+                    $errors.Add("${where}: $titleHostName is missing DataTrigger Value=`"$v`" bound to $layoutName.") | Out-Null
+                }
+            }
+        }
+        if ($actionsHost) {
+            foreach ($part in @('PART_ButtonPlayAction', 'PART_ButtonMoreActions', 'PART_ButtonEditGame')) {
+                if (-not $actionsHost.SelectSingleNode(".//*[@*[local-name()='Name']='$part']")) {
+                    $errors.Add("${where}: $actionsHostName must contain $part.") | Out-Null
+                }
+            }
+            if (-not $actionsHost.SelectSingleNode(".//*[local-name()='Setter'][@Property='Grid.Row'][@Value='2']")) {
+                $errors.Add("${where}: $actionsHostName must default to Grid.Row=`"2`" (Bottom under title).") | Out-Null
+            }
+            foreach ($v in @('1', '2', '3')) {
+                if (-not $actionsHost.SelectSingleNode(".//*[local-name()='DataTrigger'][@Value='$v'][contains(@Binding,'ElementName=$layoutName')]")) {
+                    $errors.Add("${where}: $actionsHostName is missing DataTrigger Value=`"$v`" bound to $layoutName.") | Out-Null
+                }
+            }
+        }
+        if ($actionsHost) {
+            # Left/Right center the buttons on the icon + title row: the actions host mirrors what is stacked around it.
+            $mirrored = @($actionsHost.SelectNodes(".//*[contains(@*[local-name()='Name'],'HeroActionsMirror')]/*[local-name()='Border']") | ForEach-Object { $_.GetAttribute('Height') })
+            $required = @()
+            if ($doc.SelectSingleNode("//*[@*[local-name()='Name']='${prefix}PlayersInGamePillHost']")) { $required += "${prefix}PlayersInGamePillHost" }
+            $hltb = $actionsHost.SelectSingleNode(".//*[@*[local-name()='Name']='HowLongToBeat_PluginProgressBar']/..")
+            if ($hltb) { $required += $hltb.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml') }
+            if ($titleHost) { $required += @($titleHost.SelectNodes(".//*[starts-with(@*[local-name()='Name'],'${prefix}HeroTitleCompanion') and local-name()!='DockPanel']") | ForEach-Object { $_.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml') }) }
+            foreach ($name in $required) {
+                if (-not $name -or $mirrored -notcontains "{Binding ActualHeight, ElementName=$name}") {
+                    $errors.Add("${where}: $actionsHostName does not mirror '$name', so Left/Right buttons sit off the icon + title center (run node scripts/game-action-buttons-position.mjs).") | Out-Null
+                }
+            }
+        }
+        if ($titleHost -and -not $titleHost.SelectSingleNode(".//*[@*[local-name()='Name']='${prefix}HeroTitleInset'][@Width='{Binding ActualWidth, ElementName=$actionsHostName}']")) {
+            $errors.Add("${where}: $titleHostName needs ${prefix}HeroTitleInset so the player-count pill sits over Left (1) buttons (run node scripts/game-action-buttons-position.mjs).") | Out-Null
+        }
+        if ($prefix -eq 'Grid') {
+            foreach ($zNode in @($layout, $titleHost)) {
+                if ($zNode -and -not $zNode.GetAttribute('Panel.ZIndex')) {
+                    $errors.Add("${where}: $($zNode.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml')) must carry Panel.ZIndex so InlineSidePanelCloseButton stays above scrolled content.") | Out-Null
+                }
+            }
+        }
+        # Reject fixed Height on any ancestor of HeroHeaderLayout inside PART_ScrollViewHost (e.g. TitleBand) that would clip Bottom/Top actions.
+        $scroll = $doc.SelectSingleNode("//*[@*[local-name()='Name']='PART_ScrollViewHost']")
+        for ($cur = $layout.ParentNode; $cur -and $cur -ne $scroll -and $cur -is [System.Xml.XmlElement]; $cur = $cur.ParentNode) {
+            $h = $cur.GetAttribute('Height')
+            if ($h -match '^\d+(?:\.\d+)?$') {
+                $errors.Add("${where}: ancestor <$($cur.LocalName)> of $layoutName has fixed Height=`"$h`"; use MinHeight so Bottom/Top action buttons are not clipped.") | Out-Null
             }
         }
     }

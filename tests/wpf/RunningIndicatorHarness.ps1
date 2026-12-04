@@ -1,4 +1,4 @@
-# Shared WPF fixtures for the running indicator, overlap and motion capture scripts.
+﻿# Shared WPF fixtures for the running indicator, overlap and motion capture scripts.
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 if ([Threading.Thread]::CurrentThread.ApartmentState -ne 'STA') { throw 'Run with pwsh -STA.' }
 if (-not ('RunningTestGame' -as [type])) {
@@ -59,6 +59,13 @@ if (-not $app) { $app = New-Object Windows.Application; $app.ShutdownMode = 'OnE
 if (-not $app.Resources.Contains('StringToUpperCaseConverter')) { $app.Resources.Add('StringToUpperCaseConverter', (New-Object RunningTestUpperConverter)) }
 if (-not $app.Resources.Contains('LOCCancelLabel')) { $app.Resources.Add('LOCCancelLabel', 'Cancel') }
 if (-not $app.Resources.Contains('BaseStyle')) { $app.Resources.Add('BaseStyle', (New-Object Windows.Style ([Windows.Controls.Control]))) }
+# Playnite provides MathConverter globally. Without the real one a theme's Common.xaml does not load, and its templates go missing.
+if (-not $app.Resources.Contains('MathConverter')) {
+    $mathDll = @($env:LOCALAPPDATA, $env:ProgramFiles, ${env:ProgramFiles(x86)}) | Where-Object { $_ } |
+        ForEach-Object { Join-Path $_ 'Playnite\MathConverter.dll' } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (-not $mathDll) { throw 'MathConverter.dll not found; Playnite must be installed.' }
+    $app.Resources.Add('MathConverter', [Activator]::CreateInstance([Reflection.Assembly]::LoadFrom($mathDll).GetType('HexInnovation.MathConverter', $true)))
+}
 
 function Load-Theme($theme, [bool]$hover = $false, [switch]$SkipGrid, [switch]$Quiet) {
     $drop = Join-Path $root "artifacts/builds/themes/$($theme.key)"

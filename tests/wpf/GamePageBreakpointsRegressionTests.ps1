@@ -1,4 +1,4 @@
-# Native WPF layout checks for both game-page views, including real metadata frames/groups.
+﻿# Native WPF layout checks for both game-page views, including real metadata frames/groups.
 # Run with pwsh -STA -File tests/wpf/GamePageBreakpointsRegressionTests.ps1.
 param([string]$PlaynitePath = (Join-Path $env:LOCALAPPDATA 'Playnite'), [string[]]$Keys = @())
 $ErrorActionPreference = 'Stop'
@@ -88,7 +88,7 @@ function Metadata-Skeleton($node, $groupsNode) {
     return ,$clone
 }
 function Parse-Template([string]$body, [string]$scrollbarVisibility) {
-    $resources = '<math:MathConverter x:Key="MathConverter" /><sys:Double x:Key="GameDetailsPaneWidth">300</sys:Double><sys:Double x:Key="GridDetailsPaneWidth">300</sys:Double><HorizontalAlignment x:Key="GameDetailsPanePosition">Right</HorizontalAlignment><Style TargetType="Border" /><Style x:Key="BaseTextBlockStyle" TargetType="TextBlock" /><Style x:Key="TextBlockGameScore" TargetType="TextBlock" /><Style x:Key="PropertyItemButton" TargetType="Button" />'
+    $resources = '<math:MathConverter x:Key="MathConverter" /><sys:Double x:Key="GameDetailsMaxWidth">1200</sys:Double><sys:Double x:Key="GameDetailsPaneWidth">300</sys:Double><sys:Double x:Key="GridDetailsPaneWidth">300</sys:Double><HorizontalAlignment x:Key="GameDetailsPanePosition">Right</HorizontalAlignment><Style TargetType="Border" /><Style x:Key="BaseTextBlockStyle" TargetType="TextBlock" /><Style x:Key="TextBlockGameScore" TargetType="TextBlock" /><Style x:Key="PropertyItemButton" TargetType="Button" />'
     $markup = '<ContentControl xmlns="' + $namespace + '" xmlns:x="' + $xNamespace + '" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:math="clr-namespace:HexInnovation;assembly=' + $converterAssembly + '"><ContentControl.Resources>' + $resources + '</ContentControl.Resources><ContentControl.Template><ControlTemplate TargetType="ContentControl"><ScrollViewer x:Name="TestViewport" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="' + $scrollbarVisibility + '">' + $body + '</ScrollViewer></ControlTemplate></ContentControl.Template></ContentControl>'
     $control = [Windows.Markup.XamlReader]::Parse($markup)
     $control.ApplyTemplate() | Out-Null
@@ -371,6 +371,40 @@ foreach ($theme in $themes) {
             Settle-Layout $hostControl $width
             Assert-Layout $hostControl $layout $mainControl $metadata $preferred $groups $cutoff "$($theme.key) $view device rounding viewport=$width" 1.0
             $roundingChecks++
+        }
+        if ($view -eq 'Details') {
+            $hostControl.UseLayoutRounding = $false
+            $hostControl.Resources['GameDetailsPanePosition'] = [Windows.HorizontalAlignment]::Right
+            $hostControl.Resources[$widthKey] = [double]300
+            if ($bodyNode.GetAttribute('MaxWidth') -ne '{DynamicResource GameDetailsMaxWidth}') {
+                throw "$($theme.key) Details: DetailsOverviewBody must bind MaxWidth={DynamicResource GameDetailsMaxWidth}"
+            }
+            $vp = $hostControl.Template.FindName('TestViewport', $hostControl)
+            foreach ($maxW in 600, 700, 900, 1200, 1600, 2400) {
+                $hostControl.Resources['GameDetailsMaxWidth'] = [double]$maxW
+                Settle-Layout $hostControl 1920
+                $avail = $vp.ViewportWidth - $layout.Margin.Left - $layout.Margin.Right
+                $expectedW = [math]::Min($avail, [double]$maxW)
+                if ([math]::Abs($layout.ActualWidth - $expectedW) -gt 1.0) {
+                    throw "$($theme.key) Details: GameDetailsMaxWidth=$maxW produced ActualWidth=$($layout.ActualWidth), expected=$expectedW"
+                }
+                if ($maxW -lt $avail) {
+                    $leftX = $layout.TranslatePoint([Windows.Point]::new(0, 0), $vp).X
+                    $expectedLeft = $layout.Margin.Left + ($avail - $expectedW) / 2.0
+                    if ([math]::Abs($leftX - $expectedLeft) -gt 1.5) {
+                        throw "$($theme.key) Details: GameDetailsMaxWidth=$maxW was not centered (leftX=$leftX, expected=$expectedLeft)"
+                    }
+                }
+                Assert-Layout $hostControl $layout $mainControl $metadata $preferred $groups $cutoff "$($theme.key) Details maxWidth=$maxW viewport=1920"
+                if ($maxW -eq 600 -and $layout.Tag -ne $true) {
+                    throw "$($theme.key) Details: GameDetailsMaxWidth=600 did not trigger responsive stacking"
+                }
+                if ($maxW -eq 1200 -and $layout.Tag -eq $true) {
+                    throw "$($theme.key) Details: GameDetailsMaxWidth=1200 unexpectedly stacked at preferred=300"
+                }
+                $checks++
+            }
+            $hostControl.Resources['GameDetailsMaxWidth'] = [double]1200
         }
     }
 }

@@ -14,6 +14,7 @@ const threeColumnMinWidth = 900;
 // 3/2/1-column grid (1 < 560, 2 at 560+, 3 at 900+). Stacked, Left, Center and
 // Stretch put metadata first.
 export const placementKey = 'GameDetailsPanePosition';
+export const maxWidthKey = 'GameDetailsMaxWidth';
 const legacyPlacementKeys = ['GameDetailsPaneOnLeft'];
 
 // Keep untouched XAML verbatim, including namespace declarations and markup extensions.
@@ -290,7 +291,8 @@ export function applyGamePageBreakpoints(source, view) {
   const prefix = view || (isDetails ? 'Details' : 'Grid');
   if (nodes.some(n => name(n) === `${prefix}MetadataGroups`)) {
     const updated = applyMetadataItemsLayout(source, prefix);
-    return applyGamePagePlacement(updated, prefix);
+    const placed = applyGamePagePlacement(updated, prefix);
+    return prefix === 'Details' ? applyDetailsMaxWidth(placed) : placed;
   }
   const widthKey = prefix === 'Details' ? 'GameDetailsPaneWidth' : 'GridDetailsPaneWidth';
   const resource = `{DynamicResource ${widthKey}}`;
@@ -404,7 +406,8 @@ export function applyGamePageBreakpoints(source, view) {
   if (!scroll || scroll.start > body.start) throw new Error('Expected a game page scroll host');
   const scrollOpening = attr(source.slice(scroll.start, scroll.openEnd), 'VerticalScrollBarVisibility', 'Visible');
   result = result.slice(0, scroll.start) + scrollOpening + result.slice(scroll.openEnd);
-  return applyGamePagePlacement(applyMetadataItemsLayout(result, prefix), prefix);
+  const placed = applyGamePagePlacement(applyMetadataItemsLayout(result, prefix), prefix);
+  return prefix === 'Details' ? applyDetailsMaxWidth(placed) : placed;
 }
 
 // Both views: lets GameDetailsPanePosition move the metadata column.
@@ -497,6 +500,95 @@ export function applyGamePagePlacement(source, prefix = 'Details') {
   if (source.slice(widthStyle.start, widthStyle.end) !== widthStyleText) edits.push([widthStyle.start, widthStyle.end, widthStyleText]);
   if (source.slice(mainStyle.start, mainStyle.end) !== mainText) edits.push([mainStyle.start, mainStyle.end, mainText]);
   if (mainMax) edits.push([mainMax.start, mainMax.end, '']);
+  if (!edits.length) return source;
+  edits.sort((a, b) => b[0] - a[0]);
+  let result = source;
+  for (const [start, end, text] of edits) result = result.slice(0, start) + text + result.slice(end);
+  return result;
+}
+
+// Details view: caps both the hero header and DetailsOverviewBody to GameDetailsMaxWidth
+// (default 1200, ThemeModifier 600..3000) centered over the full-width HeroArt, while
+// keeping every responsive breakpoint (DetailsOverviewBody.ActualWidth) active.
+export function applyDetailsMaxWidth(source) {
+  const { nodes } = parse(source);
+  const body = nodes.find(n => name(n) === 'DetailsOverviewBody');
+  if (!body) return source;
+  const scroll = nodes.find(n => name(n) === 'PART_ScrollViewHost');
+  const hero = nodes.find(n => name(n) === 'HeroArt');
+  const titleNode = nodes.find(n => name(n) === 'PART_TextDisplayName')
+    || nodes.find(n => name(n) === 'DetailsHeroHeaderStack');
+  const resource = `{DynamicResource ${maxWidthKey}}`;
+  const isHardcodedPageCap = val => val !== undefined && /^\d+(?:\.\d+)?$/.test(val) && Number(val) >= 800;
+
+  const updates = new Map();
+  const queueAttr = (node, key, value) => {
+    const existing = updates.get(node) || {};
+    existing[key] = value;
+    updates.set(node, existing);
+  };
+
+  // DetailsOverviewBody always carries MaxWidth="{DynamicResource GameDetailsMaxWidth}"
+  // so both full-page rendering and isolated body layout tests enforce the setting.
+  queueAttr(body, 'MaxWidth', resource);
+  if (body.attrs.HorizontalAlignment && body.attrs.HorizontalAlignment !== 'Stretch') {
+    queueAttr(body, 'HorizontalAlignment', 'Stretch');
+  }
+
+  // Locate the lowest container inside PART_ScrollViewHost (outside HeroArt) holding both
+  // the hero header and DetailsOverviewBody.
+  let container = null;
+  if (titleNode) {
+    for (let cur = body.parent; cur && cur !== scroll; cur = cur.parent) {
+      if (hero && isAncestor(cur, hero)) break;
+      if (isAncestor(cur, titleNode)) {
+        container = cur;
+        break;
+      }
+    }
+  }
+
+  if (container) {
+    const headerBranch = branch(container, titleNode);
+    const cMargin = margin(container.attrs.Margin);
+    const bMargin = margin(body.attrs.Margin);
+    const cHoriz = (cMargin[0] || 0) + (cMargin[2] || 0);
+    const bHoriz = (bMargin[0] || 0) + (bMargin[2] || 0);
+
+    if (name(headerBranch) === 'TitleBand') {
+      // Full-bleed horizontal title band (Subway360): keep the band full-width and center its inner header row.
+      const innerHeader = headerBranch.children.find(c => !c.tag.includes('.') && isAncestor(c, titleNode));
+      if (innerHeader) queueAttr(innerHeader, 'MaxWidth', resource);
+      if (isHardcodedPageCap(container.attrs.MaxWidth)) queueAttr(container, 'MaxWidth', null);
+    } else if (cHoriz === 0 && bHoriz > 0 && headerBranch !== body) {
+      // Header and body carry their own side gutters (Overpass): cap both directly so usable width matches GameDetailsMaxWidth.
+      queueAttr(headerBranch, 'MaxWidth', resource);
+      if (isHardcodedPageCap(container.attrs.MaxWidth)) queueAttr(container, 'MaxWidth', null);
+    } else {
+      // Standard layout (and Primo / Overworld / Shade / etc.): cap the shared content container so header + body center together.
+      queueAttr(container, 'MaxWidth', resource);
+      if (container.attrs.HorizontalAlignment && container.attrs.HorizontalAlignment !== 'Stretch') {
+        queueAttr(container, 'HorizontalAlignment', 'Stretch');
+      }
+      if (headerBranch !== body && isHardcodedPageCap(headerBranch.attrs.MaxWidth)) {
+        queueAttr(headerBranch, 'MaxWidth', null);
+      }
+    }
+  }
+
+  // Clear any remaining legacy hardcoded page-width caps (>= 800) on ancestors of body outside HeroArt.
+  for (let cur = body.parent; cur && cur !== scroll; cur = cur.parent) {
+    if (cur === container) continue;
+    if (isHardcodedPageCap(cur.attrs.MaxWidth)) queueAttr(cur, 'MaxWidth', null);
+  }
+
+  const edits = [];
+  for (const [node, attrs] of updates.entries()) {
+    const before = source.slice(node.start, node.openEnd);
+    let after = before;
+    for (const [k, v] of Object.entries(attrs)) after = attr(after, k, v);
+    if (after !== before) edits.push([node.start, node.openEnd, after]);
+  }
   if (!edits.length) return source;
   edits.sort((a, b) => b[0] - a[0]);
   let result = source;

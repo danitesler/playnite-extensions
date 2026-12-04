@@ -127,7 +127,7 @@ ${indent(rows, 8)}
                 <StackPanel Width="{DynamicResource ${widthKey}}">
                     <Control Template="{DynamicResource LocalSkillPipDividerTemplate}" Margin="0,0,0,10" Focusable="False" />
                     <Grid ClipToBounds="True">
-                        <StackPanel Margin="0,-29,0,-7">
+                        <StackPanel Margin="0,-29,0,0">
 ${indent(blocks, 28)}
                         </StackPanel>
                     </Grid>

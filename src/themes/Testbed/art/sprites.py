@@ -105,6 +105,29 @@ def gen_portal_bloom() -> Image.Image:
     return make_white_rgba(alpha)
 
 
+def gen_portal_skin() -> Image.Image:
+    """392x84 elliptical portal surface mask (2x of the 196x42 empty-state mouth): still mottle, faint bands, fine grain."""
+    w, h = 392, 84
+    rng = np.random.default_rng(SEED + 7)
+
+    def cloud(cols: int, rows: int) -> np.ndarray:
+        small = (rng.random((rows, cols)) * 255).astype(np.uint8)
+        return np.asarray(Image.fromarray(small, mode="L").resize((w, h), Image.Resampling.BICUBIC), dtype=np.float32) / 255.0
+
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    nx = (xx - (w - 1) / 2) / (w / 2)
+    ny = (yy - (h - 1) / 2) / (h / 2)
+    r = np.sqrt(nx * nx + ny * ny)
+    broad = cloud(18, 9)
+    mid = cloud(54, 22)
+    bands = 0.5 + 0.5 * np.cos((r + 0.22 * (broad - 0.5)) * np.pi * 8.0)
+    grain = rng.random((h, w)).astype(np.float32)
+    alpha = 255.0 * (0.55 * np.clip((broad - 0.35) * 1.9, 0, 1) + 0.3 * np.clip((mid - 0.45) * 2.2, 0, 1)
+                     + 0.22 * bands ** 3 + 0.14 * grain ** 3)
+    alpha *= np.clip((1.0 - r) / 0.05, 0.0, 1.0)
+    return make_white_rgba(alpha)
+
+
 def build_contact_sheet(sprites: list[tuple[str, Image.Image]], out_path: str) -> None:
     cols = 2
     rows = (len(sprites) + cols - 1) // cols
@@ -137,6 +160,7 @@ def main() -> None:
         ("portal-sheen.png", gen_portal_sheen()),
         ("portal-bloom.png", gen_portal_bloom()),
         ("inner-shadow.png", gen_inner_shadow()),
+        ("portal-skin.png", gen_portal_skin()),
     ]
     for fname, img in outputs:
         img.save(os.path.join(fx_dir, fname))

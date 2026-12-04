@@ -5,7 +5,6 @@ Writes src/Images/fx/*.png and the review sheet art/fx-sheet.png. XAML fills a R
 uses a sprite as OpacityMask, so ThemeModifier recolors every one.
     glow     96x96 soft cosmic bloom behind a plate or tab flare (9-slice stretched).
     hexgrid  26x45 seamless tile of a pointy-top hexagon lattice, 1px lines, for the title band and launching scan mask.
-    vortex   512x512 concentric Nexus portal rings with 30-degree angular storm ticks and subtle arc breaks.
     flare    256x24 horizontal soft energy flare for active tab underline and divider highlights.
 """
 import os
@@ -65,35 +64,6 @@ def hexgrid():
     return save('hexgrid', line * 0.85)
 
 
-def vortex():
-    n = 512
-    y, x = np.mgrid[0:n, 0:n].astype(float)
-    cx = cy = (n - 1) / 2
-    r = np.hypot(x - cx, y - cy)
-    ang = np.arctan2(y - cy, x - cx)
-    a = np.zeros((n, n))
-
-    # Three concentric portal rings with gentle soft halos
-    for rad, strength, halo in ((88, 0.72, 10.0), (156, 0.55, 14.0), (228, 0.78, 12.0)):
-        ring_core = 1.0 - smooth(0.5, 1.8, np.abs(r - rad))
-        ring_halo = np.exp(-((r - rad) / halo) ** 2) * 0.25
-        a = np.maximum(a, np.maximum(ring_core * strength, ring_halo))
-
-    # Subtle 3-fold storm arc sweep on middle ring
-    arc_mod = 0.55 + 0.45 * np.sin(3.0 * ang + 0.4)
-    a = np.where((r > 138) & (r < 174), a * arc_mod + (1.0 - smooth(0.5, 2.0, np.abs(r - 156))) * 0.25, a)
-
-    # 30-degree angular tick marks on outer ring
-    step = np.pi / 6
-    t = np.abs(((ang + step / 2) % step) - step / 2) * r
-    ticks = (r > 214) & (r < 236) & (t < 1.1)
-    a = np.maximum(a, np.where(ticks, 0.7, 0))
-
-    # Subtle radial fade at outer boundary
-    a *= 1.0 - smooth(232, 254, r)
-    return save('vortex', a)
-
-
 def flare():
     w, h = 256, 24
     y, x = np.mgrid[0:h, 0:w].astype(float)
@@ -105,7 +75,7 @@ def flare():
 
 
 if __name__ == '__main__':
-    sheets = [glow(), hexgrid(), vortex(), flare()]
+    sheets = [glow(), hexgrid(), flare()]
     sheet = Image.new('RGBA', (1180, 560), (10, 4, 26, 255))
     x0 = 20
     for img in sheets:
@@ -121,4 +91,4 @@ if __name__ == '__main__':
         sheet.alpha_composite(tinted, (x0, 20))
         x0 += im.size[0] + 24
     sheet.convert('RGB').save(os.path.join(HERE, 'fx-sheet.png'))
-    print('wrote glow, hexgrid, vortex, flare and art/fx-sheet.png')
+    print('wrote glow, hexgrid, flare and art/fx-sheet.png')

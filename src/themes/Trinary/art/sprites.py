@@ -18,7 +18,6 @@ previews use them as -webkit-mask, so both draw the same surface and ThemeModifi
   enamel-grooves(-lit).png   256 DIP tile  carved Protoss tech grooves (pills, rounded runs) and their lit edges
   flesh-veins / flesh-wet    256 DIP tile  Zerg skin: veins, folds and pores / wet highlights
   flesh-mottle / -sinew(-lit) 256 DIP tile Zerg deck: dark patches, sinew ridges and their lit edge
-  ridge-body / -mid / -lit   256x48 DIP    thorned Zerg tendril ridge along x (caps the banner on the game page)
 
 Run:  python src/themes/Trinary/art/sprites.py [--sheet <png>]
 """
@@ -343,52 +342,6 @@ def flesh_mottle():
     save("flesh-sinew-lit", np.clip(ridge - shade * 0.5, 0, 1), 0.8)
 
 
-# --- Zerg ridge: a thick ribbed tendril along x with a slow wave and carapace thorns on top (256x48 DIP tile) -------
-def zerg_ridge():
-    w, h = 256 * PX, 48 * PX
-    yy, xx = np.mgrid[0:h, 0:w].astype(float)
-    cy = h * 0.62 + np.sin(xx / w * 2 * np.pi) * h * 0.08 + np.sin(xx / w * 6 * np.pi + 1.3) * h * 0.03
-    r = h * 0.22 * (1 + 0.18 * np.sin(xx / w * 4 * np.pi + 0.4))
-    edges = rib_profile(22, w, 5)
-    idx = np.clip(np.searchsorted(edges, xx[0], side="right") - 1, 0, 21)
-    t = ((xx[0] - edges[idx]) / (edges[idx + 1] - edges[idx]))[None, :] * np.ones((h, 1))
-    rr = r * (0.86 + 0.14 * np.sin(np.pi * t) ** 0.7)
-    d = np.abs(yy - cy) / rr
-    body = np.clip((1 - d) * rr / 1.2, 0, 1)
-    across = np.sqrt(np.clip(1 - d ** 2, 0, 1)) * np.clip(1.2 + 0.6 * (yy - cy) / rr, 0, 1)
-    crease = 0.25 + 0.75 * np.clip(np.sin(np.pi * t) * 3.0, 0, 1)
-    mid = body * across * crease
-    lit = body * np.clip(1 - np.abs(t - 0.3) / 0.2, 0, 1) * np.clip(1 - np.abs((yy - cy) / rr + 0.45) / 0.35, 0, 1)
-    # thorns: curved spikes rising from the top of the tube, leaning right, every ~64 DIP with jitter
-    from PIL import ImageDraw
-    th = Image.new("L", (w, h), 0)
-    tl = Image.new("L", (w, h), 0)
-    d1 = ImageDraw.Draw(th)
-    d2 = ImageDraw.Draw(tl)
-    r2 = np.random.default_rng(9)
-    for k in range(4):
-        x0 = (k * 64 + r2.uniform(8, 40)) * PX
-        xi = int(x0) % w
-        base_y = cy[0, xi] - r[0, xi] * 0.7
-        hgt = r2.uniform(20, 26) * PX
-        bw = r2.uniform(11, 15) * PX
-        lean = r2.uniform(10, 15) * PX
-        pts = [(x0 - bw, base_y + 2 * PX), (x0 + lean * 0.4, base_y - hgt * 0.55), (x0 + lean, base_y - hgt),
-               (x0 + bw * 0.5, base_y - hgt * 0.45), (x0 + bw, base_y + 2 * PX)]
-        for off in (0, -w, w):
-            P = [(x + off, y) for x, y in pts]
-            d1.polygon(P, fill=255)
-            d2.line([P[1], P[2]], fill=255, width=PX)
-    thorn = np.asarray(th, float) / 255
-    tlit = np.asarray(tl, float) / 255
-    body = np.maximum(body, thorn)
-    mid = np.maximum(mid, thorn * 0.75)
-    lit = np.maximum(lit, tlit * 0.9)
-    save("ridge-body", body)
-    save("ridge-mid", np.clip(mid, 0, 1), 0.4)
-    save("ridge-lit", np.clip(lit, 0, 1), 0.6)
-
-
 def sheet(path):
     files = ["metal-grain", "tendril-body", "tendril-mid", "tendril-lit", "creep-body", "creep-mid", "creep-lit"]
     ims = [Image.open(os.path.join(OUT, f + ".png")) for f in files]
@@ -412,7 +365,6 @@ if __name__ == "__main__":
     enamel_textures()
     flesh_textures()
     flesh_mottle()
-    zerg_ridge()
     if "--sheet" in sys.argv:
         sheet(sys.argv[sys.argv.index("--sheet") + 1])
     print("wrote", OUT)

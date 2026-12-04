@@ -1,4 +1,4 @@
-﻿# Studlock — Creative Brief
+# Studlock — Creative Brief
 
 - **Ambition**: `Showcase` (maximum craft, original molded ABS brick & Technic workshop UI inspired by *LEGO Party!*).
 - **Target bar**: Anyone who has opened *LEGO Party!*'s Settings, Pause, Wardrobe, Modal, or Challenge Zone screens recognizes **Studlock** on sight with every brand name, minifigure, and logo removed.
@@ -6,7 +6,7 @@
 ## 1. Candidate Lenses (3 Explored -> 1 Chosen)
 
 Compared against the last 5 themes in `src/themes/AGENTS.md` and `src/extensions.json`:
-- `Vesperglass` (dark twilight aubergine glass & astrolabe — Diegetic / Artifact)
+- `Starveil` (dark twilight aubergine glass & astrolabe — Diegetic / Artifact)
 - `Runeskald` (dark frost-slate Norse equipment tablet — Diegetic / Artifact)
 - `Cropmark` (light Bristol comic rag paper & non-photo blue cropmarks — Diegetic / Artifact)
 - `Vice Dusk` / `Palmdusk` (dark charcoal-plum twilight pause menu & neon flamingo — Title / Pause Menu)

@@ -328,7 +328,7 @@ const PAGE_NOTES = `      - Title: gold capitals (HeadingFontFamily) with a two 
 
 function detailsView() {
   const header = `<!-- Title, icon, cover and the action buttons -->
-<DockPanel Margin="0,24,0,20" MaxWidth="1024" Grid.Row="1" Background="Transparent">
+<DockPanel Margin="0,24,0,20" Grid.Row="1" Background="Transparent">
 ${indent(slot('<Image Name="PART_ImageCover" Height="{Settings GameDetailsCoverHeight}" StretchDirection="Both" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant" />', ' DockPanel.Dock="Right"').replace('VerticalAlignment="Center"', 'VerticalAlignment="Bottom"'), 4)}
     <StackPanel VerticalAlignment="Bottom" DockPanel.Dock="Left">
         <DockPanel>
@@ -349,7 +349,7 @@ ${indent(iconButton('PART_ButtonEditGame', '', 'IconEdit', 'LOCEditGame', ' Focu
         </StackPanel>
     </StackPanel>
 </DockPanel>`;
-  const body = `<DockPanel MaxWidth="1024" Grid.Row="2">
+  const body = `<DockPanel Grid.Row="2">
 ${indent(detailsPanel(false, ' DockPanel.Dock="Right" Margin="20,0,0,20" VerticalAlignment="Top"'), 4)}
 ${indent(textColumn(' Margin="0,0,0,20"'), 4)}
 </DockPanel>`;

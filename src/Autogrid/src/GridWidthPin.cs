@@ -25,6 +25,8 @@ namespace Autogrid
 
         public double PinnedWidth => pinned != null ? pinned.Width : 0;
 
+        public event Action<double> Resized;
+
         /// <summary>
         /// Pins <paramref name="content"/> (the games list's ScrollViewer content) at its current width.
         /// A panel on the left also aligns it right, so the left columns go under the panel and the
@@ -85,6 +87,7 @@ namespace Autogrid
             if (pinned != null)
             {
                 pinned.Width = pendingWidth;
+                Resized?.Invoke(pendingWidth);
             }
         }
 

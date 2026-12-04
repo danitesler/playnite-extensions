@@ -71,6 +71,14 @@ const FORBIDDEN_TILE_HOSTS = [
   'ExtraMetadataLoader_VideoLoaderControl',
 ];
 
+const THEME_EXTRAS_HOSTS = [
+  'ThemeExtras_SettableCompletionStatus',
+  'ThemeExtras_UserRating',
+  'ThemeExtras_SettableFavorite',
+  'ThemeExtras_SettableHidden',
+  'ThemeExtras_Links',
+];
+
 const FORBIDDEN_ROW_HOSTS = [
   ...FORBIDDEN_TILE_HOSTS,
   'BackgroundChanger_PluginIconImage',
@@ -106,10 +114,21 @@ for (const theme of themes) {
   for (const file of collectXamlFiles(srcDir)) {
     const rel = file.slice(srcDir.length + 1).replace(/\\/g, '/');
     const raw = readFileSync(file, 'utf8');
-    check(!/ThemeExtras_[A-Za-z0-9_]+/.test(raw), `${rel}: forbidden ThemeExtras_* reference (Finding F5)`);
+    check(!/ThemeExtras_Banner/.test(raw), `${rel}: ThemeExtras_Banner / BannerData crash without a default banner (Finding F5)`);
     check(!/<Setter\b[^>]*\bValue="\{PluginSettings\b/.test(raw), `${rel}: PluginSettings in Setter.Value crashes WPF (Finding F2)`);
     check(!/\{PluginStatus\b[^}]*\}[^>]*Value="(?:Visible|Collapsed)"/.test(raw), `${rel}: PluginStatus returns bool True/False, not Visibility (Finding F4)`);
     check(!/ToolTipService\.InitialShowDelay="0"/.test(raw), `${rel}: InitialShowDelay="0" can hide tooltips; use >= 40ms on the owner (Finding F11)`);
+  }
+
+  // 1b. ThemeExtras controls in both game pages (scripts/theme-extras.mjs)
+  for (const view of ['Details', 'Grid']) {
+    const page = read(`Views/${view}ViewGameOverview.xaml`) ?? '';
+    for (const name of THEME_EXTRAS_HOSTS) {
+      check(new RegExp(`Name="${name}"`).test(page), `${view}ViewGameOverview.xaml: missing ${name} (node scripts/theme-extras.mjs)`);
+    }
+    check(page.includes('Tag="HideEmptyOption"'), `${view}ViewGameOverview.xaml: the status dropdown must be tagged HideEmptyOption`);
+    check(read('DefaultControls/ComboBox.xaml').includes('Value="HideEmptyOption"'),
+      `DefaultControls/ComboBox.xaml: ComboBoxItem must leave out the blank status option (node scripts/theme-extras.mjs)`);
   }
 
   // 2. Constants.template.xaml (+ Common.xaml for older themes) ThemeModifier defaults
@@ -119,8 +138,14 @@ for (const theme of themes) {
   check(common !== null, 'missing src/Common.xaml');
   if (constants !== null && common !== null) {
     const defs = constants + '\n' + common;
+    check(/<sys:Double\s+x:Key="GameDetailsMaxWidth">1200<\/sys:Double>/.test(defs),
+      'Constants.template.xaml / Common.xaml: GameDetailsMaxWidth default must be 1200');
+    check(/<HorizontalAlignment\s+x:Key="TopPanelItemsPosition">Left<\/HorizontalAlignment>/.test(defs),
+      'Constants.template.xaml / Common.xaml: TopPanelItemsPosition default must be Left');
     check(/<HorizontalAlignment\s+x:Key="GameDetailsPanePosition">Right<\/HorizontalAlignment>/.test(defs),
       'Constants.template.xaml / Common.xaml: GameDetailsPanePosition default must be Right');
+    check(/<sys:Int32\s+x:Key="GameActionButtonsPosition">0<\/sys:Int32>/.test(defs),
+      'Constants.template.xaml / Common.xaml: GameActionButtonsPosition default must be 0');
     check(/x:Key="GameDetailsPaneWidth"/.test(defs), 'Constants.template.xaml / Common.xaml: missing GameDetailsPaneWidth');
     check(/x:Key="GridDetailsPaneWidth"/.test(defs), 'Constants.template.xaml / Common.xaml: missing GridDetailsPaneWidth');
     check(/<sys:Boolean\s+x:Key="ShowGameActivity">True<\/sys:Boolean>/.test(defs),
@@ -134,7 +159,7 @@ for (const theme of themes) {
   // 2b. Custom src/thememodifier.yaml (if present) and built thememodifier.yaml (if build drop exists)
   const checkThemeModifierYaml = (label, yamlText) => {
     const lines = yamlText.split(/\r?\n/);
-    for (const k of ['GameDetailsPanePosition', 'ShowGameActivity', 'ShowDuplicateHiderIcons', 'ShowGridPlayerCount']) {
+    for (const k of ['GameDetailsMaxWidth', 'GameDetailsPanePosition', 'GameActionButtonsPosition', 'ShowGameActivity', 'ShowDuplicateHiderIcons', 'ShowGridPlayerCount', 'TopPanelItemsPosition']) {
       check(new RegExp(`^\\s*-\\s*"?${k}(?:\\([^)]*\\))?"?\\s*:`, 'm').test(yamlText), `${label}: missing ${k}`);
     }
     const iGa = lines.findIndex((l) => /^\s*-\s*"?ShowGameActivity"?\s*:/.test(l));
@@ -474,14 +499,22 @@ for (const theme of themes) {
     check(xaml.includes('Property="AcceptsReturn" Value="True"') && xaml.includes('Property="MinHeight" Value="180"'),
       `${viewFile}: PlayNotes multi-line editor must set MinHeight="180"`);
 
-    // Related shelf + tab & edge-aware arrows
+    // Related shelf + tab & under-carousel overflow-gated < / > buttons (Info + Related)
     check(xaml.includes(`x:Name="${prefix}HasAnyRelated"`) && xaml.includes(`x:Name="${prefix}PanelRelatedActive"`),
       `${viewFile}: missing shared Related host state trackers`);
     for (const relCtrl of ['GameRelations_SameSeriesControl', 'GameRelations_SimilarGamesControl', 'GameRelations_SameDeveloperControl', 'GameRelations_SamePublisherControl']) {
       check(xaml.includes(`x:Name="${relCtrl}"`), `${viewFile}: missing ${relCtrl}`);
     }
-    check(xaml.includes("ConverterParameter='x &lt;= 1'") && xaml.includes('ConverterParameter="x &gt;= y - 1"'),
-      `${viewFile}: Related scroll arrows must hide at both scroll edges`);
+    check(xaml.includes(`x:Name="${prefix}RelatedNav"`) && xaml.includes(`x:Name="${prefix}RelatedPrev"`) && xaml.includes(`x:Name="${prefix}RelatedNext"`),
+      `${viewFile}: missing under-carousel RelatedNav / RelatedPrev / RelatedNext buttons for Info tab`);
+    for (const key of ['Series', 'Similar', 'Dev', 'Pub']) {
+      check(xaml.includes(`x:Name="${prefix}RelNav_${key}"`) && xaml.includes(`x:Name="${prefix}RelPrev_${key}"`) && xaml.includes(`x:Name="${prefix}RelNext_${key}"`),
+        `${viewFile}: missing under-carousel RelNav_${key} / RelPrev_${key} / RelNext_${key} buttons`);
+    }
+    check(!/Height="110"[^>]*Page(?:Left|Right)Command|Page(?:Left|Right)Command[^>]*Height="110"/.test(xaml),
+      `${viewFile}: legacy tall 110px side-overlay Related arrows must be replaced by under-carousel buttons`);
+    check(xaml.includes("ConverterParameter='x &gt; 1'") && xaml.includes("ConverterParameter='x &lt;= 1'") && xaml.includes('ConverterParameter="x &gt;= y - 1"'),
+      `${viewFile}: Related scroll buttons must show only on overflow (x > 1) and disable at both scroll edges`);
     check(xaml.includes(`x:Name="${prefix}RelatedLoadingSkeleton"`) && xaml.includes('No related games in your library.'),
       `${viewFile}: Related tab missing skeleton loader or empty state`);
   }

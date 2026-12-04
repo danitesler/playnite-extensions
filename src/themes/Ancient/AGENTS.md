@@ -63,7 +63,9 @@ Standard control mapping follows `../AGENTS.md`; see `src/DefaultControls/` and 
 ## Deviations
 
 - **Uppercase:** WPF has no text-transform. Tabs and string button labels go through `StringToUpperCaseConverter`; LOC captions and data-bound text use `Typography.Capitals="AllSmallCaps"`, which shows them as typed with fonts that lack small caps (Georgia, Segoe UI).
-- **The banner fades through plain gradients, not `OpacityMask`**: PLAY, the top bar items and the cover hover animate over them, and masked art repainted in part left dark seams on scaled displays. The banner fades into the page brush at half strength (the library art under the page is veiled 50%), so the seam against the library art is soft but not zero.
+- **The banner fades through plain gradients, not `OpacityMask`**: PLAY, the top bar items and the cover hover animate over them, and masked art repainted in part left dark seams on scaled displays. Two stacked ramps end fully in the page brush at the bottom (from 0.4 and 0.68) and the side vignette is full strength where the banner meets the game list, so neither edge shows.
+- **Regular-weight metadata captions** (`LocalMetaCaptionTextBlock`): Georgia draws SemiBold as full bold, too heavy for a column of labels; section titles keep `HeadingTextBlock`.
+- **Players-in-game badge** (both overviews and grid tiles): near-black plate (`WindowBackgourndBrush`), white count, `TextBrush` suffix. The plugin rollout in `scripts/lib/theme-plugins.mjs` rewrites the overview pills from its own palette, so recheck after rerunning it.
 - **Cover hover has no saturation lift or 1.25 pop**: WPF has no saturation, and the pop is too big for a tile; the veil lifts and the cover zooms 3% instead.
 - **No letter-spacing, no text glow, no blur, no saturation:** the game's tracked capitals, text-shadow glows, blurred popups and desaturated hero cards are not possible; glows are radial gradient masks on a brush, dimming is a black veil.
 - **Not the game's fonts** unless Radiance and Reaver are installed.

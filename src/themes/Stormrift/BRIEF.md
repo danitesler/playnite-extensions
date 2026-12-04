@@ -26,7 +26,7 @@ Mode: **Showcase**. Source: the menus and HUD of Heroes of the Storm (see `RESEA
 | **Options Slider** (`#6`, `#8`) | `Slider`, `SliderEx`, `ProgressBar` | Thin `#0e0d3e` rail, arcane blue `#2676ff` -> `#2fdbff` fill, tall ice-silver `#ecf0ff` thumb bar |
 | **Options Dropdown** (`#8`) | `ComboBox`, `TextBox`, `PasswordBox` | Sunken `#120c30` well, `#382678` -> `#2fdbff` focus rim, 36px reserved chevron lane |
 | **Quest / Talent tooltip** (`#94`) | `ToolTip`, `PropertyItemButton`, metadata pane | `#130a36` body with `#6f5cae` border, `#fdd61f` quest-gold accents, `#2fdbff` links |
-| **Nexus Progression Ring** (`#56`) | `EmptyGameTemplate` (both game views) | Concentric glowing cosmic rings + Stormrift mark at center + `LOCErrorNoGameSelected` in uppercase `Sora` |
+| **Respawn egg** (easter egg) | `LocalStormriftEmptyTemplate` (both game views) | Spotted egg on a flat hex pad; tap it: crack, peeking eyes, "Mrglglgl!", respawn countdown; uppercase `Sora` `LOCErrorNoGameSelected` |
 | **Boost Status & Talent Charge** (`#1`, `#42`, `#88`) | `RunningIndicator` / `RunningActionIndicator` | Boost teal (`#0fe7d0`) frame, hex-lattice sweep scan, foot charge line, and 3 pulsing mini talent hexagons |
 
 ## 3. Moments
@@ -41,7 +41,7 @@ Mode: **Showcase**. Source: the menus and HUD of Heroes of the Storm (see `RESEA
   6. CheckBox: crisp ice checkmark strokes/fades in (100ms), border brightens to `#9ab8fe`.
   7. Search focus (`SearchBox`): border illuminates `#2fdbff` and bottom flare rule fades in (140ms).
 - **Ambient (2, sparse areas only):**
-  1. Empty game page (`EmptyGameTemplate`): concentric Nexus portal rings pulse softly in opacity/scale on a 3.4s cycle while visible.
+  1. Empty game page (`LocalStormriftEmptyTemplate`): the respawn egg rocks every 4.8s while visible; a tap plays the 6.8s hatch gag once.
   2. Running / Launching (`RunningIndicator`): Boost-teal (`#0fe7d0`) hex-lattice scan + charge foot line + 3 mini talent hexagons (1.65s sweep launching; 3.2s calm pulse running).
 
 ## 4. Motion language
@@ -60,5 +60,5 @@ Mode: **Showcase**. Source: the menus and HUD of Heroes of the Storm (see `RESEA
 ## 6. Restraint
 
 - Details list, cover grid backgrounds, and game description area remain calm (`sr-panel` `#120a31` / `sr-panel-deep` `#0e0726`) with zero busy hex textures behind dense text or covers.
-- Hex-grid lattice appears only subtly in the title band / empty state / launching scan mask.
+- Hex-grid lattice appears only subtly in the title band / launching scan mask.
 - Boost teal (`#0fe7d0`) is strictly reserved for live running/launching states and positive match status; Quest gold (`#fdd61f`) only for filter active / notifications / warnings; Crimson (`#e30045`) only for danger/close hover.

@@ -252,7 +252,7 @@ ${pageRootStyle()}
 ${banner()}
 <Grid>
 <Grid.Style><Style TargetType="Grid"><Style.Triggers><DataTrigger Binding="{Binding Game, FallbackValue={x:Null}}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Grid.Style>
-<StackPanel Margin="24,16,41,32" MaxWidth="1100">
+<StackPanel Margin="24,16,41,32" MaxWidth="{DynamicResource GameDetailsMaxWidth}">
 <StackPanel.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}"><Setter Property="TextWrapping" Value="Wrap" /></Style></StackPanel.Resources>
 ${spacer('DetailsBannerSpacer', '100 / 320', 8)}
 <DockPanel>

@@ -41,7 +41,7 @@ function paneXaml(beside) {
         margin: `0,${FIELD_GAP},0,${FIELD_GAP}`,
         sideColumnWidth: '112',
         sideValueWrapper: false,
-        captionStyle: 'HeadingTextBlock',
+        captionStyle: 'LocalMetaCaptionTextBlock',
         captionFontSize: 'FontSize',
         captionForeground: '',
         captionSideMargin: '0,0,12,0',
@@ -50,7 +50,7 @@ function paneXaml(beside) {
     : {
         wrapper: 'Grid',
         margin: `0,${FIELD_GAP},0,${FIELD_GAP}`,
-        captionStyle: 'HeadingTextBlock',
+        captionStyle: 'LocalMetaCaptionTextBlock',
         captionFontSize: 'FontSizeSmall',
         captionForeground: '',
         valueOptions: sharedValueOptions,
@@ -108,7 +108,7 @@ function hero(brush, name = 'HeroArt') {
 ${indent(heroVisibilityStyle({ mode: 'visibility', includeNullGame: false }), 4)}
     <!-- No OpacityMask and no BitmapCache on the banner: masked art repainted in part (behind the animated PLAY button) left dark
          seams on scaled displays. The scrim, the side vignette and the fade into the page are plain gradients in the page brush;
-         the fade stops at half strength, which is how far the library art under the page is veiled (Views/Library.xaml). -->
+         they end fully in that brush at the bottom and the list side. -->
     <Border x:Name="LayerSwatch" Background="{DynamicResource ${brush}}" Visibility="Collapsed" />
     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
                HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -123,7 +123,7 @@ ${indent(bannerDarkeningFloor(), 4)}
         </Rectangle.Fill>
     </Rectangle>
     <!-- Side vignette, like the dashboard's darkened scene edges. -->
-    <Rectangle Opacity="0.6">
+    <Rectangle>
         <Rectangle.Fill>
             <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
                 <GradientStop Color="{Binding Background.Color, ElementName=LayerSwatch}" Offset="0" />
@@ -139,12 +139,20 @@ ${indent(bannerDarkeningFloor(), 4)}
             </LinearGradientBrush>
         </Rectangle.Fill>
     </Rectangle>
-    <!-- Fade into the page. -->
-    <Rectangle Opacity="0.5">
+    <!-- Fade into the page: two ramps ending in the page brush, so the art eases out and leaves no edge. -->
+    <Rectangle>
         <Rectangle.Fill>
             <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                <GradientStop Color="#00000000" Offset="0.45" />
-                <GradientStop Color="{Binding Background.Color, ElementName=LayerSwatch}" Offset="1" />
+                <GradientStop Color="#00000000" Offset="0.4" />
+                <GradientStop Color="{Binding Background.Color, ElementName=LayerSwatch}" Offset="0.99" />
+            </LinearGradientBrush>
+        </Rectangle.Fill>
+    </Rectangle>
+    <Rectangle>
+        <Rectangle.Fill>
+            <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#00000000" Offset="0.68" />
+                <GradientStop Color="{Binding Background.Color, ElementName=LayerSwatch}" Offset="0.99" />
             </LinearGradientBrush>
         </Rectangle.Fill>
     </Rectangle>
@@ -218,7 +226,7 @@ ${indent(body, 20)}
 }
 
 function details() {
-  const header = `<DockPanel Margin="0,24,0,28" MaxWidth="1100" Grid.Row="1" Background="Transparent">
+  const header = `<DockPanel Margin="0,24,0,28" Grid.Row="1" Background="Transparent">
     <!-- Cover: a black slot with a 1px edge, hidden while the game has no cover. -->
     <Border DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="28,0,0,0"
             BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1"
@@ -259,7 +267,7 @@ ${indent(editButton('12,0,0,0', 48), 12)}
     </StackPanel>
 </DockPanel>`;
 
-  const columns = `<DockPanel MaxWidth="1100" Grid.Row="2">
+  const columns = `<DockPanel Grid.Row="2">
     <StackPanel DockPanel.Dock="Right" Width="{DynamicResource GameDetailsPaneWidth}" Margin="32,0,0,24">
 ${indent(heading('LOCGameDetails'), 8)}
 ${indent(paneXaml(true), 8)}

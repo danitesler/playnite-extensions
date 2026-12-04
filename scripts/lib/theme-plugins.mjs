@@ -276,7 +276,12 @@ export function inferThemePluginPalette(themeSrcDir, overviewHint = '') {
   const progressFg = hasKey('ProgressBarForegroundBrush') ? 'ProgressBarForegroundBrush' : 'GlyphBrush';
   const headingFont = hasKey('HeadingFontFamily') ? 'HeadingFontFamily' : 'FontFamily';
   const headingFg = hasKey('HeadingForegroundBrush') ? 'HeadingForegroundBrush' : 'TextBrush';
-  const scrimBg = pickSurface(['PopupBackgroundBrush', 'ShellBackgroundBrush', 'WindowBackgourndBrush']);
+  // The plate behind the grid tile's player count and launcher icons: text and monochrome icons on it are light on dark
+  // themes and dark on light ones, so skip a surface they vanish on (a dark theme with light popups).
+  const scrimBg = pickSurface(['PopupBackgroundBrush', 'ShellBackgroundBrush', 'WindowBackgourndBrush'].filter((k) => {
+    const rgba = compositeOver(resolveBrushRgba(k), baseSurfaceRgba);
+    return !rgba || contrastRatio(rgba, iconInkRgba) >= 4.5;
+  }));
   const backToGameFg = hasKey('PrimaryButtonForegroundBrush') ? 'PrimaryButtonForegroundBrush' : 'TextBrush';
   const completeBorder = 'MixedRatingBrush';
   const hasHeadingStyle = common.includes('x:Key="HeadingTextBlock"') || overviewHint.includes('x:Key="HeadingTextBlock"');
@@ -1571,7 +1576,8 @@ export function patchGridViewItemTemplatePlugins(source, p) {
       const { nodes: nDh } = parseXamlTree(cur);
       const oldDh = findByName(nDh, 'GridTileDuplicateHider');
       if (oldDh) {
-        cur = cur.slice(0, oldDh.start) + dhTileBlock.trimStart() + cur.slice(oldDh.end);
+        // The element only: its comment already sits above the old one (re-adding it stacked a copy on every run).
+        cur = cur.slice(0, oldDh.start) + dhTileBlock.slice(dhTileBlock.indexOf('<Grid ')) + cur.slice(oldDh.end);
       }
       return cur;
     }
@@ -1618,6 +1624,7 @@ export function patchGridViewItemTemplatePlugins(source, p) {
       /<Setter TargetName="Pill" Property="Background" Value="\{DynamicResource [^"]+\}" \/>(\s*<\/Trigger>)/,
       `<Setter TargetName="Pill" Property="Background" Value="{DynamicResource ${p.pillHoverBg}}" />\n                                                                        <Setter Property="Foreground" Value="{DynamicResource ${p.activeFg}}" />\n                                                                        <Setter TargetName="PlayingSuffix" Property="Foreground" Value="{DynamicResource ${p.activeFg}}" />$1`
     );
+    out = out.replace(/(<Border x:Name="Pill" Background=")\{DynamicResource [^}]+\}"/, `$1{DynamicResource ${p.scrimBg}}"`);
     out = ensureGridTileHoverDuplicateHider(out);
     return out;
   }
@@ -3223,9 +3230,9 @@ function buildTabStripAndSecondaryPanels(prefix, overviewInnerXml, p) {
     ? 'Style="{DynamicResource HeadingTextBlock}"'
     : 'Style="{DynamicResource LocalPluginSectionHeaderStyle}" FontSize="15"';
 
-  const scrollEdgeHideTrigger = (scrollName, isLeft) => isLeft
+  const scrollEdgeDisableTrigger = (scrollName, isLeft) => isLeft
     ? `<DataTrigger Binding="{Binding HorizontalOffset, ElementName=${scrollName}, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
-                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Setter Property="IsEnabled" Value="False" />
                 </DataTrigger>`
     : `<DataTrigger Value="True">
                     <DataTrigger.Binding>
@@ -3234,26 +3241,54 @@ function buildTabStripAndSecondaryPanels(prefix, overviewInnerXml, p) {
                             <Binding Path="ScrollableWidth" ElementName="${scrollName}" />
                         </MultiBinding>
                     </DataTrigger.Binding>
-                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Setter Property="IsEnabled" Value="False" />
                 </DataTrigger>`;
+
+  const navButtonRow = (navName, prevName, nextName, scrollName, relatedActiveValue, topMargin) => `<StackPanel x:Name="${navName}" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,${topMargin},0,0">
+    <StackPanel.Style>
+        <Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="${relatedActiveValue}" />
+                        <Condition Binding="{Binding ScrollableWidth, ElementName=${scrollName}, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 1'}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+    </StackPanel.Style>
+    <Button x:Name="${prevName}" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Margin="0,0,6,0" Focusable="False"
+            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+            FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76B;" ToolTip="Previous"
+            Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=${scrollName}}">
+        <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="IsEnabled" Value="True" />
+                <Style.Triggers>
+                    ${scrollEdgeDisableTrigger(scrollName, true)}
+                </Style.Triggers>
+            </Style>
+        </Button.Style>
+    </Button>
+    <Button x:Name="${nextName}" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Focusable="False"
+            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+            FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76C;" ToolTip="Next"
+            Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=${scrollName}}">
+        <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="IsEnabled" Value="True" />
+                <Style.Triggers>
+                    ${scrollEdgeDisableTrigger(scrollName, false)}
+                </Style.Triggers>
+            </Style>
+        </Button.Style>
+    </Button>
+</StackPanel>`;
 
   const gameRelationsControl = (key, name, label) => {
     const scrollName = `${prefix}RelScroll_${key}`;
-    const arrowBtn = (col, margin, glyph, tip, cmd, isLeft) => `<Button Grid.Column="${col}" Margin="${margin}" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="${glyph}" ToolTip="${tip}"
-        Command="{x:Static ScrollBar.${cmd}}" CommandTarget="{Binding ElementName=${scrollName}}">
-    <Button.Style>
-        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Visibility" Value="Collapsed" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="Visible">
-                    <Setter Property="Visibility" Value="Visible" />
-                </DataTrigger>
-                ${scrollEdgeHideTrigger(scrollName, isLeft)}
-            </Style.Triggers>
-        </Style>
-    </Button.Style>
-</Button>`;
     return `<StackPanel VerticalAlignment="Top">
     <StackPanel.Style>
         <Style TargetType="StackPanel">
@@ -3287,28 +3322,20 @@ function buildTabStripAndSecondaryPanels(prefix, overviewInnerXml, p) {
             </Style>
         </TextBlock.Style>
     </TextBlock>
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-${indent(arrowBtn(0, '0,0,8,0', '&#xE76B;', 'Previous', 'PageLeftCommand', true), 8)}
-        <ScrollViewer x:Name="${scrollName}" Grid.Column="1" VerticalScrollBarVisibility="Disabled" Focusable="False">
-            <ScrollViewer.Style>
-                <Style TargetType="ScrollViewer">
-                    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="Visible">
-                            <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </ScrollViewer.Style>
-            <ContentControl x:Name="${name}" VerticalAlignment="Top" />
-        </ScrollViewer>
-${indent(arrowBtn(2, '8,0,0,0', '&#xE76C;', 'Next', 'PageRightCommand', false), 8)}
-    </Grid>
+    <ScrollViewer x:Name="${scrollName}" VerticalScrollBarVisibility="Disabled" Focusable="False">
+        <ScrollViewer.Style>
+            <Style TargetType="ScrollViewer">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="Visible">
+                        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ScrollViewer.Style>
+        <ContentControl x:Name="${name}" VerticalAlignment="Top" />
+    </ScrollViewer>
+${indent(navButtonRow(`${prefix}RelNav_${key}`, `${prefix}RelPrev_${key}`, `${prefix}RelNext_${key}`, scrollName, 'Visible', 6), 4)}
 </StackPanel>`;
   };
 
@@ -3346,69 +3373,35 @@ ${indent(arrowBtn(2, '8,0,0,0', '&#xE76C;', 'Next', 'PageRightCommand', false), 
             </Grid.Style>
             <TextBlock Text="Related in Your Library" ${headingStyle} Margin="0,0,0,8" />
         </Grid>
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                    FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76B;" ToolTip="Previous"
-                    Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=${outerScroll}}">
-                <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <ScrollViewer x:Name="${outerScroll}" VerticalScrollBarVisibility="Disabled" Focusable="False">
+            <ScrollViewer.Style>
+                <Style TargetType="ScrollViewer">
+                    <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="Visible">
+                            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Style>
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Orientation" Value="Horizontal" />
                         <Style.Triggers>
-                            ${scrollEdgeHideTrigger(outerScroll, true)}
                             <DataTrigger Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="Visible">
-                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Setter Property="Orientation" Value="Vertical" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </Button.Style>
-            </Button>
-            <ScrollViewer x:Name="${outerScroll}" Grid.Column="1" VerticalScrollBarVisibility="Disabled" Focusable="False">
-                <ScrollViewer.Style>
-                    <Style TargetType="ScrollViewer">
-                        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="Visible">
-                                <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </ScrollViewer.Style>
-                <StackPanel>
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Orientation" Value="Horizontal" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="Visible">
-                                    <Setter Property="Orientation" Value="Vertical" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-${indent(gameRelationsControl('Series', 'GameRelations_SameSeriesControl', 'Same Series'), 20)}
-${indent(gameRelationsControl('Similar', 'GameRelations_SimilarGamesControl', 'Similar Games'), 20)}
-${indent(gameRelationsControl('Dev', 'GameRelations_SameDeveloperControl', 'Same Developer'), 20)}
-${indent(gameRelationsControl('Pub', 'GameRelations_SamePublisherControl', 'Same Publisher'), 20)}
-                </StackPanel>
-            </ScrollViewer>
-            <Button Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                    FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76C;" ToolTip="Next"
-                    Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=${outerScroll}}">
-                <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                        <Style.Triggers>
-                            ${scrollEdgeHideTrigger(outerScroll, false)}
-                            <DataTrigger Binding="{Binding Visibility, ElementName=${prefix}PanelRelatedActive}" Value="Visible">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
-        </Grid>
+                </StackPanel.Style>
+${indent(gameRelationsControl('Series', 'GameRelations_SameSeriesControl', 'Same Series'), 16)}
+${indent(gameRelationsControl('Similar', 'GameRelations_SimilarGamesControl', 'Similar Games'), 16)}
+${indent(gameRelationsControl('Dev', 'GameRelations_SameDeveloperControl', 'Same Developer'), 16)}
+${indent(gameRelationsControl('Pub', 'GameRelations_SamePublisherControl', 'Same Publisher'), 16)}
+            </StackPanel>
+        </ScrollViewer>
+${indent(navButtonRow(`${prefix}RelatedNav`, `${prefix}RelatedPrev`, `${prefix}RelatedNext`, outerScroll, 'Collapsed', 8), 8)}
         <Border x:Name="${prefix}RelatedLoadingSkeleton" Background="{DynamicResource ${p.cardBg}}" BorderBrush="{DynamicResource ${p.cardBorder}}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14,14" Margin="0,0,0,10" SnapsToDevicePixels="True">
             <Border.Style>
                 <Style TargetType="Border">
@@ -4485,7 +4478,8 @@ export function injectPluginIntegrations(source, prefix = 'Details', themeSrcDir
       }
 
       const tabbed = buildTabStripAndSecondaryPanels(prefix, overviewInner, p);
-      const pillHost = buildPlayersInGamePill(prefix, p);
+      // A generator may already have placed the pill host (inside its title band); never add a second one.
+      const pillHost = out.includes(`x:Name="${prefix}PlayersInGamePillHost"`) ? '' : buildPlayersInGamePill(prefix, p);
       const propsXml = propChildren.map(c => out.slice(c.start, c.end)).join('\n');
       const mainOpen = out.slice(mainCol.start, mainCol.openEnd);
       const mainClose = `</${mainCol.tag}>`;

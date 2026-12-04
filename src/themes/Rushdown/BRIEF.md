@@ -1,4 +1,4 @@
-﻿# Rushdown — Creative Brief
+# Rushdown — Creative Brief
 
 - **Ambition**: `Showcase` (maximum craft, original Prismatic Neon-Ice & Drive System UI inspired by *Street Fighter 6*).
 - **Target bar**: Anyone who has opened *Street Fighter 6*'s Options, Fighting Ground, Battle Settings, or World Tour screens recognizes **Rushdown** on sight with every official title, fighter render, and logo removed.
@@ -6,7 +6,7 @@
 ## 1. Candidate Lenses (3 Explored -> 1 Chosen)
 
 Compared against the last 5 themes in `src/themes/AGENTS.md` and `src/extensions.json`:
-- `Vesperglass` (dark twilight aubergine glass & astrolabe — Diegetic / Artifact)
+- `Starveil` (dark twilight aubergine glass & astrolabe — Diegetic / Artifact)
 - `Runeskald` (dark frost-slate Norse equipment tablet — Diegetic / Artifact)
 - `Cropmark` (light Bristol comic rag paper & non-photo blue cropmarks — Diegetic / Artifact)
 - `Vice Dusk` (dark charcoal-plum twilight pause menu & neon flamingo — Title / Pause Menu)
@@ -17,7 +17,7 @@ Compared against the last 5 themes in `src/themes/AGENTS.md` and `src/extensions
 | --- | --- | --- |
 | **(a) Diegetic / Artifact — World Tour Ruggedized Smartphone Shell** *(Dropped)* | Wrap Playnite inside the horizontal ruggedized dark phone bezel with brushed blue inner trim and Android hardware navigation icons on the right edge. | Four of the last five themes already use *Diegetic / Artifact*, and framing a dense desktop launcher inside a phone bezel wastes screen edge budget. **Harvested**: World Tour's **45° diagonal-tipped cyan header ribbons**, **diamond-capped technical divider rules**, and **unread notification pips**. |
 | **(b) HUD / Telemetry — Fighting Ground & Battle Settings Prismatic Neon-Ice System** *(CHOSEN)* | Playnite's shell IS *Street Fighter 6*'s tournament telemetry & Options system: calm midnight indigo-obsidian canvas (`#0B0E1A` / `#0F1322`), **45° top-right chamfered dark navy capsules (`#151A2E`)** with steel-indigo rims (`#364268`), the unmistakable **Prismatic Faceted White-Ice Selection Crystal (`#E4F0FC` + `ice-facet.png` shards + `#0E1220` dark ink, 16.13:1)**, **Fighting Ground Neon Magenta (`#C4168C` / `#FF3CE0`)** & **Battle Hub Electric Cyan (`#18D8F2`)** accents, and the **6-segment slanted Drive Gauge Overdrive Green (`#168736` / `#7CE826`)** running state and progress bar. | **Freshest & most iconic.** Avoids repeating *Diegetic / Artifact* or *Vice Dusk*'s twilight purple pause screen, keeps library lists crisp and legible, and delivers *Street Fighter 6*'s signature faceted white-ice focus bars and slanted Drive Gauge. |
-| **(c) Title / Pause Menu — Obsidian Asphalt Cube & Deep Violet Modal Stage** *(Dropped)* | Full-window deep violet `#36045A` stage with giant outlined graffiti typography across every surface. | Heavy saturated violet backgrounds collide visually with `Vice Dusk` and `Vesperglass` and hurt long-session readability. **Harvested**: the Title screen's **3D isometric street-graffiti hexagonal cube** for `BrandMarkTemplate` / `IconMainMenu`, the **`Information` modal's top-center downward V-notch pointer** on `LocalMenuBoardTemplate`, **Title Spray Neon Orange (`#FF6B1A`)** for `DataChangeNotifBrush`, and **Character Select's top-left Challenger Gold corner triangle (`#F5C518`)** on selected covers. |
+| **(c) Title / Pause Menu — Obsidian Asphalt Cube & Deep Violet Modal Stage** *(Dropped)* | Full-window deep violet `#36045A` stage with giant outlined graffiti typography across every surface. | Heavy saturated violet backgrounds collide visually with `Vice Dusk` and `Starveil` and hurt long-session readability. **Harvested**: the Title screen's **3D isometric street-graffiti hexagonal cube** for `BrandMarkTemplate` / `IconMainMenu`, the **`Information` modal's top-center downward V-notch pointer** on `LocalMenuBoardTemplate`, **Title Spray Neon Orange (`#FF6B1A`)** for `DataChangeNotifBrush`, and **Character Select's top-left Challenger Gold corner triangle (`#F5C518`)** on selected covers. |
 
 ## 2. Source DNA (5 Identifying Traits)
 

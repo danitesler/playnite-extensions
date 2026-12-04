@@ -42,6 +42,8 @@ Pixel icons are drawn aliased (`IconTemplate`) and only at 24px or 12px (whole o
 
 Follows the shared skeleton. Differences: the page sits on the list panel blue; the name is outlined (35px heading font, `FontSizeLargest`); Play is the title panel blue with the gold edge and an outlined gold label; Options and edit are 48px square menu buttons; section titles are outlined bold words over a 2px separator rule; the metadata pane is a menu panel (blue at 70%, 2px black edge, 6px corners) with 1px separator rules between groups (12px around rules, 6px around fields, caption column 128px in the details view). The banner fades into the sky color.
 
+**Empty page** (`LocalBiomeEmptyTemplate`, Common.xaml, both views): a floating island under a Terraria night, drawn straight on the page: tree, torch, chest, green slime, moon, the `fx` starfield. Sprites are original, from `art/empty.py` (`src/Images/empty/`, review sheet `art/empty-sheet.png`), shown at 3x NearestNeighbor; the whole scene scales down in narrow panels. Idle: the island bobs, the torch flickers, the slime breathes, a star falls every 11s. Easter eggs: hovering the chest opens it and throws coins, hovering the slime makes it hop with a heart, and after 20s a great eye descends with the green line "You feel an evil presence watching you..." (44s loop; hard-coded English, themes ship no strings). The creatures are a deliberate exception to `docs/themes/empty-states.md` (no mascots), asked for by the owner.
+
 ## Components
 
 *(Standard control mapping follows `../AGENTS.md`; see `src/DefaultControls/` and `src/DerivedStyles/`)*
@@ -69,4 +71,4 @@ Screenshots in `art/` (`screenshot-details.png` and `screenshot-settings.png`) a
 
 ## Regenerating art
 
-From the repo root, `.\scripts\render-icons.ps1 -Extension biome` refreshes the Pixelarticons geometries in `src/Media.xaml` and the token-colored menu images in `src/Images/Pixel/` using `icons.json`. The original tree lives in `art/mark.svg` (add-on tile source) and `IconMainMenu` in `src/Media.xaml`.
+From the repo root, `.\scripts\render-icons.ps1 -Extension biome` refreshes the Pixelarticons geometries in `src/Media.xaml` and the token-colored menu images in `src/Images/Pixel/` using `icons.json`. `python art/empty.py` redraws the empty page's sprites (`art/fx.py` the effect masks). The original tree lives in `art/mark.svg` (add-on tile source) and `IconMainMenu` in `src/Media.xaml`.

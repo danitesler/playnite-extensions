@@ -1,4 +1,4 @@
-"""Crossbar FX masks: the XMB wave ribbon, its sparkle dust and the selection bloom.
+"""Crossbar FX masks: the XMB wave ribbon, its sparkle dust, the selection bloom and the other background animations.
 
 Pure white (255, 255, 255) RGBA alpha masks under src/Images/fx/, tinted by theme brushes through WPF OpacityMask
 and by -webkit-mask in the HTML previews. Deterministic (fixed seed). Measurements: RESEARCH.md (main / black captures):
@@ -100,6 +100,63 @@ def bloom(w=320, h=80):
     return np.clip(np.exp(-(r / 0.48) ** 2) * 1.05, 0, 1)
 
 
+def silk(w=1900, h=460):
+    """Style 2, Silk: one broad translucent sheet with a lit crest and a second fold line wandering under it."""
+    x = np.arange(w, dtype=np.float32)
+    u = x / w
+    yy = np.arange(h, dtype=np.float32)[:, None]
+    crest = h * (0.34 + 0.12 * np.sin(TAU * u + 0.7) + 0.045 * np.sin(TAU * 2 * u + 2.4))
+    dy = yy - crest[None, :]
+    lit = 0.75 + 0.25 * np.sin(TAU * u * 2 + 1.1)
+    body = np.where(dy >= 0, 0.50 * np.exp(-dy / (0.17 * h)), 0)
+    edge = 0.85 * np.exp(-(dy / 1.4) ** 2) + 0.22 * np.exp(-(dy / 9) ** 2)
+    fold = crest + h * (0.05 + 0.20 * (0.5 + 0.5 * np.sin(TAU * u + 3.6)))
+    df = yy - fold[None, :]
+    crease = 0.36 * np.exp(-(df / 1.2) ** 2) + np.where(df >= 0, 0.20 * np.exp(-df / (0.09 * h)), 0)
+    envelope = np.clip((h - yy) / (0.22 * h), 0, 1) * np.clip(yy / (0.08 * h), 0, 1)
+    return np.clip((body + (edge + crease) * lit[None, :]) * envelope, 0, 1)
+
+
+def swell(w=1600, h=400):
+    """Style 3, Swell: the handheld XMB wave, a crisp crest filled solid down to the foot of the screen."""
+    x = np.arange(w, dtype=np.float32)
+    u = x / w
+    yy = np.arange(h, dtype=np.float32)[:, None]
+    crest = h * (0.34 + 0.15 * np.sin(TAU * u) + 0.055 * np.sin(TAU * 2 * u + 1.3))
+    dy = yy - crest[None, :]
+    inside = np.clip(dy + 0.5, 0, 1)
+    fill = 0.34 + 0.42 * np.exp(-np.maximum(dy, 0) / (0.16 * h))
+    rim = 0.30 * np.exp(-(dy / 1.2) ** 2) + 0.10 * np.exp(-(dy / 11) ** 2)
+    return np.clip(inside * fill + rim, 0, 1)
+
+
+def sheen(w=280, h=420):
+    """Style 5, Sheen: two soft bands and a fine one lying diagonally, tiling both ways. Smooth, so drawn small."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = (xx / w + yy / h) % 1
+    img = np.zeros((h, w), np.float32)
+    for centre, sigma, strength in ((0.18, 0.075, 1.0), (0.33, 0.012, 0.45), (0.69, 0.045, 0.55)):
+        d = (u - centre + 0.5) % 1 - 0.5
+        img += strength * np.exp(-(d / sigma) ** 2)
+    return np.clip(img, 0, 1)
+
+
+def contour(w=1600, h=640, lines=15):
+    """Style 6, Contour: parallel hairlines bending together like height lines; they never cross. Tiles sideways."""
+    x = np.arange(w, dtype=np.float32)
+    u = x / w
+    yy = np.arange(h, dtype=np.float32)[:, None]
+    img = np.zeros((h, w), np.float32)
+    for i in range(lines):
+        y = 84 + i * 33 + (34 + 1.6 * i) * np.sin(TAU * u + i * 0.27) + 13 * np.sin(TAU * 2 * u + 1.7 - i * 0.19)
+        slope = np.gradient(y)
+        d = np.abs(yy - y[None, :]) / np.sqrt(1 + slope[None, :] ** 2)
+        weight = np.sin(np.pi * (i + 0.7) / (lines + 0.4)) ** 1.3
+        fade = 0.66 + 0.34 * np.sin(TAU * u + 2.2 + i * 0.41)
+        img += weight * fade[None, :] * np.exp(-(d / 0.85) ** 2)
+    return np.clip(img, 0, 1)
+
+
 def sheet(images, path):
     pad = 12
     width = max(i.width for i in images) // 2 + pad * 2
@@ -122,7 +179,10 @@ def main():
     b, _ = ribbon(W, H, 0.50, (0.13, 0.04), (2.6, 0.3, 4.0), 9, 0.22, 2, 0.45, 0.06, 19)
     s = dust(W, H, base_a, 0.11, 2600, 31)
     imgs = [save_mask(a, "wave-a.png"), save_mask(b, "wave-b.png"), save_mask(s, "sparkle.png"),
-            save_mask(bloom(), "bloom.png")]
+            save_mask(bloom(), "bloom.png"),
+            # ThemeModifier background styles 2, 3, 5 and 6 (style 4, Glow, reuses bloom.png)
+            save_mask(silk(), "silk.png"), save_mask(swell(), "swell.png"), save_mask(sheen(), "sheen.png"),
+            save_mask(contour(), "contour.png")]
     if args.sheet:
         sheet(imgs, args.sheet)
     for f in sorted(OUT.glob("*.png")):

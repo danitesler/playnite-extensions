@@ -210,14 +210,20 @@ $sharedBlock = $sharedLines -join "`n"
     <FontFamily x:Key="FontFamily">Segoe UI</FontFamily>
     <FontFamily x:Key="MonospaceFontFamily">Consolas</FontFamily>
 
+    <!-- Details page centered max width (ThemeModifier 600..3000; default 1200). -->
+    <sys:Double x:Key="GameDetailsMaxWidth">1200</sys:Double>
     <!-- Usable metadata content width; apply inside the pane's horizontal padding and frame. -->
     <sys:Double x:Key="GameDetailsPaneWidth">300</sys:Double>
     <sys:Double x:Key="GridDetailsPaneWidth">300</sys:Double>
     <!-- Game page metadata pane: Left, Center / Stretch (full-width divider-free 3/2/1-col item grid above content), or Right. ThemeModifier edits it. -->
     <HorizontalAlignment x:Key="GameDetailsPanePosition">Right</HorizontalAlignment>
+    <!-- Game page action buttons position: 0 Bottom (under title, default), 1 Left, 2 Right, 3 Top. ThemeModifier edits it. -->
+    <sys:Int32 x:Key="GameActionButtonsPosition">0</sys:Int32>
     <sys:Boolean x:Key="ShowGameActivity">True</sys:Boolean>
     <sys:Boolean x:Key="ShowDuplicateHiderIcons">True</sys:Boolean>
     <sys:Boolean x:Key="ShowGridPlayerCount">True</sys:Boolean>
+    <!-- Top bar toolbar & addon items alignment: Left (default), Center, or Right. ThemeModifier edits it. -->
+    <HorizontalAlignment x:Key="TopPanelItemsPosition">Left</HorizontalAlignment>
 
     <!-- Shape (Playnite keys). ControlCornerRadius is the medium step of the radius scale. -->
     <Thickness x:Key="PopupBorderThickness">1</Thickness>
@@ -304,7 +310,7 @@ Which $DesignSystem token plays each key (Playnite palette first, then shared ke
 
 ## ThemeModifier
 
-ThemeModifier's Edit constants list puts configuration and sizing sections first (``Game page``, ``Spacing``), followed right after by ``Colors`` (auto-generated from ``scripts/data/theme-keys.json`` with layout-aware labels, or a ``# custom`` ``src/thememodifier.yaml`` in the same order). Colors has one picker per color family (``colorFamilies`` in ``scripts/data/theme-keys.json``), shown when the theme paints that master opaque. Every other surface of a family (hover, pressed, checked, light/deep steps, title bars, search boxes, chips, tooltips, Local faces and gloss) is the master itself or a translucent ``#AARRGGBB`` white/black overlay drawn over it, so one picker moves every shade of its zone. Check with ``pwsh scripts/theme-color-shades.ps1 -Extension <key>``; ``validate-extension.ps1`` fails an unreachable surface. Keep ``PopupBackgroundBrush``, ``TooltipBackgroundBrush``, and light-theme controls opaque, and bind ``WindowArtSwatch`` / ``PageRoot`` fade stops to opaque ``WindowBackgourndBrush``.
+ThemeModifier's Edit constants list puts configuration and sizing sections first (``Game page``, ``Top bar``, ``Spacing``), followed right after by ``Colors`` (auto-generated from ``scripts/data/theme-keys.json`` with layout-aware labels, or a ``# custom`` ``src/thememodifier.yaml`` in the same order). Colors has one picker per color family (``colorFamilies`` in ``scripts/data/theme-keys.json``), shown when the theme paints that master opaque. Every other surface of a family (hover, pressed, checked, light/deep steps, title bars, search boxes, chips, tooltips, Local faces and gloss) is the master itself or a translucent ``#AARRGGBB`` white/black overlay drawn over it, so one picker moves every shade of its zone. Check with ``pwsh scripts/theme-color-shades.ps1 -Extension <key>``; ``validate-extension.ps1`` fails an unreachable surface. Keep ``PopupBackgroundBrush``, ``TooltipBackgroundBrush``, and light-theme controls opaque, and bind ``WindowArtSwatch`` / ``PageRoot`` fade stops to opaque ``WindowBackgourndBrush``.
 
 ## Component spacing (``src/Common.xaml``)
 
@@ -322,11 +328,15 @@ ThemeModifier's Edit constants list puts configuration and sizing sections first
 
 Both game overview files must include a designed empty state using ``LOCErrorNoGameSelected``. Keep the details ``PART_ScrollViewHost`` explicitly ``Visibility="Visible"`` so the inherited ``DetailsScrollViewer`` style cannot hide it on a null DataContext. Verify an initially empty selection, selected game -> grid -> details with selection cleared, and selecting a game again. See the theme-development reference's Interactive layer.
 
+``GameDetailsMaxWidth`` defaults to 1200 (ThemeModifier ``600,3000``) and centers the details view hero header and ``DetailsOverviewBody`` over the full-width ``HeroArt`` while keeping every responsive breakpoint active (written by ``scripts/game-page-breakpoints.mjs``). ``TopPanelItemsPosition`` defaults to ``Left`` (ThemeModifier ``Left``, ``Center``, ``Right``) and aligns the top bar's search box, filter toggle, main toolbar items, and addon buttons together inside ``TopPanelMainAndPluginHost`` while keeping main menu left (when shown) and update/progress/notifications right.
+
 ``GameDetailsPaneWidth`` and ``GridDetailsPaneWidth`` both default to 300px of usable metadata content. Apply them inside horizontal padding and borders so the outer frame can size to content without shrinking the labels and properties. Preserve the exterior column gap and dynamic resizing through ThemeModifier.
 
 Apply the responsive game-page breakpoints in both overview files. Keep metadata at the side when the body fits the preferred pane width, the theme's gap and 400px for content. Below that, use the full width under the content with three metadata columns at 900px+ of usable inner width, two columns at 560–899px, and one below 560px. See the theme-development reference's Responsive game pages section.
 
 Both overview views honour ``GameDetailsPanePosition`` (ThemeModifier dropdown: Left, Center/Stretch, Right; default Right). Left puts metadata left of screenshots and description; Center and Stretch stretch it full-width above them and hide group dividers so every visible metadata item flows sequentially in 3 / 2 / 1 columns without blank space. On narrow pages Left, Center and Stretch stack metadata first, then screenshots and description. ``scripts/game-page-breakpoints.mjs`` writes this; never hard-code the pane to one place.
+
+Both overview views honour ``GameActionButtonsPosition`` (ThemeModifier integer slider ``0,3``, snapped in ``DefaultControls/Slider.xaml``; ``0`` = Bottom under title default, ``1`` = Left of title, ``2`` = Right of title, ``3`` = Top above title) via ``{prefix}HeroHeaderLayout``, ``{prefix}HeroTitleHost``, and ``{prefix}HeroActionsHost``. ``scripts/game-action-buttons-position.mjs`` writes this; never hard-code Play/More/Edit to one side.
 
 | Playnite file | $DesignSystem component |
 |---------------|-------------------------|

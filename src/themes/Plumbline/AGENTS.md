@@ -8,8 +8,6 @@ orange lozenge over the running game. No dark variant. Unofficial fan theme, not
 Electronic Arts or Maxis; it carries no game art, logo or font ([notice](info/NOTICE-Plumbline.txt)). The name only
 echoes the source (a plumb line hangs from a plumb bob) and the mark is an original plumb bob, not EA's plumbob.
 
-The XAML is built and validated on Windows. For live review, check the Play hover bloom, sheen, gem animation, and Settings window.
-
 Shared anatomy (file map, shell rules, game page skeleton, metadata pane, build and first-run checks): **`../AGENTS.md`**.
 Loading rules and build checks: **`docs/themes/reference.md`**.
 
@@ -47,24 +45,25 @@ Semibold for headings (`HeadingFontFamily`); nothing bundled.
 
 ## Component spacing (`src/Common.xaml`)
 
-Not written yet. Target values: `ControlHeight` 32, `ButtonPadding` 16,5, `InputPadding` 10,5, `MenuPadding` 4, `MenuItemPadding`
-12,6, `ComboBoxDropDownPadding` 4, `ComboBoxItemPadding` 10,5, `ListBoxItemPadding` 10,6, `GroupBoxPadding` 14,10, `TooltipPadding`
-10,6, `IconSize` 16, `GameBannerHeight` 320, `GameBannerDarken` 0. Taken from the previews (settings rows, plates).
+`ControlHeight` 32, `ButtonPadding` 16,5, `InputPadding` 10,5, `MenuPadding` 4, `MenuItemPadding` 12,6,
+`ComboBoxDropDownPadding` 4, `ComboBoxItemPadding` 10,5, `ListBoxItemPadding` 10,6, `GroupBoxPadding` 14,10, `TooltipPadding`
+10,6, `IconSize` 16, `GameBannerHeight` 320, `GameBannerDarken` 0, `GameDetailsPaneWidth` and `GridDetailsPaneWidth` 300.
+Taken from the previews (settings rows, plates).
 
 ## Shell
 
-Per the previews (`art/preview-details.html`); files not written yet.
+Drawn to match the previews (`art/preview-details.html`).
 
 | File | What it draws |
 |------|---------------|
 | `Views/Sidebar.xaml`, `CustomControls/SidebarItem.xaml` | 44px rail in `ShellBackgroundBrush` with `facets-rail.png` as a white mask; 32px disc items (`pl-disc`, white glyph), the current one a white disc with a blue glyph and a sky ring; main menu a white disc holding `LocalPlumblineMenuMarkTemplate` (Common.xaml, also the top bar button): the plumb bob, a four-faced green gem on a short thread; hover twirls the gem once about its vertical axis (ScaleX 1 to -1 and back, 0.6s) with a small lift, open swings it like a pendulum from the thread (12 degrees either way, 1.4s) with a white glint at the end of each swing until the menu closes |
 | `Views/TopPanel.xaml`, `CustomControls/TopPanelItem.xaml` | 52px white strip, hairline and soft shadow below; pill search well (mist, inset); 34px white gloss discs; toggled = green gloss with deep ink glyph; filter mark = orange lozenge on the icon's top-right corner; right-end progress capsule (mist pill well, green gloss bead breathing, n/m count, foot meter) |
 | `Views/Library.xaml` | Library layer `ContentBackgroundBrush`; window background art per the shared rules |
-| `DerivedStyles/MainWindowStyle.xaml` | 28px round window buttons on mist, close turns red |
+| `DerivedStyles/MainWindowStyle.xaml` | 28px round window buttons on mist, close red at rest |
 
 ## Game page
 
-Skeleton per the shared guide. Differences: icon plate (white, 10px radius, soft shadow) beside a 30px Semibold title; Play capsule
+Skeleton per the shared guide. Differences: icon plate (white, 10px radius, soft shadow) beside a 29px Semibold title; Play capsule
 with its overhanging disc; More and Edit are 40px round discs (square, so `CornerRadiusFull` is allowed); description is a card
 with a grey-blue band header; the metadata pane is a plain white card with scores drawn as need bars.
 
@@ -80,6 +79,8 @@ sit in 22px mist sockets, the highlight is the green gloss capsule popping in (B
 pale capsules, group breaks a centred grey-blue mini band, Exit a red capsule with a white label, checked and chosen rows a green gloss
 disc with a deep ink tick (`docs/themes/menus.md`).
 
+Menu item icons: the 24 PNGs in `src/Images/Plumbob/`, from the recipe `art/menu-icons.json` (`docs/themes/menu-icons.md`).
+
 ## Previews
 
 `art/preview-details.html` and `art/preview-settings.html` are the real design. Signature motifs drawn: facet field (rail,
@@ -93,13 +94,15 @@ use five hex colors that are not tokens (art placeholders).
 - The game prints white on light green, on the grey-blue band and on orange (2.2 to 3 to 1). This theme prints deep ink on all three.
 - The game's headings are true small caps; Segoe UI has none, so band headers are uppercase at 11px, bold, tracked.
 - Drop shadows are sprites (`src/Images/shadow-*.png`) through an `OpacityMask`; no `DropShadowEffect` in this repo.
+- The Play triangle's sampled green (`pl-green-play`, `#41a833`) has no key of its own; `PlayButton.xaml` draws it with
+  `SelectedBorderBrush` and a `PositiveRatingBrush` rim.
 
 ## Not verified yet
 
-Everything in XAML: no theme file other than `Constants.template.xaml`, the four field overlays and `DatePicker.xaml` exists, and
-none of it has been built or loaded in Playnite (no PowerShell and no Windows in the authoring sandbox). `Constants.template.xaml`
-placeholders and key names were checked against `tokens.css` and the key catalog with a script, not by `build-theme.ps1`.
-Motion was not measured (stills only). Settings labels in the preview are approximations of Playnite's English strings.
+- Live Playnite review: Play hover bloom and sheen, gem animation, Settings window, top bar discs and notifications bell
+  hover. The build and `check-all` pass on Windows, which does not replace looking at it.
+- Source motion was not measured (stills only). Settings labels in the preview are approximations of Playnite's English
+  strings.
 
 ## Sprite reference
 

@@ -1,4 +1,4 @@
-﻿# Cropmark — Creative Brief
+# Cropmark — Creative Brief
 
 - **Ambition**: `Showcase` (maximum craft, original comic-production Bristol board UI system inspired by *Marvel Tōkon: Fighting Souls*).
 - **Target bar**: Anyone who has opened *Marvel Tōkon*'s Main Menu, Options, Pause, or Character Select recognizes **Cropmark** instantly with every superhero, title, and logo removed.
@@ -8,7 +8,7 @@
 Compared against the last 5 themes in `src/themes/AGENTS.md` and `src/extensions.json`:
 - `Runeskald` (dark frost-slate Norse equipment tablet — Diegetic)
 - `Rimeweld` (dark black/silver equipment tray — Diegetic)
-- `Vesperglass` (dark twilight aubergine glass & astrolabe — Diegetic)
+- `Starveil` (dark twilight aubergine glass & astrolabe — Diegetic)
 - `Cogplate` (dark phosphor green ordnance CRT visor — HUD/Telemetry)
 
 All 5 recent themes are dark metallic/glass/CRT themes, and our only two recent light themes (`Slipstream`, `Rumpus`) are rounded pastel capsule/pill systems.

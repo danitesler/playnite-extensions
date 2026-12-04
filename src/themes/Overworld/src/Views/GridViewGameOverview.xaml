@@ -36,33 +36,21 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <Grid>
+                        <Grid ClipToBounds="True">
+                            <Control Focusable="False" IsTabStop="False" Template="{DynamicResource LocalOverworldEmptyTemplate}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Control.Style>
+                                    <Style TargetType="Control">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <Trigger Property="DataContext" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Control.Style>
+                            </Control>
                             <DockPanel>
-                                <TextBlock Text="{DynamicResource LOCErrorNoGameSelected}" Margin="0,20,0,0" DockPanel.Dock="Top"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <Trigger Property="DataContext" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                <Trigger.EnterActions>
-                                                    <BeginStoryboard x:Name="EmptyPulse">
-                                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.55" Duration="0:0:2.8">
-                                                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
-                                                            </DoubleAnimation>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.EnterActions>
-                                                <Trigger.ExitActions>
-                                                    <RemoveStoryboard BeginStoryboardName="EmptyPulse" />
-                                                </Trigger.ExitActions>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
                                 <ScrollViewer CanContentScroll="False" DockPanel.Dock="Top" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible"
                                               x:Name="PART_ScrollViewHost">
                                     <ScrollViewer.Style>
@@ -229,7 +217,37 @@
                                                 </Border.Style>
                                             </Border>
                                             <StackPanel Margin="0,20,0,0">
-                                                <StackPanel x:Name="GridHeroHeaderStack" Panel.ZIndex="2">
+                                                <Grid x:Name="GridHeroHeaderLayout" Tag="{DynamicResource GameActionButtonsPosition}" Panel.ZIndex="2" Margin="0,0,0,24">
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <StackPanel x:Name="GridHeroTitleHost" Panel.ZIndex="2">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1">
+                        <Setter Property="Grid.Column" Value="0" />
+                        <Setter Property="Grid.ColumnSpan" Value="3" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="2">
+                        <Setter Property="Grid.Column" Value="0" />
+                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+<StackPanel x:Name="GridHeroHeaderStack" Panel.ZIndex="2">
     <Grid x:Name="GridPlayersInGamePillHost" HorizontalAlignment="Left" Margin="0,0,0,8">
         <Grid.Style>
             <Style TargetType="Grid">
@@ -372,7 +390,50 @@
             </StackPanel>
         </Border>
     </Grid>
-<DockPanel>
+<DockPanel x:Name="GridHeroTitleRow">
+<Button x:Name="LeftSidePanelCloseButton" DockPanel.Dock="Left" HorizontalAlignment="Left" VerticalAlignment="Center"
+        Margin="0,0,10,0" Width="28" Height="28" Padding="0" Focusable="False" Cursor="Hand"
+        ToolTip="{DynamicResource LOCCloseLabel}" Command="{MainViewModel CloseGameSideBarCommand}"
+        Template="{Binding Template, ElementName=SidePanelCloseButton}">
+    <Button.Style>
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1" />
+                        <Condition Binding="{Binding Tag, ElementName=SidePanelCloseButton, Converter={StaticResource MathConverter}, ConverterParameter='x &lt; 120 ? `Visible` : `Collapsed`'}" Value="Visible" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1" />
+                        <Condition Binding="{Settings ShowBackgroundImageOnWindow}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Button.Style>
+    <Button.RenderTransform>
+        <TranslateTransform Y="{Binding ContentVerticalOffset, ElementName=PART_ScrollViewHost}" />
+    </Button.RenderTransform>
+</Button>
+    <Border x:Name="GridHeroTitleInset" DockPanel.Dock="Left" Margin="0,6,18,6"
+            Width="{Binding ActualWidth, ElementName=GridHeroActionsHost}" Height="{Binding ActualHeight, ElementName=GridHeroButtonsRow}">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1">
+                        <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+    </Border>
+<DockPanel VerticalAlignment="Center">
                                                     <Button x:Name="InlineSidePanelCloseButton" DockPanel.Dock="Left" HorizontalAlignment="Left" VerticalAlignment="Center"
                                                             Margin="0,0,10,0" Width="28" Height="28" Padding="0" Focusable="False" Cursor="Hand"
                                                             ToolTip="{DynamicResource LOCCloseLabel}" Command="{MainViewModel CloseGameSideBarCommand}"
@@ -384,7 +445,7 @@
                                                                     <DataTrigger Binding="{Settings ShowBackgroundImageOnWindow}" Value="True">
                                                                         <Setter Property="Visibility" Value="Visible" />
                                                                     </DataTrigger>
-                                                                </Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
                                                             </Style>
                                                         </Button.Style>
                                                         <Button.RenderTransform>
@@ -460,8 +521,23 @@
     </Grid>
 </Grid>
                                                 </DockPanel>
+</DockPanel>
 </StackPanel>
-                                                <Grid Margin="0,8,0,-4" VerticalAlignment="Top" HorizontalAlignment="Left" IsHitTestVisible="False">
+<DockPanel x:Name="GridHeroTitleCompanionRow">
+    <Border x:Name="GridHeroTitleInsetCompanion" DockPanel.Dock="Left" Margin="0,0,18,0"
+            Width="{Binding ActualWidth, ElementName=GridHeroActionsHost}">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1">
+                        <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+    </Border>
+<Grid Margin="0,8,0,-4" VerticalAlignment="Top" HorizontalAlignment="Left" IsHitTestVisible="False" x:Name="GridHeroTitleCompanion">
                                                     <Grid.Style>
                                                         <Style TargetType="Grid">
                                                             <Style.Triggers>
@@ -481,11 +557,65 @@
                                                                FontFamily="{DynamicResource HeadingFontFamily}" FontSize="14"
                                                                Foreground="{DynamicResource GlyphBrush}" />
                                                 </Grid>
-                                                <StackPanel Margin="0,16,0,24">
-<WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+</DockPanel>
+    </StackPanel>
+    <Grid x:Name="GridHeroActionsHost">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Setter Property="Grid.Row" Value="2" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,14,0,0" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1">
+                        <Setter Property="Grid.Row" Value="1" />
+                        <Setter Property="Grid.Column" Value="0" />
+                        <Setter Property="Grid.ColumnSpan" Value="1" />
+                        <Setter Property="HorizontalAlignment" Value="Left" />
+                        <Setter Property="Margin" Value="0,0,18,0" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="2">
+                        <Setter Property="Grid.Row" Value="1" />
+                        <Setter Property="Grid.Column" Value="2" />
+                        <Setter Property="Grid.ColumnSpan" Value="1" />
+                        <Setter Property="HorizontalAlignment" Value="Right" />
+                        <Setter Property="Margin" Value="18,0,0,0" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="3">
+                        <Setter Property="Grid.Row" Value="0" />
+                        <Setter Property="Grid.Column" Value="0" />
+                        <Setter Property="Grid.ColumnSpan" Value="3" />
+                        <Setter Property="HorizontalAlignment" Value="Left" />
+                        <Setter Property="Margin" Value="0,0,0,14" />
+                    </DataTrigger>
+                <DataTrigger Binding="{Binding Visibility, ElementName=LeftSidePanelCloseButton}" Value="Visible"><Setter Property="Margin" Value="38,0,18,0" /></DataTrigger></Style.Triggers>
+            </Style>
+        </Grid.Style>
+<StackPanel x:Name="GridHeroActionsStack">
+    <StackPanel x:Name="GridHeroActionsMirrorTop" IsHitTestVisible="False">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1">
+                        <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="2">
+                        <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+        <Border Height="{Binding ActualHeight, ElementName=GridPlayersInGamePillHost}" Visibility="{Binding Visibility, ElementName=GridPlayersInGamePillHost}" Margin="0,0,0,8" />
+        <Border Height="{Binding ActualHeight, ElementName=GridHeroHltbHost}" Visibility="{Binding Visibility, ElementName=GridHeroHltbHost}" Margin="0,0,0,6" />
+    </StackPanel>
+<StackPanel>
+<WrapPanel Orientation="Horizontal" VerticalAlignment="Center" x:Name="GridHeroButtonsRow">
 <Grid Background="Transparent">
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" MaxWidth="200" />
+                                                        <ColumnDefinition Width="*" MaxWidth="200" MinWidth="160" />
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
@@ -526,7 +656,7 @@
 </Grid>
 </WrapPanel>
 <Border Margin="0,6,0,0" Padding="8,4" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource ButtonBackgroundBrush}"
-        BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1">
+        BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1" x:Name="GridHeroHltbHost">
     <Border.Style>
         <Style TargetType="Border">
             <Setter Property="Visibility" Value="Collapsed" />
@@ -545,6 +675,25 @@
     <ContentControl x:Name="HowLongToBeat_PluginProgressBar" MinHeight="18" MaxHeight="26" />
 </Border>
 </StackPanel>
+    <StackPanel x:Name="GridHeroActionsMirrorBottom" IsHitTestVisible="False">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="1">
+                        <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, ElementName=GridHeroHeaderLayout}" Value="2">
+                        <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+        <Border Height="{Binding ActualHeight, ElementName=GridHeroTitleCompanion}" Visibility="{Binding Visibility, ElementName=GridHeroTitleCompanion}" Margin="0,-4,0,8" />
+    </StackPanel>
+</StackPanel>
+    </Grid>
+</Grid>
                                                 <Grid VerticalAlignment="Top" x:Name="GridOverviewBody">
 
 <Grid.Tag><MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &lt; y + 24 + 400"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="Tag" ElementName="GridMetadataViewport" /></MultiBinding></Grid.Tag>
@@ -1117,8 +1266,8 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCCompletionStatus}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
-                                                                                <Button Grid.Column="2" x:Name="PART_ButtonCompletionStatus" HorizontalAlignment="Left" Style="{StaticResource PropertyItemButton}" />
+                                                                                <TextBlock Margin="0,9,0,0" Text="{DynamicResource LOCCompletionStatus}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <Grid x:Name="GridExtrasStatusCell" Grid.Column="2"><Border Padding="0,6,0,0"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Visible" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Border.Style><Button x:Name="PART_ButtonCompletionStatus" HorizontalAlignment="Left" Style="{StaticResource PropertyItemButton}" /></Border><ContentControl x:Name="ThemeExtras_SettableCompletionStatus" Focusable="False" VerticalAlignment="Top"><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ContentControl.Style><ContentControl.Resources><Style TargetType="UserControl"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="UserControl"><ComboBox Margin="0,0,0,-4" Tag="HideEmptyOption" MinWidth="0" Focusable="False" ItemsSource="{Binding CompletionStatusOptions}" SelectedItem="{Binding Value, Mode=TwoWay}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></ControlTemplate></Setter.Value></Setter></Style></ContentControl.Resources></ContentControl></Grid>
                                                                             </Grid>
 <Grid x:Name="PART_ElemPlayTime" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
                                                                                 <Grid.ColumnDefinitions>
@@ -1126,7 +1275,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCTimePlayed}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCTimePlayed}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <TextBlock Grid.Column="2" x:Name="PART_TextPlayTime" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemLastPlayed" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1135,7 +1284,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCLastPlayed}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCLastPlayed}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <TextBlock Grid.Column="2" x:Name="PART_TextLastActivity" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemRecentActivity" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1144,7 +1293,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCRecentActivityLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCRecentActivityLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <TextBlock Grid.Column="2" x:Name="PART_TextRecentActivity" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemAdded" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1153,9 +1302,27 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCDateAddedLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCDateAddedLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <TextBlock Grid.Column="2" x:Name="PART_TextAdded" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
                                                                             </Grid>
+<Border x:Name="GridExtrasFavorite"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Border.Style><Grid VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="2*" />
+                                                                                    <ColumnDefinition Width="12" />
+                                                                                    <ColumnDefinition Width="3*" />
+                                                                                </Grid.ColumnDefinitions>
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCGameFavoriteTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <Grid Grid.Column="2"><ContentControl x:Name="ThemeExtras_SettableFavorite" Focusable="False" HorizontalAlignment="Left" VerticalAlignment="Center"><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ContentControl.Style><ContentControl.Resources><Style TargetType="UserControl"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="UserControl"><CheckBox MinWidth="0" MinHeight="0" HorizontalAlignment="Left" VerticalAlignment="Center" IsChecked="{Binding Value, Mode=TwoWay}" /></ControlTemplate></Setter.Value></Setter></Style></ContentControl.Resources></ContentControl></Grid>
+                                                                            </Grid></Border>
+<Border x:Name="GridExtrasHidden"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Border.Style><Grid VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="2*" />
+                                                                                    <ColumnDefinition Width="12" />
+                                                                                    <ColumnDefinition Width="3*" />
+                                                                                </Grid.ColumnDefinitions>
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCGameHiddenTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <Grid Grid.Column="2"><ContentControl x:Name="ThemeExtras_SettableHidden" Focusable="False" HorizontalAlignment="Left" VerticalAlignment="Center"><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ContentControl.Style><ContentControl.Resources><Style TargetType="UserControl"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="UserControl"><CheckBox MinWidth="0" MinHeight="0" HorizontalAlignment="Left" VerticalAlignment="Center" IsChecked="{Binding Value, Mode=TwoWay}" /></ControlTemplate></Setter.Value></Setter></Style></ContentControl.Resources></ContentControl></Grid>
+                                                                            </Grid></Border>
 <Border x:Name="MetaScores" Padding="0,12,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MenuSeparatorBrush}"><Border.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" /></Border.Width>
 <Border.Style><Style TargetType="Border" BasedOn="{StaticResource {x:Type Border}}"><Setter Property="Margin" Value="0,12,0,0" /><Style.Triggers><MultiDataTrigger>
                                                                                         <MultiDataTrigger.Conditions>
@@ -1172,7 +1339,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCCommunityScore}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCCommunityScore}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <TextBlock Grid.Column="2" x:Name="PART_TextCommunityScore" HorizontalAlignment="Left" Style="{DynamicResource TextBlockGameScore}" TextWrapping="Wrap" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemCriticScore" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1181,18 +1348,27 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCCriticScore}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCCriticScore}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <TextBlock Grid.Column="2" x:Name="PART_TextCriticScore" HorizontalAlignment="Left" Style="{DynamicResource TextBlockGameScore}" TextWrapping="Wrap" />
                                                                             </Grid>
-<Grid x:Name="PART_ElemUserScore" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+<Border x:Name="GridExtrasNativeScore"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Visible" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Border.Style><Grid x:Name="PART_ElemUserScore" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
                                                                                 <Grid.ColumnDefinitions>
                                                                                     <ColumnDefinition Width="2*" />
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCUserScore}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCUserScore}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <TextBlock Grid.Column="2" x:Name="PART_TextUserScore" HorizontalAlignment="Left" Style="{DynamicResource TextBlockGameScore}" TextWrapping="Wrap" />
-                                                                            </Grid>
+                                                                            </Grid></Border>
+<Border x:Name="GridExtrasUserRating"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Border.Style><Grid VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="2*" />
+                                                                                    <ColumnDefinition Width="12" />
+                                                                                    <ColumnDefinition Width="3*" />
+                                                                                </Grid.ColumnDefinitions>
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCUserScore}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <Grid Grid.Column="2"><StackPanel Orientation="Horizontal"><ContentControl x:Name="ThemeExtras_UserRating" Focusable="False" HorizontalAlignment="Left" VerticalAlignment="Center"><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ContentControl.Style><ContentControl.Resources><DrawingBrush x:Key="Extras_FilledStarBrush"><DrawingBrush.Drawing><GeometryDrawing Brush="{DynamicResource TextBrush}" Geometry="M0,0 H1 V1 H0 Z" /></DrawingBrush.Drawing></DrawingBrush><DrawingBrush x:Key="Extras_EmptyStarBrush" Opacity="0.28"><DrawingBrush.Drawing><GeometryDrawing Brush="{DynamicResource TextBrush}" Geometry="M0,0 H1 V1 H0 Z" /></DrawingBrush.Drawing></DrawingBrush></ContentControl.Resources></ContentControl><TextBlock Text="{Binding Game.UserScore}" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}" /></StackPanel></Grid>
+                                                                            </Grid></Border>
 <Border x:Name="MetaAbout" Padding="0,12,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MenuSeparatorBrush}"><Border.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" /></Border.Width>
 <Border.Style><Style TargetType="Border" BasedOn="{StaticResource {x:Type Border}}"><Setter Property="Margin" Value="0,12,0,0" /><Style.Triggers><MultiDataTrigger>
                                                                                         <MultiDataTrigger.Conditions>
@@ -1212,7 +1388,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCDevelopersLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCDevelopersLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsDevelopers" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemPublishers" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1221,7 +1397,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCPublishersLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCPublishersLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsPublishers" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemReleaseDate" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1230,7 +1406,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCGameReleaseDateTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCGameReleaseDateTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <Button Grid.Column="2" x:Name="PART_ButtonReleaseDate" HorizontalAlignment="Left" Style="{StaticResource PropertyItemButton}" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemSeries" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1239,7 +1415,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCSeriesLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCSeriesLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsSeries" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemAgeRating" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1248,7 +1424,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCAgeRatingLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCAgeRatingLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsAgeRatings" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemRegion" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1257,7 +1433,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCRegionLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCRegionLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsRegions" />
                                                                             </Grid>
 <Border x:Name="MetaTags" Padding="0,12,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MenuSeparatorBrush}"><Border.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" /></Border.Width>
@@ -1278,7 +1454,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCPlatformsTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,4,0,0" Text="{DynamicResource LOCPlatformsTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsPlatforms" Tag="Chip" Margin="0,0,0,-6">
                                                                                     <ItemsControl.ItemsPanel>
                                                                                         <ItemsPanelTemplate>
@@ -1293,7 +1469,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCGenresLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,4,0,0" Text="{DynamicResource LOCGenresLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsGenres" Tag="Chip" Margin="0,0,0,-6">
                                                                                     <ItemsControl.ItemsPanel>
                                                                                         <ItemsPanelTemplate>
@@ -1308,7 +1484,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCCategoriesLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,4,0,0" Text="{DynamicResource LOCCategoriesLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsCategories" Tag="Chip" Margin="0,0,0,-6">
                                                                                     <ItemsControl.ItemsPanel>
                                                                                         <ItemsPanelTemplate>
@@ -1323,7 +1499,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCFeaturesLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,4,0,0" Text="{DynamicResource LOCFeaturesLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <Grid Grid.Column="2" Margin="0,0,0,-6">
     <Grid>
         <Grid.Style>
@@ -1375,7 +1551,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCTagsLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,4,0,0" Text="{DynamicResource LOCTagsLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <ItemsControl Grid.Column="2" x:Name="PART_ItemsTags" Tag="Chip" Margin="0,0,0,-6">
                                                                                     <ItemsControl.ItemsPanel>
                                                                                         <ItemsPanelTemplate>
@@ -1402,7 +1578,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCGameProviderTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCGameProviderTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <Button Grid.Column="2" x:Name="PART_ButtonLibrary" HorizontalAlignment="Left" Style="{StaticResource PropertyItemButton}" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemSource" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1411,7 +1587,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCSourceLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCSourceLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <Button Grid.Column="2" x:Name="PART_ButtonSource" HorizontalAlignment="Left" Style="{StaticResource PropertyItemButton}" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemVersion" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1420,7 +1596,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCVersionLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCVersionLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <Button Grid.Column="2" x:Name="PART_ButtonVersion" HorizontalAlignment="Left" Style="{StaticResource PropertyItemButton}" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemInstallSize" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1429,7 +1605,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCInstallSizeLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,2,0,0" Text="{DynamicResource LOCInstallSizeLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <TextBlock Grid.Column="2" x:Name="PART_TextInstallSize" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
                                                                             </Grid>
 <Grid x:Name="PART_ElemInstallDirectory" VerticalAlignment="Top"><Grid.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= 900 ? Max(0, (x - 48) / 3) : (x &gt;= 560 ? Max(0, (x - 24) / 2) : x)" /></Grid.Width><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,8,0,8" /><Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=GridMetadataGroups}" Value="True"><Setter Property="Margin" Value="0,8,24,8" /></DataTrigger></Style.Triggers></Style></Grid.Style>
@@ -1438,7 +1614,7 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCGameInstallDirTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCGameInstallDirTitle}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
                                                                                 <Button Grid.Column="2" x:Name="PART_ButtonInstallDirectory" HorizontalAlignment="Left" Style="{StaticResource PropertyItemButton}" />
                                                                             </Grid>
 <Border x:Name="MetaLinks" Padding="0,12,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MenuSeparatorBrush}"><Border.Width><Binding Path="ActualWidth" ElementName="GridMetadataViewport" /></Border.Width>
@@ -1452,8 +1628,8 @@
                                                                                     <ColumnDefinition Width="12" />
                                                                                     <ColumnDefinition Width="3*" />
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <TextBlock Text="{DynamicResource LOCLinksLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
-                                                                                <ItemsControl Grid.Column="2" x:Name="PART_ItemsLinks" />
+                                                                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource LOCLinksLabel}" Style="{DynamicResource HeadingTextBlock}" FontSize="{DynamicResource FontSize}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                                                                                <Grid x:Name="GridExtrasLinksCell" Grid.Column="2"><Border><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Visible" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Border.Style><ItemsControl x:Name="PART_ItemsLinks" /></Border><ContentControl x:Name="ThemeExtras_Links" Focusable="False" ><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ContentControl.Style><ContentControl.Resources><Style TargetType="ItemsControl"><Setter Property="Focusable" Value="False" /><Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></Setter.Value></Setter><Setter Property="ItemTemplate"><Setter.Value><DataTemplate><Border Padding="0,0,12,0"><Button Command="{Binding OpenLinkCommand}" ToolTip="{Binding Url}" Style="{DynamicResource PropertyItemButton}"><StackPanel Orientation="Horizontal"><Viewbox Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center"><Viewbox.Style><Style TargetType="Viewbox"><Style.Triggers><DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Viewbox.Style><ContentControl Focusable="False" Content="{Binding Icon}" /></Viewbox><TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" /></StackPanel></Button></Border></DataTemplate></Setter.Value></Setter></Style></ContentControl.Resources></ContentControl></Grid>
                                                                             </Grid>
                                                                 </WrapPanel>
 </Border>
@@ -2280,29 +2456,7 @@
                 </Grid.Style>
                 <TextBlock Text="Related in Your Library" Style="{DynamicResource HeadingTextBlock}" Margin="0,0,0,8" />
             </Grid>
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76B;" ToolTip="Previous"
-                        Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelatedScroll}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelatedScroll, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                    </DataTrigger>
-                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-                <ScrollViewer x:Name="GridRelatedScroll" Grid.Column="1" VerticalScrollBarVisibility="Disabled" Focusable="False">
+            <ScrollViewer x:Name="GridRelatedScroll" VerticalScrollBarVisibility="Disabled" Focusable="False">
                     <ScrollViewer.Style>
                         <Style TargetType="ScrollViewer">
                             <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
@@ -2357,30 +2511,7 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76B;" ToolTip="Previous"
-                                        Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Series}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelScroll_Series, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <ScrollViewer x:Name="GridRelScroll_Series" Grid.Column="1" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                            <ScrollViewer x:Name="GridRelScroll_Series" VerticalScrollBarVisibility="Disabled" Focusable="False">
                                     <ScrollViewer.Style>
                                         <Style TargetType="ScrollViewer">
                                             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
@@ -2393,30 +2524,58 @@
                                     </ScrollViewer.Style>
                                     <ContentControl x:Name="GameRelations_SameSeriesControl" VerticalAlignment="Top" />
                                 </ScrollViewer>
-                                <Button Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76C;" ToolTip="Next"
-                                        Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Series}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Value="True">
-                                                    <DataTrigger.Binding>
-                                                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
-                                                            <Binding Path="HorizontalOffset" ElementName="GridRelScroll_Series" />
-                                                            <Binding Path="ScrollableWidth" ElementName="GridRelScroll_Series" />
-                                                        </MultiBinding>
-                                                    </DataTrigger.Binding>
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
+    <StackPanel x:Name="GridRelNav_Series" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,6,0,0">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible" />
+                            <Condition Binding="{Binding ScrollableWidth, ElementName=GridRelScroll_Series, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 1'}" Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+        <Button x:Name="GridRelPrev_Series" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Margin="0,0,6,0" Focusable="False"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76B;" ToolTip="Previous"
+                Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Series}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelScroll_Series, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+        <Button x:Name="GridRelNext_Series" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Focusable="False"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76C;" ToolTip="Next"
+                Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Series}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Value="True">
+                            <DataTrigger.Binding>
+                                <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
+                                    <Binding Path="HorizontalOffset" ElementName="GridRelScroll_Series" />
+                                    <Binding Path="ScrollableWidth" ElementName="GridRelScroll_Series" />
+                                </MultiBinding>
+                            </DataTrigger.Binding>
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+    </StackPanel>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Top">
                             <StackPanel.Style>
@@ -2451,30 +2610,7 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76B;" ToolTip="Previous"
-                                        Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Similar}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelScroll_Similar, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <ScrollViewer x:Name="GridRelScroll_Similar" Grid.Column="1" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                            <ScrollViewer x:Name="GridRelScroll_Similar" VerticalScrollBarVisibility="Disabled" Focusable="False">
                                     <ScrollViewer.Style>
                                         <Style TargetType="ScrollViewer">
                                             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
@@ -2487,30 +2623,58 @@
                                     </ScrollViewer.Style>
                                     <ContentControl x:Name="GameRelations_SimilarGamesControl" VerticalAlignment="Top" />
                                 </ScrollViewer>
-                                <Button Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76C;" ToolTip="Next"
-                                        Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Similar}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Value="True">
-                                                    <DataTrigger.Binding>
-                                                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
-                                                            <Binding Path="HorizontalOffset" ElementName="GridRelScroll_Similar" />
-                                                            <Binding Path="ScrollableWidth" ElementName="GridRelScroll_Similar" />
-                                                        </MultiBinding>
-                                                    </DataTrigger.Binding>
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
+    <StackPanel x:Name="GridRelNav_Similar" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,6,0,0">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible" />
+                            <Condition Binding="{Binding ScrollableWidth, ElementName=GridRelScroll_Similar, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 1'}" Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+        <Button x:Name="GridRelPrev_Similar" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Margin="0,0,6,0" Focusable="False"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76B;" ToolTip="Previous"
+                Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Similar}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelScroll_Similar, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+        <Button x:Name="GridRelNext_Similar" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Focusable="False"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76C;" ToolTip="Next"
+                Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Similar}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Value="True">
+                            <DataTrigger.Binding>
+                                <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
+                                    <Binding Path="HorizontalOffset" ElementName="GridRelScroll_Similar" />
+                                    <Binding Path="ScrollableWidth" ElementName="GridRelScroll_Similar" />
+                                </MultiBinding>
+                            </DataTrigger.Binding>
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+    </StackPanel>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Top">
                             <StackPanel.Style>
@@ -2545,30 +2709,7 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76B;" ToolTip="Previous"
-                                        Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Dev}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelScroll_Dev, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <ScrollViewer x:Name="GridRelScroll_Dev" Grid.Column="1" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                            <ScrollViewer x:Name="GridRelScroll_Dev" VerticalScrollBarVisibility="Disabled" Focusable="False">
                                     <ScrollViewer.Style>
                                         <Style TargetType="ScrollViewer">
                                             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
@@ -2581,30 +2722,58 @@
                                     </ScrollViewer.Style>
                                     <ContentControl x:Name="GameRelations_SameDeveloperControl" VerticalAlignment="Top" />
                                 </ScrollViewer>
-                                <Button Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76C;" ToolTip="Next"
-                                        Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Dev}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Value="True">
-                                                    <DataTrigger.Binding>
-                                                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
-                                                            <Binding Path="HorizontalOffset" ElementName="GridRelScroll_Dev" />
-                                                            <Binding Path="ScrollableWidth" ElementName="GridRelScroll_Dev" />
-                                                        </MultiBinding>
-                                                    </DataTrigger.Binding>
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
+    <StackPanel x:Name="GridRelNav_Dev" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,6,0,0">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible" />
+                            <Condition Binding="{Binding ScrollableWidth, ElementName=GridRelScroll_Dev, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 1'}" Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+        <Button x:Name="GridRelPrev_Dev" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Margin="0,0,6,0" Focusable="False"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76B;" ToolTip="Previous"
+                Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Dev}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelScroll_Dev, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+        <Button x:Name="GridRelNext_Dev" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Focusable="False"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76C;" ToolTip="Next"
+                Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Dev}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Value="True">
+                            <DataTrigger.Binding>
+                                <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
+                                    <Binding Path="HorizontalOffset" ElementName="GridRelScroll_Dev" />
+                                    <Binding Path="ScrollableWidth" ElementName="GridRelScroll_Dev" />
+                                </MultiBinding>
+                            </DataTrigger.Binding>
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+    </StackPanel>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Top">
                             <StackPanel.Style>
@@ -2639,30 +2808,7 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76B;" ToolTip="Previous"
-                                        Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Pub}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelScroll_Pub, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <ScrollViewer x:Name="GridRelScroll_Pub" Grid.Column="1" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                            <ScrollViewer x:Name="GridRelScroll_Pub" VerticalScrollBarVisibility="Disabled" Focusable="False">
                                     <ScrollViewer.Style>
                                         <Style TargetType="ScrollViewer">
                                             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
@@ -2675,56 +2821,113 @@
                                     </ScrollViewer.Style>
                                     <ContentControl x:Name="GameRelations_SamePublisherControl" VerticalAlignment="Top" />
                                 </ScrollViewer>
-                                <Button Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76C;" ToolTip="Next"
-                                        Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Pub}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Value="True">
-                                                    <DataTrigger.Binding>
-                                                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
-                                                            <Binding Path="HorizontalOffset" ElementName="GridRelScroll_Pub" />
-                                                            <Binding Path="ScrollableWidth" ElementName="GridRelScroll_Pub" />
-                                                        </MultiBinding>
-                                                    </DataTrigger.Binding>
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
+    <StackPanel x:Name="GridRelNav_Pub" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,6,0,0">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible" />
+                            <Condition Binding="{Binding ScrollableWidth, ElementName=GridRelScroll_Pub, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 1'}" Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+        <Button x:Name="GridRelPrev_Pub" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Margin="0,0,6,0" Focusable="False"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76B;" ToolTip="Previous"
+                Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Pub}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelScroll_Pub, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+        <Button x:Name="GridRelNext_Pub" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Focusable="False"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76C;" ToolTip="Next"
+                Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelScroll_Pub}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Value="True">
+                            <DataTrigger.Binding>
+                                <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
+                                    <Binding Path="HorizontalOffset" ElementName="GridRelScroll_Pub" />
+                                    <Binding Path="ScrollableWidth" ElementName="GridRelScroll_Pub" />
+                                </MultiBinding>
+                            </DataTrigger.Binding>
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+    </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
-                <Button Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" Width="28" MinWidth="28" Height="110" MinHeight="110" Padding="0" Focusable="False"
-                        FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE76C;" ToolTip="Next"
-                        Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelatedScroll}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Style.Triggers>
-                                <DataTrigger Value="True">
-                        <DataTrigger.Binding>
-                            <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
-                                <Binding Path="HorizontalOffset" ElementName="GridRelatedScroll" />
-                                <Binding Path="ScrollableWidth" ElementName="GridRelatedScroll" />
-                            </MultiBinding>
-                        </DataTrigger.Binding>
-                        <Setter Property="Visibility" Value="Collapsed" />
-                    </DataTrigger>
-                                <DataTrigger Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Visible">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-            </Grid>
+        <StackPanel x:Name="GridRelatedNav" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,8,0,0">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Visibility, ElementName=GridPanelRelatedActive}" Value="Collapsed" />
+                                <Condition Binding="{Binding ScrollableWidth, ElementName=GridRelatedScroll, Converter={StaticResource MathConverter}, ConverterParameter='x &gt; 1'}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <Button x:Name="GridRelatedPrev" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Margin="0,0,6,0" Focusable="False"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76B;" ToolTip="Previous"
+                    Command="{x:Static ScrollBar.PageLeftCommand}" CommandTarget="{Binding ElementName=GridRelatedScroll}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Setter Property="IsEnabled" Value="True" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HorizontalOffset, ElementName=GridRelatedScroll, Converter={StaticResource MathConverter}, ConverterParameter='x &lt;= 1'}" Value="True">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button x:Name="GridRelatedNext" Width="28" MinWidth="28" Height="26" MinHeight="26" Padding="0" Focusable="False"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE76C;" ToolTip="Next"
+                    Command="{x:Static ScrollBar.PageRightCommand}" CommandTarget="{Binding ElementName=GridRelatedScroll}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Setter Property="IsEnabled" Value="True" />
+                        <Style.Triggers>
+                            <DataTrigger Value="True">
+                                <DataTrigger.Binding>
+                                    <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="x &gt;= y - 1">
+                                        <Binding Path="HorizontalOffset" ElementName="GridRelatedScroll" />
+                                        <Binding Path="ScrollableWidth" ElementName="GridRelatedScroll" />
+                                    </MultiBinding>
+                                </DataTrigger.Binding>
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
             <Border x:Name="GridRelatedLoadingSkeleton" Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14,14" Margin="0,0,0,10" SnapsToDevicePixels="True">
                 <Border.Style>
                     <Style TargetType="Border">
@@ -3402,7 +3605,7 @@
                                 <!-- Close: a 28x28 plate that reads at rest (the theme's button plate, a rim and a bright glyph) and turns the danger color on hover. -->
                                 <Button.Template>
                                     <ControlTemplate TargetType="{x:Type Button}">
-                                        <Grid Background="Transparent">
+                                        <Grid Background="{DynamicResource PopupBackgroundBrush}">
                                             <Border CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource ButtonBackgroundBrush}"
                                                     BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1" IsHitTestVisible="False" />
                                             <Border x:Name="HoverPlate" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource DangerBrush}" Opacity="0" IsHitTestVisible="False" />

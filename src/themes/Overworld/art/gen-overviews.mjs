@@ -214,7 +214,7 @@ ${indent(body, 20)}
 }
 
 function details() {
-  const header = `<DockPanel Margin="0,24,0,28" MaxWidth="1100" Grid.Row="1" Background="Transparent">
+  const header = `<DockPanel Margin="0,24,0,28" Grid.Row="1" Background="Transparent">
     <!-- Cover: a black slot with a 1px edge, hidden while the game has no cover. -->
     <Border DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="28,0,0,0"
             BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1"
@@ -265,7 +265,7 @@ ${indent(editButton('DockPanel', '12,0,0,0', 48), 12)}
     </StackPanel>
 </DockPanel>`;
 
-  const columns = `<DockPanel MaxWidth="1100" Grid.Row="2">
+  const columns = `<DockPanel Grid.Row="2">
     <StackPanel DockPanel.Dock="Right" Margin="32,0,0,24">
 ${indent(heading('LOCGameDetails'), 8)}
 ${indent(paneXaml(true), 8)}
@@ -275,7 +275,7 @@ ${indent(TEXT_COLUMN, 8)}
     </StackPanel>
 </DockPanel>`;
 
-  const body = `<Grid>
+  const body = `<Grid ClipToBounds="True">
         <Grid.Style>
             <Style TargetType="Grid">
                 <Setter Property="Background" Value="{DynamicResource ContentBackgroundBrush}" />
@@ -313,32 +313,19 @@ ${indent(columns, 12)}
     </Grid>
 </ScrollViewer>
     </Grid>
-    <TextBlock Text="{DynamicResource LOCErrorNoGameSelected}" HorizontalAlignment="Center" VerticalAlignment="Center"
-               TextAlignment="Center" TextWrapping="Wrap" Margin="24" Foreground="{DynamicResource TextBrushDarker}"
-               FontSize="{DynamicResource FontSizeLarge}">
-        <TextBlock.Style>
-            <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
+    <Control Focusable="False" IsTabStop="False" Template="{DynamicResource LocalOverworldEmptyTemplate}"
+             HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Control.Style>
+            <Style TargetType="Control">
                 <Setter Property="Visibility" Value="Collapsed" />
                 <Style.Triggers>
                     <Trigger Property="DataContext" Value="{x:Null}">
                         <Setter Property="Visibility" Value="Visible" />
-                    <Trigger.EnterActions>
-                        <BeginStoryboard x:Name="EmptyPulse">
-                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.55" Duration="0:0:2.8">
-                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </Trigger.EnterActions>
-                    <Trigger.ExitActions>
-                        <RemoveStoryboard BeginStoryboardName="EmptyPulse" />
-                    </Trigger.ExitActions>
                     </Trigger>
                 </Style.Triggers>
             </Style>
-        </TextBlock.Style>
-    </TextBlock>
+        </Control.Style>
+    </Control>
 </Grid>`;
   return wrap('DetailsViewGameOverview', `    The game page of the Details view, laid out like the title screen: the game's art as a wide banner (the
     panorama), darkened toward the title and at the sides; the title in the pixel font, large and white with the game's
@@ -410,33 +397,21 @@ ${columns}`;
             </Style.Triggers>
         </Style>
     </Border.Style>
-    <Grid>
+    <Grid ClipToBounds="True">
+        <Control Focusable="False" IsTabStop="False" Template="{DynamicResource LocalOverworldEmptyTemplate}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Control.Style>
+                <Style TargetType="Control">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <Trigger Property="DataContext" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Control.Style>
+        </Control>
         <DockPanel>
-            <TextBlock Text="{DynamicResource LOCErrorNoGameSelected}" Margin="0,20,0,0" DockPanel.Dock="Top"
-                       HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <Trigger Property="DataContext" Value="{x:Null}">
-                                <Setter Property="Visibility" Value="Visible" />
-                            <Trigger.EnterActions>
-                                <BeginStoryboard x:Name="EmptyPulse">
-                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.55" Duration="0:0:2.8">
-                                            <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
-                                        </DoubleAnimation>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <RemoveStoryboard BeginStoryboardName="EmptyPulse" />
-                            </Trigger.ExitActions>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
             <ScrollViewer CanContentScroll="False" DockPanel.Dock="Top" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                           x:Name="PART_ScrollViewHost">
                 <ScrollViewer.Style>

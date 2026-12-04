@@ -102,11 +102,11 @@ const actions = (margin) => `<StackPanel Orientation="Horizontal" Margin="${marg
         <Button x:Name="PART_ButtonContextAction" Tag="ContextAction" Style="{DynamicResource PlayButton}" />
         <Control Style="{DynamicResource RunningActionIndicator}" />
     </Grid>
-    <Button x:Name="PART_ButtonMoreActions" Width="44" Height="44" Padding="0" Margin="12,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
+    <Button x:Name="PART_ButtonMoreActions" Style="{DynamicResource LocalStormriftActionButton}" Width="64" Height="48" Padding="0" Margin="10,0,0,0" ToolTip="{DynamicResource LOCMoreAction}">
         <ContentControl Content="{DynamicResource IconOptions}" ContentTemplate="{DynamicResource IconTemplate}"
                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
     </Button>
-    <Button x:Name="PART_ButtonEditGame" Width="44" Height="44" Padding="0" Margin="8,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
+    <Button x:Name="PART_ButtonEditGame" Style="{DynamicResource LocalStormriftActionButton}" Width="64" Height="48" Padding="0" Margin="10,0,0,0" ToolTip="{DynamicResource LOCEditGame}">
         <ContentControl Content="{DynamicResource IconEdit}" ContentTemplate="{DynamicResource IconTemplate}"
                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
     </Button>
@@ -131,37 +131,7 @@ ${indent(header('LOCNotesLabel'), 8)}
     </StackPanel>
 </StackPanel>`;
 
-const whenEmpty = (type, name, story) => `<${type}.Style>
-    <Style TargetType="${type}">
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Game, FallbackValue={x:Null}}" Value="{x:Null}">
-                <DataTrigger.EnterActions>
-                    <BeginStoryboard x:Name="${name}">
-${indent(story, 24)}
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <RemoveStoryboard BeginStoryboardName="${name}" />
-                </DataTrigger.ExitActions>
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
-</${type}.Style>`;
-
-const ping = (name, delay) => whenEmpty('Polygon', name, `<Storyboard RepeatBehavior="Forever" BeginTime="0:0:${delay}">
-    <DoubleAnimation Storyboard.TargetProperty="Width" From="64" To="280" Duration="0:0:3.4"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
-    <DoubleAnimation Storyboard.TargetProperty="Height" From="64" To="280" Duration="0:0:3.4"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
-    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
-        <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
-        <LinearDoubleKeyFrame KeyTime="0:0:0.4" Value="0.5" />
-        <LinearDoubleKeyFrame KeyTime="0:0:3.4" Value="0" />
-    </DoubleAnimationUsingKeyFrames>
-</Storyboard>`);
-
-const pingHex = (name, delay) => `<Polygon Points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" Stretch="Fill" Width="64" Height="64" Fill="Transparent" Stroke="{DynamicResource PrimaryButtonGlowBrush}" StrokeThickness="1.2" Opacity="0">
-${indent(ping(name, delay), 4)}
-</Polygon>`;
-
+// The art lives in src/Common.xaml (LocalStormriftEmptyTemplate).
 const emptyState = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeight, ElementName=PART_ScrollViewHost}">
     <Grid.Style>
         <Style TargetType="Grid">
@@ -173,40 +143,8 @@ const emptyState = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeigh
             </Style.Triggers>
         </Style>
     </Grid.Style>
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,36">
-        <Grid Width="290" Height="290" HorizontalAlignment="Center" IsHitTestVisible="False" ClipToBounds="True">
-            <Rectangle Fill="{DynamicResource TitleSuffixBrush}" Opacity="0.34">
-                <Rectangle.OpacityMask>
-                    <ImageBrush ImageSource="{ThemeFile 'Images/fx/vortex.png'}" Stretch="Uniform" />
-                </Rectangle.OpacityMask>
-            </Rectangle>
-${indent(pingHex('PortalA', 0), 12)}
-${indent(pingHex('PortalB', 1.13), 12)}
-${indent(pingHex('PortalC', 2.26), 12)}
-            <Viewbox Width="88" Height="88">
-                <Canvas Width="24" Height="24">
-                    <Path Data="{DynamicResource IconMainMenu}" Fill="{DynamicResource TextShadowBrush}" Opacity="0.55">
-                        <Path.RenderTransform>
-                            <TranslateTransform X="0.35" Y="0.45" />
-                        </Path.RenderTransform>
-                    </Path>
-                    <Path Data="{DynamicResource IconMainMenu}" Fill="{DynamicResource FrameHoverBrush}" />
-                </Canvas>
-            </Viewbox>
-        </Grid>
-        <TextBlock Style="{DynamicResource HeadingTextBlock}" HorizontalAlignment="Center" Margin="0,2,0,0">
-            <ContentPresenter Content="{DynamicResource LOCErrorNoGameSelected}">
-                <ContentPresenter.Resources>
-                    <DataTemplate DataType="{x:Type sys:String}">
-                        <AccessText Text="{Binding Converter={StaticResource StringToUpperCaseConverter}}" />
-                    </DataTemplate>
-                </ContentPresenter.Resources>
-            </ContentPresenter>
-        </TextBlock>
-        <Grid Width="260" Height="16" Margin="0,6,0,0" HorizontalAlignment="Center">
-            <Control Template="{DynamicResource GlowLineTemplate}" Foreground="{DynamicResource TopPanelRuleStartBrush}" BorderBrush="{DynamicResource TopPanelRuleEndBrush}" Focusable="False" />
-        </Grid>
-    </StackPanel>
+    <Control Focusable="False" IsTabStop="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,36"
+             Template="{DynamicResource LocalStormriftEmptyTemplate}" />
 </Grid>`;
 
 const hideWhenEmpty = hideWhenNoGame('StackPanel');
@@ -218,8 +156,8 @@ const ns = `xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 const details = `<!--
     Stormrift: game page, details view. Generated by art/gen-overviews.mjs; edit the generator, not this file.
     Skeleton: banner (GameBannerHeight 320, darkened by GameBannerDarken/GameBannerTintBrush, faded to PageRoot),
-    spacer x * 190 / 320 (20 floor), uppercase Sora title with Play (196x48) + More/Edit (44x44), then Steam
-    screenshots + description + notes left and 300px metadata card right. Empty state: Nexus portal rings + mark.
+    spacer x * 190 / 320 (20 floor), uppercase Sora title with Play (196x48) + More/Edit (48x48), then Steam
+    screenshots + description + notes left and 300px metadata card right. Empty state: LocalStormriftEmptyTemplate (respawn egg).
     Structure: Playnite Default 10.60.
 -->
 <ResourceDictionary ${ns}>

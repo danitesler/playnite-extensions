@@ -406,7 +406,7 @@ function Get-ThemeModifierExpectedEntries {
     foreach ($entry in $candidates) {
         if ($entry.group -notin $Catalog.Groups) { continue }
         if (-not $DefinedKeys.Contains($entry.key)) { continue }
-        if ($entry.type -notin @("Brush", "Double", "Boolean", "HorizontalAlignment")) { continue }
+        if ($entry.type -notin @("Brush", "Double", "Int32", "Boolean", "HorizontalAlignment")) { continue }
 
         $desc = $entry.description
         if ($entry.type -eq "Brush") {
@@ -486,7 +486,7 @@ function Write-ThemeModifierManifest {
         if ($groupEntries.Count -eq 0) { continue }
         if ($useHeadings) { $lines.Add("  - " + (& $quote $group)) | Out-Null }
         foreach ($entry in $groupEntries) {
-            $name = if ($entry.type -eq "Double") { "$($entry.key)($($entry.themeModifier))" } else { $entry.key }
+            $name = if ($entry.type -in @("Double", "Int32")) { "$($entry.key)($($entry.themeModifier))" } else { $entry.key }
             $label = if ($useHeadings) { $entry.description } else { "$group — $($entry.description)" }
             $lines.Add("  - " + (& $quote $name) + ": " + (& $quote $label)) | Out-Null
         }
@@ -993,7 +993,7 @@ function Test-ThemeModifierManifest {
     $expected = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
     if (-not $isCustom) {
         foreach ($entry in @(Get-ThemeModifierExpectedEntries -Directory $Directory -Catalog $Catalog -DefinedKeys $DefinedKeys)) {
-            $name = if ($entry.type -eq "Double") { "$($entry.key)($($entry.themeModifier))" } else { $entry.key }
+            $name = if ($entry.type -in @("Double", "Int32")) { "$($entry.key)($($entry.themeModifier))" } else { $entry.key }
             $null = $expected.Add($name)
         }
     }
@@ -1022,6 +1022,61 @@ function Test-ThemeModifierManifest {
         foreach ($name in $expected) { "thememodifier.yaml is missing opted-in resource '$name'." }
     }
     if ($rows -gt 105) { "thememodifier.yaml needs $rows rows, but ThemeModifier 3.0.2 supports 105." }
+}
+
+function Test-ThemeSurfaceContrast {
+    <#
+        Plugins and Playnite dialogs (such as Playnite Achievements modals) paint their surfaces with
+        WindowBackgourndBrush or PopupBackgroundBrush and their text with TextBrush. Both surfaces must hold
+        at least 4.5:1 WCAG AA contrast against TextBrush so modal pages never render light-on-light or dark-on-dark.
+    #>
+    param(
+        [Parameter(Mandatory = $true)] [string]$Directory
+    )
+
+    $errors = New-Object System.Collections.Generic.List[string]
+    $brushes = Get-ThemeBrushArgbMap -Directory $Directory
+    if (-not $brushes.ContainsKey("TextBrush")) { return @() }
+
+    $luminance = {
+        param($c)
+        $vals = @($c.R, $c.G, $c.B) | ForEach-Object {
+            $v = $_ / 255.0
+            if ($v -le 0.03928) { $v / 12.92 } else { [Math]::Pow(($v + 0.055) / 1.055, 2.4) }
+        }
+        return 0.2126 * $vals[0] + 0.7152 * $vals[1] + 0.0722 * $vals[2]
+    }
+    $fmtHex = {
+        param($c)
+        "#{0:X2}{1:X2}{2:X2}" -f $c.R, $c.G, $c.B
+    }
+
+    $text = $brushes["TextBrush"]
+    if (-not $text) { return @() }
+    $win = if ($brushes.ContainsKey("WindowBackgourndBrush")) { $brushes["WindowBackgourndBrush"] } else { $null }
+
+    foreach ($surfaceKey in @("WindowBackgourndBrush", "PopupBackgroundBrush")) {
+        if (-not $brushes.ContainsKey($surfaceKey)) { continue }
+        $surf = $brushes[$surfaceKey]
+        if (-not $surf) { continue }
+        if ($surf.A -lt 255 -and $win) {
+            $a = $surf.A / 255.0
+            $surf = @{
+                A = 255
+                R = [int][Math]::Round($surf.R * $a + $win.R * (1.0 - $a))
+                G = [int][Math]::Round($surf.G * $a + $win.G * (1.0 - $a))
+                B = [int][Math]::Round($surf.B * $a + $win.B * (1.0 - $a))
+            }
+        }
+        $l1 = & $luminance $text
+        $l2 = & $luminance $surf
+        $ratio = ([Math]::Max($l1, $l2) + 0.05) / ([Math]::Min($l1, $l2) + 0.05)
+        if ($ratio -lt 4.5) {
+            $errors.Add("Constants.xaml: TextBrush ($(& $fmtHex $text)) on $surfaceKey ($(& $fmtHex $surf)) has contrast ratio $([Math]::Round($ratio, 2)):1 (< 4.5:1). Align $surfaceKey with the main page background tone so plugin modals (e.g. Playnite Achievements) remain readable.") | Out-Null
+        }
+    }
+
+    return @($errors)
 }
 
 function Test-ThemeColorCoverage {
@@ -1139,6 +1194,8 @@ function Test-ThemeBuild {
             $allOverlayKeys.Add($key) | Out-Null
             if ($node.LocalName -eq "Color") { $colorKeys.Add($key) | Out-Null }
             if ($playniteKeys.Contains($key)) { continue }
+            # ThemeExtras reads its star brushes by these names; the overview defines them on the plugin's host.
+            if ($key -cmatch '^Extras_(Filled|Empty)StarBrush$') { continue }
             # Theme-local decorative templates, geometries, and styles stay out of theme-keys.json.
             if ($key -cmatch '^Local[A-Z0-9]' -and $node.LocalName -ne "Color") { continue }
 
@@ -1196,6 +1253,7 @@ function Test-ThemeBuild {
 
     $errors.AddRange([string[]]@(Test-ThemeModifierManifest -Directory $Directory -Catalog $catalog -DefinedKeys $allOverlayKeys))
     $errors.AddRange([string[]]@(Test-ThemeColorCoverage -Directory $Directory -Catalog $catalog))
+    $errors.AddRange([string[]]@(Test-ThemeSurfaceContrast -Directory $Directory))
 
     return @($errors | Select-Object -Unique)
 }
@@ -1278,7 +1336,7 @@ function Get-PlayniteProcess {
     $processes = @(Get-Process -Name $names -ErrorAction SilentlyContinue)
     if ($InstallPath) {
         $root = [IO.Path]::GetFullPath($InstallPath).TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
-        $processes = @($processes | Where-Object { $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) })
+        $processes = @($processes | Where-Object { $p = $_.Path; $p -and $p.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) })
     }
     return $processes
 }

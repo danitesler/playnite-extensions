@@ -1,4 +1,4 @@
-# Run with pwsh -STA -File tests/wpf/GridOverviewLayoutRegressionTests.ps1.
+﻿# Run with pwsh -STA -File tests/wpf/GridOverviewLayoutRegressionTests.ps1.
 param([string]$PlaynitePath = (Join-Path $env:LOCALAPPDATA 'Playnite'), [string[]]$Keys = @())
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore
@@ -120,22 +120,44 @@ foreach ($theme in $themes) {
     $spacer = $xml.SelectSingleNode('//*[@*[local-name()="Name"]="GridBannerSpacer"]')
     if ($theme.key -ne 'materia') {
         if (-not $spacer) { throw "$($theme.key): missing banner spacer" }
-        $test = Parse-TestControl ('<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" />' + $spacer.OuterXml)
-        $hero = $test.FindName('HeroArt')
-        $gap = $test.FindName('GridBannerSpacer')
         $floor = [double]$spacer.MinHeight
         if ($floor -le 0 -or ($theme.key -eq 'ace' -and $floor -ne 20)) { throw "$($theme.key): invalid top gutter floor" }
-        $heightBinding = $spacer.SelectSingleNode('.//*[local-name()="Setter"][@Property="Height" and contains(@Value,"ConverterParameter")]').Value
-        $expression = [regex]::Match($heightBinding, "ConverterParameter='([^']+)'").Groups[1].Value
+        $heightSetter = $spacer.SelectSingleNode('.//*[local-name()="Setter"][@Property="Height" and contains(@Value,"ConverterParameter")]')
+        $heightMulti = if (-not $heightSetter) { $spacer.SelectSingleNode('.//*[local-name()="Setter"][@Property="Height"]//*[local-name()="MultiBinding"]') } else { $null }
         $math = [HexInnovation.MathConverter]::new()
-        foreach ($height in 0, 5, 10, 20, 0, 320, 600) {
-            $test.Resources['GameBannerHeight'] = [double]$height
-            Settle-Layout $test 800
-            $expected = [math]::Max($floor, $math.Convert([double]$height, [double], $expression, [Globalization.CultureInfo]::InvariantCulture))
-            if ([math]::Abs($gap.ActualHeight - $expected) -gt 0.1) {
-                throw "$($theme.key): top gutter collapsed at banner=$height (actual=$($gap.ActualHeight), floor=$floor)"
+        if ($heightMulti) {
+            $expression = $heightMulti.GetAttribute('ConverterParameter')
+            $test = Parse-TestControl ('<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" /><Border Name="TitleBand" Height="96" VerticalAlignment="Top" />' + $spacer.OuterXml)
+            $hero = $test.FindName('HeroArt')
+            $band = $test.FindName('TitleBand')
+            $gap = $test.FindName('GridBannerSpacer')
+            $multiMath = [Windows.Data.IMultiValueConverter]$math
+            foreach ($bandH in 96.0, 168.0) {
+                $band.Height = $bandH
+                foreach ($height in 0, 5, 10, 20, 0, 320, 600) {
+                    $test.Resources['GameBannerHeight'] = [double]$height
+                    Settle-Layout $test 800
+                    $expected = if ($height -eq 0) { $floor } else { [math]::Max($floor, $multiMath.Convert([object[]]@([double]$height, [double]$bandH), [double], $expression, [Globalization.CultureInfo]::InvariantCulture)) }
+                    if ([math]::Abs($gap.ActualHeight - $expected) -gt 0.1) {
+                        throw "$($theme.key): top gutter collapsed at banner=$height band=$bandH (actual=$($gap.ActualHeight), expected=$expected)"
+                    }
+                    $gutterChecks++
+                }
             }
-            $gutterChecks++
+        } else {
+            $test = Parse-TestControl ('<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" />' + $spacer.OuterXml)
+            $hero = $test.FindName('HeroArt')
+            $gap = $test.FindName('GridBannerSpacer')
+            $expression = [regex]::Match($heightSetter.Value, "ConverterParameter='([^']+)'").Groups[1].Value
+            foreach ($height in 0, 5, 10, 20, 0, 320, 600) {
+                $test.Resources['GameBannerHeight'] = [double]$height
+                Settle-Layout $test 800
+                $expected = [math]::Max($floor, $math.Convert([double]$height, [double], $expression, [Globalization.CultureInfo]::InvariantCulture))
+                if ([math]::Abs($gap.ActualHeight - $expected) -gt 0.1) {
+                    throw "$($theme.key): top gutter collapsed at banner=$height (actual=$($gap.ActualHeight), floor=$floor)"
+                }
+                $gutterChecks++
+            }
         }
         $hero.Visibility = 'Collapsed'
         Settle-Layout $test 800

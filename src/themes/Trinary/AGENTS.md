@@ -42,6 +42,10 @@ Buttons 18,5 (32px); inputs 13,5,10,5 (the 13px left clears the green power tick
 
 White-alpha masks at 2px per DIP, filled with theme brushes in XAML (`OpacityMask` + `ImageBrush`) and in the previews (`-webkit-mask`): `plate-grime-dark` / `-lit` and `plate-seams` / `-lit` (Terran plates: grime, scratches, panel cut lines, bolts; `LocalMetalTemplate`, `LocalMetalQuietTemplate`), `grille-*` (vents), `metal-grain`, `enamel-cloud` / `-scan` / `-grooves` / `-grooves-lit` (Protoss enamel), `tendril-*` / `tendril-h-*` (Zerg tube bundle), `creep-*` (empty page ring), `flesh-veins` / `flesh-wet` (spare flesh skin). Screens add 1-in-3 CRT lines and a vignette in XAML (`LocalScreenTemplate`, `LocalLibraryScreenTemplate`).
 
+## Zerg tabs and tab pages
+
+`art/zerg-tabs.mjs` post-processes both overviews: one Zerg screen behind the whole main column (tabs, then a tendril, then the page), tab pages and the media switch in the `LocalZerg*` styles of `Common.xaml`, 20px side inset on every page. Re-run it after anything regenerates the overviews (it skips files that already carry `ZERG-PAGE`). `art/gen-overviews.mjs` currently fails in `applyActionButtonsPosition` (`Missing DetailsHeroHeaderStack`).
+
 ## Shell
 
 | File | What it draws |
@@ -54,7 +58,7 @@ White-alpha masks at 2px per DIP, filled with theme brushes in XAML (`OpacityMas
 
 ## Game page
 
-`art/gen-overviews.mjs` writes both overviews (then `scripts/game-page-breakpoints.mjs`). Purely Zerg. The page is a living flesh deck (`LocalFleshDeckTemplate`: mottle, sinew ridges with lit edges, veins, wet highlights). The banner sits on a black base, solid to the header, then fades over its last 20% into the deck under a black scrim. Title: Michroma 22px (grid 18px) unit white over a hard black drop, the icon in a Zerg socket (`LocalZergSocketTemplate`). Play is a Zerg socket on a flesh plate (`PlayButton.xaml`); More and Edit are 40x40 Zerg sockets (`LocalGameActionSocket`). A thorned tendril ridge (`LocalZergRidgeTemplate`) runs edge to edge under the header. Screenshots, description and notes sit in a Zerg screen (`LocalZergScreenTemplate`: black in a flesh rim, a thin tendril over its top edge) with fleshy heading plates (`LocalZergLabelPlate`); the metadata is another Zerg screen with tendril breaks (`LocalZergBreakTemplate`), pale-flesh captions, play time and install size in resource green, and larva-egg score readouts. Empty page: a breathing ring of Zerg tendrils around the slowly turning mark, the caption as a pale-yellow Michroma label over a tendril break. Grid side panel close: a 28x28 Zerg socket, blood red on hover. Pane position: `GameDetailsPanePosition` Right / Left / Center / Stretch.
+`art/gen-overviews.mjs` writes both overviews (then `scripts/game-page-breakpoints.mjs`). Purely Zerg. The page is a living flesh deck (`LocalFleshDeckTemplate`: mottle, sinew ridges with lit edges, veins, wet highlights). The banner sits on a black base, solid to the header, then fades over its last 20% into the deck under a black scrim. Title: Michroma 22px (grid 18px) unit white over a hard black drop, the icon in a Zerg socket (`LocalZergSocketTemplate`). Play is a Zerg socket on a flesh plate (`PlayButton.xaml`); More and Edit are 40x40 Zerg sockets (`LocalGameActionSocket`). Screenshots, description and notes sit in a Zerg screen (`LocalZergScreenTemplate`: black in a flesh rim, a thin tendril over its top edge) with fleshy heading plates (`LocalZergLabelPlate`); the metadata is another Zerg screen with tendril breaks (`LocalZergBreakTemplate`), pale-flesh captions, play time and install size in resource green, and larva-egg score readouts. Empty page: a breathing ring of Zerg tendrils around the slowly turning mark, the caption as a pale-yellow Michroma label over a tendril break. Grid side panel close: a 28x28 Zerg socket, blood red on hover. Pane position: `GameDetailsPanePosition` Right / Left / Center / Stretch.
 
 ## Components
 

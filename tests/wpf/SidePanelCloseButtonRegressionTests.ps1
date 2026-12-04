@@ -65,6 +65,7 @@ foreach ($theme in $themes) {
     # {Settings ...} only resolves inside Playnite; bind the same flag to the test DataContext instead.
     $markup = $markup.Replace('{Settings ShowBackgroundImageOnWindow}', '{Binding ShowBg, FallbackValue=False}')
     $control = [Windows.Markup.XamlReader]::Parse($markup)
+    $control.Resources['PopupBackgroundBrush'] = [Windows.Media.Brushes]::Transparent
     $surface = [Windows.Interop.HwndSource]::new([Windows.Interop.HwndSourceParameters]::new('Close button test', 800, 300))
     $surface.RootVisual = $control
     $cornerButton = $control.FindName('SidePanelCloseButton')

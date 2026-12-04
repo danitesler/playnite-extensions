@@ -1,4 +1,4 @@
-# Run with pwsh -STA -File tests/wpf/PluginIntegrationRegressionTests.ps1 [-Keys baylight] [-PlaynitePath ...]
+﻿# Run with pwsh -STA -File tests/wpf/PluginIntegrationRegressionTests.ps1 [-Keys baylight] [-PlaynitePath ...]
 # Exercises real WPF layout and MathConverter bindings for the theme plugin integration standard:
 # 1. Media showcase height parity (SteamScreenshots pane MinHeight == Trailer video height + TrailerControls height across widths, <= 640px stage)
 # 2. Trailer transport controls: 6 clickable 40x40 buttons with ToolTips + 110px volume Slider
@@ -217,12 +217,67 @@ foreach ($theme in $themes) {
             $dhEl.Resources['ShowDuplicateHiderIcons'] = $false
             Assert-Visibility $dhEl Collapsed "$($theme.key)/$view ShowDuplicateHiderIcons=False"
 
-            # 6. Scroll-edge arrow hiding math (x <= 1 and x >= y - 1)
-            if (-not [bool](Eval-Math @(0.0) 'x <= 1')) { throw "$view left scroll arrow did not hide at offset 0" }
-            if ([bool](Eval-Math @(25.0) 'x <= 1')) { throw "$view left scroll arrow hid at offset 25" }
-            if (-not [bool](Eval-Math @(0.0, 0.0) 'x >= y - 1')) { throw "$view right scroll arrow did not hide when non-scrollable" }
-            if ([bool](Eval-Math @(50.0, 300.0) 'x >= y - 1')) { throw "$view right scroll arrow hid at mid-scroll" }
-            if (-not [bool](Eval-Math @(300.0, 300.0) 'x >= y - 1')) { throw "$view right scroll arrow did not hide at right edge" }
+            # 6. Under-carousel Related < / > buttons (Info shelf + Related category rows):
+            #    Collapsed when content fits (ScrollableWidth <= 1), Visible when overflowing,
+            #    and Prev/Next disabled (IsEnabled=False) at left/right scroll edges (no tall 110px side buttons).
+            if ($xml.SelectSingleNode('//*[local-name()="Button" and @Height="110" and (contains(@Command,"PageLeftCommand") or contains(@Command,"PageRightCommand"))]')) {
+                throw "$view still contains legacy tall Height='110' side-overlay Related scroll arrows"
+            }
+            foreach ($navSpec in @(
+                @{ Nav = "${prefix}RelatedNav";    Prev = "${prefix}RelatedPrev";    Next = "${prefix}RelatedNext";    Scroll = "${prefix}RelatedScroll";    ActiveVis = 'Collapsed'; InactiveVis = 'Visible' },
+                @{ Nav = "${prefix}RelNav_Series"; Prev = "${prefix}RelPrev_Series"; Next = "${prefix}RelNext_Series"; Scroll = "${prefix}RelScroll_Series"; ActiveVis = 'Visible';   InactiveVis = 'Collapsed' }
+            )) {
+                $navNode = $xml.SelectSingleNode("//*[@*[local-name()='Name']='$($navSpec.Nav)']")
+                if (-not $navNode) { throw "$view missing $($navSpec.Nav) under-carousel button row" }
+                $navXml = (($navNode.OuterXml -replace 'xmlns="[^"]*"', '') -replace '\{StaticResource MathConverter\}', '{StaticResource TestMath}') -replace 'BasedOn="\{StaticResource \{x:Type Button\}\}"', ''
+                $relTestXaml = '<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:math="clr-namespace:HexInnovation;assembly=' + $mathAsm.GetName().Name + '">' +
+                    '<StackPanel.Resources><math:MathConverter x:Key="TestMath" /></StackPanel.Resources>' +
+                    "<FrameworkElement x:Name=`"${prefix}PanelRelatedActive`" Visibility=`"$($navSpec.ActiveVis)`" />" +
+                    "<ScrollViewer x:Name=`"$($navSpec.Scroll)`" Width=`"600`" Height=`"120`" HorizontalScrollBarVisibility=`"Hidden`" VerticalScrollBarVisibility=`"Disabled`"><Border x:Name=`"RelContent`" Width=`"400`" Height=`"100`" /></ScrollViewer>" +
+                    $navXml + '</StackPanel>'
+                $relHost = [Windows.Markup.XamlReader]::Parse($relTestXaml)
+                $relActive = $relHost.FindName("${prefix}PanelRelatedActive")
+                $relSc = $relHost.FindName($navSpec.Scroll)
+                $relContent = $relHost.FindName('RelContent')
+                $relNav = $relHost.FindName($navSpec.Nav)
+                $relPrev = $relHost.FindName($navSpec.Prev)
+                $relNext = $relHost.FindName($navSpec.Next)
+                if (-not $relPrev -or -not $relNext) { throw "$view missing $($navSpec.Prev) or $($navSpec.Next)" }
+                if ($relPrev.Height -gt 32 -or $relNext.Height -gt 32) { throw "$view $($navSpec.Nav) buttons must be compact (<=32px tall)" }
+
+                # 6a. Fits horizontally (ScrollableWidth = 0) -> button row Collapsed
+                $relHost.Measure([Windows.Size]::new(600, 300)); $relHost.Arrange([Windows.Rect]::new(0, 0, 600, 300)); $relHost.UpdateLayout()
+                [Windows.Input.CommandManager]::InvalidateRequerySuggested()
+                $relHost.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Background)
+                Assert-Visibility $relNav Collapsed "$($theme.key)/$view $($navSpec.Nav) hidden when content fits"
+
+                # 6b. Overflows horizontally (1200 > 600), offset 0 -> Visible, Prev disabled, Next enabled
+                $relContent.Width = 1200
+                $relHost.Measure([Windows.Size]::new(600, 300)); $relHost.Arrange([Windows.Rect]::new(0, 0, 600, 300)); $relHost.UpdateLayout()
+                [Windows.Input.CommandManager]::InvalidateRequerySuggested()
+                $relHost.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Background)
+                Assert-Visibility $relNav Visible "$($theme.key)/$view $($navSpec.Nav) visible when content overflows"
+                if ($relPrev.IsEnabled) { throw "$view $($navSpec.Prev) must be disabled at left edge (offset=0)" }
+                if (-not $relNext.IsEnabled) { throw "$view $($navSpec.Next) must be enabled at left edge (offset=0)" }
+
+                # 6c. Mid-scroll (offset 200) -> both enabled
+                $relSc.ScrollToHorizontalOffset(200)
+                $relHost.UpdateLayout()
+                $relHost.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Background)
+                if (-not $relPrev.IsEnabled -or -not $relNext.IsEnabled) { throw "$view $($navSpec.Nav) both buttons must be enabled mid-scroll" }
+
+                # 6d. Right edge (offset = ScrollableWidth) -> Prev enabled, Next disabled
+                $relSc.ScrollToHorizontalOffset($relSc.ScrollableWidth)
+                $relHost.UpdateLayout()
+                $relHost.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Background)
+                if (-not $relPrev.IsEnabled) { throw "$view $($navSpec.Prev) must be enabled at right edge" }
+                if ($relNext.IsEnabled) { throw "$view $($navSpec.Next) must be disabled at right edge" }
+
+                # 6e. Inactive tab state -> button row Collapsed even when overflowing
+                $relActive.Visibility = $navSpec.InactiveVis
+                $relHost.UpdateLayout()
+                Assert-Visibility $relNav Collapsed "$($theme.key)/$view $($navSpec.Nav) hidden on inactive tab"
+            }
 
             # 7. Sidebar AchievementsPanel: real WPF visibility gate + inline parity with GameActivityPanel
             $metaCol = $xml.SelectSingleNode("//*[@*[local-name()='Name']='${prefix}MetadataColumn']")

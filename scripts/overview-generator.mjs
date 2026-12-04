@@ -3,7 +3,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyGamePageBreakpoints } from './game-page-breakpoints.mjs';
+import { applyActionButtonsPosition } from './game-action-buttons-position.mjs';
 import { injectPluginIntegrations } from './lib/theme-plugins.mjs';
+import { pinPageBackdrop } from './pin-page-backdrop.mjs';
+import { applyThemeExtras, linkStyleFor, patchComboBoxFor } from './theme-extras.mjs';
+import { applyToFile as alignMetadata } from './metadata-alignment.mjs';
 
 const STEAM_PLUGIN_ID = 'cb91dfc9-b977-43bf-8e70-55f46e410fab';
 
@@ -166,6 +170,7 @@ ${indent(collapseEmptyTrigger(elemNames), 12)}
 export function metadataField([name, loc, kind, part], layout, {
   wrapper = 'Border',
   margin = '0,7',
+  padding = '',
   minHeight = '',
   sideColumnWidth = '108',
   sideValueWrapper = true,
@@ -198,7 +203,7 @@ export function metadataField([name, loc, kind, part], layout, {
   const capFgAttr = captionForeground ? ` Foreground="{DynamicResource ${captionForeground}}"` : '';
   const capSizeAttr = captionFontSize ? ` FontSize="${resourceOrLiteral(captionFontSize)}"` : '';
   const capTextAttrs = `${capStyleAttr}${capFamilyAttr}${capWeightAttr}${capSizeAttr}${capFgAttr}`;
-  const elemAttrs = `x:Name="PART_Elem${name}"${margin ? ` Margin="${margin}"` : ''}${minHeight ? ` MinHeight="${minHeight}"` : ''}`;
+  const elemAttrs = `x:Name="PART_Elem${name}"${margin ? ` Margin="${margin}"` : ''}${padding ? ` Padding="${padding}"` : ''}${minHeight ? ` MinHeight="${minHeight}"` : ''}`;
 
   if (layout === 'side') {
     const capMarginAttr = sideValueWrapper
@@ -1087,17 +1092,26 @@ export function writeOverviews(outDir, detailsSource, gridSource) {
   const viewsDir = basename(outDir) === 'Views' ? outDir : join(outDir, 'Views');
   const themeSrcDir = basename(outDir) === 'Views' ? dirname(outDir) : outDir;
   mkdirSync(viewsDir, { recursive: true });
-  const responsiveDetails = injectPluginIntegrations(
-    injectGameActivityPanel(applyGamePageBreakpoints(detailsSource, 'Details'), 'Details', themeSrcDir),
-    'Details',
-    themeSrcDir
+  const responsiveDetails = applyActionButtonsPosition(
+    injectPluginIntegrations(
+      injectGameActivityPanel(applyGamePageBreakpoints(detailsSource, 'Details'), 'Details', themeSrcDir),
+      'Details',
+      themeSrcDir
+    ),
+    'Details'
   );
-  const responsiveGrid = injectPluginIntegrations(
-    injectGameActivityPanel(applyGamePageBreakpoints(gridSource, 'Grid'), 'Grid', themeSrcDir),
-    'Grid',
-    themeSrcDir
+  const responsiveGrid = applyActionButtonsPosition(
+    injectPluginIntegrations(
+      injectGameActivityPanel(applyGamePageBreakpoints(gridSource, 'Grid'), 'Grid', themeSrcDir),
+      'Grid',
+      themeSrcDir
+    ),
+    'Grid'
   );
-  writeFileSync(join(viewsDir, 'DetailsViewGameOverview.xaml'), responsiveDetails, 'utf8');
-  writeFileSync(join(viewsDir, 'GridViewGameOverview.xaml'), responsiveGrid, 'utf8');
+  writeFileSync(join(viewsDir, 'DetailsViewGameOverview.xaml'), applyThemeExtras(pinPageBackdrop(responsiveDetails), linkStyleFor(join(viewsDir, 'DetailsViewGameOverview.xaml'))), 'utf8');
+  alignMetadata(join(viewsDir, 'DetailsViewGameOverview.xaml'));
+  writeFileSync(join(viewsDir, 'GridViewGameOverview.xaml'), applyThemeExtras(pinPageBackdrop(responsiveGrid), linkStyleFor(join(viewsDir, 'GridViewGameOverview.xaml'))), 'utf8');
+  patchComboBoxFor(join(viewsDir, 'GridViewGameOverview.xaml'));
+  alignMetadata(join(viewsDir, 'GridViewGameOverview.xaml'));
   console.log('wrote both overviews');
 }

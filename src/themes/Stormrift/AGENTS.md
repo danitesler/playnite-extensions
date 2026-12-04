@@ -62,9 +62,11 @@ Captures, sampled values and rules: [`RESEARCH.md`](RESEARCH.md). Creative brief
 Generated via `art/gen-overviews.mjs` (`node src/themes/Stormrift/art/gen-overviews.mjs src/themes/Stormrift/src`), implementing `applyGamePageBreakpoints`:
 
 - Banner: hero banner at `GameBannerHeight` with a gradient fade into the cosmic page surface and ThemeModifier darken layers (`GameBannerDarken` + `0.5` floor layer); collapses when `ShowBackgroundImageOnWindow` is on.
-- Title & actions: uppercase `Sora` title with drop shadow, double-bezel pointed-hex `Ready` `PlayButton`, plus sculpted bevel square plates for More and Edit.
+- Title & actions: uppercase `Sora` title with drop shadow, double-bezel pointed-hex `Ready` `PlayButton`, plus More and Edit as 64x48 quiet hex siblings of Play, spaced evenly (10px margins; the cradles leave 4px showing) (`LocalStormriftActionButton` in `PlayButton.xaml`: same cradle and bevel on the plain indigo plate, cyan rim only on hover).
 - Body: responsive columns separating description, media/features, links, and metadata; metadata sits in a framed card with uppercase `sr-periwinkle` group labels and crisp white values.
 - Grid side panel: includes 28x28 `SidePanelCloseButton` and pinned `InlineSidePanelCloseButton` sharing the same template when `GameBannerHeight < 120` or window art mode is active.
+
+**Empty page** (`LocalStormriftEmptyTemplate` in `Common.xaml`, `STORMRIFT-EMPTY` block, both views): a spotted respawn egg on a flat hex pad, straight on the page, with the line "No hero picked, so we picked an egg." At rest it rocks every few seconds. Tapping it ("Do not tap the egg.") plays the easter egg once (6.8s): it shakes, cracks, the lid pops, two eyes peek out with "Mrglglgl!", then a death timer counts "Respawning in 3... 2... 1..." and the shell closes. An original prop and noise, no Blizzard characters, names or assets. Keep it to this one gag. See `docs/themes/empty-states.md` -> Easter egg.
 
 ## Components
 

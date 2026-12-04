@@ -118,7 +118,7 @@ ${indent(rows, 8)}
             <Border Padding="14,14,14,12">
                 <StackPanel Width="{DynamicResource ${widthKey}}">
                     <Grid ClipToBounds="True">
-                        <StackPanel Margin="0,-28,0,-7">
+                        <StackPanel Margin="0,-28,0,0">
 ${indent(blocks, 28)}
                         </StackPanel>
                     </Grid>

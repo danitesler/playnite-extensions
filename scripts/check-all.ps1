@@ -98,14 +98,17 @@ if ($onWindows -and $themes.Count -gt 0 -and -not $failed.Contains("build themes
         $PlaynitePath = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath (Join-Path $_ 'MathConverter.dll') -PathType Leaf) } | Select-Object -First 1
     }
     $requiresPlaynite = @(
+        'DetailsMaxWidthRegressionTests.ps1'
         'DetailsViewLayoutRegressionTests.ps1'
         'DialogSizeRegressionTests.ps1'
         'GamePageBreakpointsRegressionTests.ps1'
         'GridDetailsPanelWidthRegressionTests.ps1'
         'GridOverviewLayoutRegressionTests.ps1'
+        'MetadataAlignmentRegressionTests.ps1'
         'PluginIntegrationRegressionTests.ps1'
         'ProgressWindowRegressionTests.ps1'
         'SidePanelCloseButtonRegressionTests.ps1'
+        'StaticBackgroundRegressionTests.ps1'
         'ThemeLoadRegressionTests.ps1'
     )
     $hasConverter = $PlaynitePath -and (Test-Path -LiteralPath (Join-Path $PlaynitePath 'MathConverter.dll') -PathType Leaf)

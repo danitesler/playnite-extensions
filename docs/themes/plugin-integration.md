@@ -20,7 +20,7 @@ Every Desktop theme in this repo follows one plugin integration standard across 
 | Game page hero & header | `Views/DetailsViewGameOverview.xaml`, `Views/GridViewGameOverview.xaml` | `BackgroundChanger_PluginBackgroundImage`, optional `ExtraMetadataLoader_VideoLoaderControlAlternative`, `BackgroundChanger_PluginIconImage`, `ExtraMetadataLoader_LogoLoaderControl` (with mandatory `PART_TextDisplayName` fallback), 3-state `NewsViewer_PlayersInGameViewerControl` pill above icon + title (with muted `"No data"` badge on non-Steam/unavailable games so hero height stays constant), `BackToGame` button, `DuplicateHider_ContentControl` (gated by `ShowDuplicateHiderIcons`, supporting `MoreThanOneCopy` and `ShowSingleIcon`), `HowLongToBeat_PluginProgressBar` |
 | Game page Media showcase | Both overviews (above `PART_ElemDescription` in Info) | `SteamScreenshots_SteamScreenshotsViewControl` (default), `ExtraMetadataLoader_VideoLoaderControl`, `ScreenshotUtilities_ScreenshotViewerControl`, `ScreenshotsVisualizer_PluginListScreenshots` |
 | Game page tab strip | Both overviews + `DefaultControls/TabControl.xaml` | Full-width single-row standard theme `<TabControl x:Name="{prefix}TabControl" Tag="HeaderOnly" HorizontalAlignment="Stretch">` + `<TabItem>`s (**Info**, **Achievements**, **News**, **DLC & Specs**, **Notes**, **Related**); inherits each theme's own `TabControl` / `TabItem` design and hides when only Info is visible |
-| Metadata sidebar / pane | Both overviews | `Achievements` preview (on top, above `GameActivity`), `GameActivity`, `HowLongToBeat`, `DLC & Compatibility` pills, `Languages` (`CheckLocalizations`), then the 6 `Meta*` groups (`LibraryManagement_PluginFeaturesIconList` replaces `PART_ItemsFeatures`) |
+| Metadata sidebar / pane | Both overviews | ThemeExtras status dropdown, rating, favorite, hidden and links inside the `Meta*` rows; `Achievements` preview (on top, above `GameActivity`), `GameActivity`, `HowLongToBeat`, `DLC & Compatibility` pills, `Languages` (`CheckLocalizations`), then the 6 `Meta*` groups (`LibraryManagement_PluginFeaturesIconList` replaces `PART_ItemsFeatures`) |
 
 ---
 
@@ -42,7 +42,7 @@ Every wrapper (card, pill, heading, tab) must obey the **zero-empty-chrome contr
 | **NewsViewer** | `NewsViewer_NewsViewerControl`, `NewsViewer_PlayersInGameViewerControl` | Header pill, Grid tile (hover), News & Reviews tab | Header/Grid: `NewsViewer` installed (`ShowGridPlayerCount` on Grid). Tab: instant on Steam + `ReviewsAvailable` fallback | Full natural height, no inner scrollbar (Finding F17); single-article view only (Finding F8) |
 | **ReviewViewer** | `ReviewViewer_ReviewsControl` | News & Reviews tab | `IsControlVisible == True` | `MaxHeight="480"` |
 | **Play Notes** | `PlayNotes_NotesViewerControl` | Notes tab | Tab visible whenever `PlayNotes_4208657d-4f78-42d2-968f-39f24de275e1` is installed | Simplified toolbar + `MinHeight="180"` editor + empty-state hint |
-| **Game Relations** | `GameRelations_SameSeriesControl`, `GameRelations_SimilarGamesControl`, `GameRelations_SameDeveloperControl`, `GameRelations_SamePublisherControl` | Overview bottom shelf + Related tab (shared host) | Each group checks `HasContent && Content.Visibility == Visible`; Overview shelf hides when all 4 empty; Related tab always visible when installed | Edge-aware `<` / `>` arrows; 2.5 s skeleton + empty state in Related tab |
+| **Game Relations** | `GameRelations_SameSeriesControl`, `GameRelations_SimilarGamesControl`, `GameRelations_SameDeveloperControl`, `GameRelations_SamePublisherControl` | Overview bottom shelf + Related tab (shared host) | Each group checks `HasContent && Content.Visibility == Visible`; Overview shelf hides when all 4 empty; Related tab always visible when installed | Compact `28×26` `<` / `>` button pair under each overflowing carousel (Info + Related), collapsed when content fits, disabled at left/right scroll edges; 2.5 s skeleton + empty state in Related tab |
 | **HowLongToBeat** | `HowLongToBeat_PluginButton`, `HowLongToBeat_PluginProgressBar`, `{PluginSettings Plugin=HowLongToBeat, Path=*}` | Sidebar 3-tier card, action bar progress bar | `HasData == True` (and `EnableIntegrationProgressBar` for bar); 0 h tiers collapse individually | Page only; never on list rows or grid tiles (Finding F1) |
 | **CheckDlc** | `CheckDlc_PluginButton`, `CheckDlc_PluginListDlcOwned`, `CheckDlc_PluginListDlcNotOwned` | Sidebar DLC row, DLC & Specs tab | `HasData == True` (button also checks `EnableIntegrationButton`); owned/not-owned subsections check `HasContent && Visibility && Content.Visibility` | Never leaves empty DLC button on 0-DLC games |
 | **SystemChecker** | `SystemChecker_PluginButton`, `PART_CustomSysCheckerButton`, `{PluginSettings Plugin=SystemChecker, Path=*}` | Sidebar Compatibility pill, DLC & Specs tab | `HasData == True` | Icon + text label (never color alone); detected-hardware table + `Full Comparison` button |
@@ -53,16 +53,62 @@ Every wrapper (card, pill, heading, tab) must obey the **zero-empty-chrome contr
 | **BackToGame** | `{PluginSettings Plugin=BackToGame, Path=IsRunning / ActivateGame}`, `{DynamicResource LOCBackToGame}` | Top bar pill, game page action bar | `IsRunning == True` (`FallbackValue=Collapsed`) | Zero chrome when idle or uninstalled |
 | **UniPlaySong** | Native items inside `PART_PanelMainPluginItems` + `UniPlaySongStateBridge` | Top bar | Plugin settings + active track state | Consolidated to single Now Playing pill when playing, Play button fallback when idle |
 | **GameHoverDetails** (repo plugin) | None (independent extension) | Library tiles | Plugin-managed | Suppresses hover inside game overviews and achievement views (Finding F10) |
+| **ThemeExtras** | `ThemeExtras_SettableCompletionStatus`, `ThemeExtras_UserRating`, `ThemeExtras_SettableFavorite`, `ThemeExtras_SettableHidden`, `ThemeExtras_Links` | Metadata pane | Plugin installed; native rows otherwise | Required in every theme, see [ThemeExtras controls](#themeextras-controls-and-caption-alignment-every-theme) |
 
 ### Unsupported plugins and forbidden patterns
 
 | Item | Reason |
 |------|--------|
-| **ThemeExtras** (`ThemeExtras_Banner`, `ThemeExtras_SettableCompletionStatus`, `ThemeExtras_UserRating`, `ThemeExtras_Links`) | **Removed and forbidden.** `ThemeExtras_Banner` throws an unhandled `NullReferenceException` in `Extras.BannerCache.GetBanner(Game)` during Grid View layout when a theme does not ship a `Banners/` pack (Finding F5). Native Completion Status, User Score, and Links remain the standard. |
+| **`ThemeExtras_Banner` / `ThemeExtras_BannerData`** | **Forbidden.** The plugin's banner cache dereferences a missing default banner and throws an unhandled `NullReferenceException` in `Extras.BannerCache.GetBanner(Game)` (Finding F5). The other ThemeExtras controls do not touch it and are required. |
 | **Plugin controls in `DetailsViewItemTemplate.xaml`** | **Forbidden.** Playnite instantiates every named plugin host once per visible row, causing scrolling and icon-loading stutter even when `Collapsed` (Finding F1). |
 | **Multiple plugin controls in `GridViewItemTemplate.xaml`** | **Forbidden.** Only `NewsViewer_PlayersInGameViewerControl` (hover-only, gated by `ShowGridPlayerCount`) is permitted on grid tiles. Never mount `BackgroundChanger_PluginCoverImage`, `DuplicateHider_SourceSelector`, `PlayniteAchievements_*`, `SuccessStory_*`, `SystemChecker_*`, `HowLongToBeat_*`, or video players on tiles. |
 | **Multi-article NewsViewer feed + "Load More"** | **Not possible in pure theme XAML.** Upstream `NewsViewerControl` stores articles in a private `List<SteamNewsArticle> newsNodes` field and exposes only `CurrentNewsArticle` (Finding F8). |
 | **Inline SystemChecker min/rec hardware comparison table** | **Not exposed by upstream plugin.** Show the detected-hardware table (`DetectedOs`, `DetectedCpu`, `DetectedGpu`, `DetectedRam`, `RecommendedStorage`) plus `PART_CustomSysCheckerButton` ("Full Comparison"). |
+
+---
+
+## ThemeExtras controls and caption alignment (every theme)
+
+### ThemeExtras (`felixkmh_Extras_Plugin`)
+
+Both game pages carry five ThemeExtras hosts, written by `node scripts/theme-extras.mjs <overview.xaml>` (`writeOverviews` calls it). The plugin supplies the data; the theme draws every control with its own styles. Without the plugin the native rows stay and the added rows collapse.
+
+| Host | Where | Drawn as | Native fallback |
+|------|-------|----------|-----------------|
+| `ThemeExtras_SettableCompletionStatus` | Value cell of `PART_ElemCompletionStatus` | The theme's `ComboBox`, starting at the top of its row (`Margin="0,0,0,-4"`) | `PART_ButtonCompletionStatus` |
+| `ThemeExtras_UserRating` | `{prefix}ExtrasUserRating` row after `PART_ElemUserScore` | Clickable stars in the pane's value ink (`Extras_FilledStarBrush` / `Extras_EmptyStarBrush`) with the score beside them | `PART_ElemUserScore` (inside `{prefix}ExtrasNativeScore`, collapsed while the plugin is installed) |
+| `ThemeExtras_SettableFavorite` | `{prefix}ExtrasFavorite` row after `PART_ElemAdded` | The theme's `CheckBox` | none |
+| `ThemeExtras_SettableHidden` | `{prefix}ExtrasHidden` row | The theme's `CheckBox` | none |
+| `ThemeExtras_Links` | Value cell of `PART_ElemLinks` | `PropertyItemButton` links with the site icon | `PART_ItemsLinks` |
+
+Rules:
+- Visibility comes from a `DataTrigger` on `{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}` = `True` (it returns a bool, finding F4).
+- A settable host holds an empty `UserControl`: draw it with an implicit `UserControl` style **template** in `ContentControl.Resources` and bind `{Binding Value, Mode=TwoWay}`.
+- Added rows are clones of the theme's Completion Status row, so they keep its caption, columns and spacing. Their captions are `LOCUserScore`, `LOCGameFavoriteTitle` and `LOCGameHiddenTitle`.
+- The plugin reads `Extras_FilledStarBrush` / `Extras_EmptyStarBrush` by name. Define both on the host as a `DrawingBrush` whose `GeometryDrawing` uses `{DynamicResource <value ink>}`: a theme file may not `StaticResource` another file's brush or read a Color key, and this way ThemeModifier edits reach the stars. The validator allows these two names.
+- The plugin lists an unnamed "no status" option first, which draws as a blank row on top of the dropdown. The status `ComboBox` is tagged `Tag="HideEmptyOption"` and every theme's `ComboBoxItem` style (`DefaultControls/ComboBox.xaml`) collapses an item with an empty `Name` inside such a box. `scripts/theme-extras.mjs` writes both; clearing a status is done in Playnite's edit dialog or right-click menu.
+- The status `ComboBox` is `Focusable="False"`: a focused one changes the status on mouse wheel while the page scrolls.
+- **The dropdown is never cut off.** No negative top margin: the metadata pane clips, and a field pushed above its row loses its top edge. A 32px field is taller than a text line, so the native value and its caption are dropped to meet the dropdown text instead (`CompletionStatusDrop` in `scripts/data/metadata-alignment.json`, calibrated from the measurements). Where the pane's negative margins cut into the first row, add `"top": <px>` to that entry and raise `drop` by the same amount.
+- **Rows stay inside their slot.** A theme that sizes rows from the viewport width insets them with `Padding`, not horizontal `Margin`, or each row is wider than its slot and gets clipped. The `{prefix}MetadataGroups` negative bottom margin must not be larger than the last row's own bottom margin, or the links lose their lower edge.
+- Playnite hides `PART_ElemCompletionStatus` for a game with no status, so that game gets its first status from the right-click menu.
+- Page only: never on list rows or grid tiles.
+- **Never `ThemeExtras_Banner` / `BannerData`** (finding F5).
+- Not used: `CommunityRating` / `CriticRating` (themes draw their own score art), `EditableTags`, `CompletionStatusComboBox` (styled by the plugin, not the theme), `MediaElementControls`.
+
+### Metadata caption alignment
+
+Every caption in the metadata pane sits on the baseline of the first line of its value, and no caption is clipped. WPF cannot align baselines across grid columns, so each theme's offsets are measured in real WPF, stored in `scripts/data/metadata-alignment.json` (caption `VerticalAlignment="Top"` plus `Margin`) and applied by `writeOverviews`. Never center a caption against a value that can wrap.
+
+After changing a metadata font, size or row layout, and for every new theme (repeat until it passes, normally two or three rounds):
+
+```powershell
+pwsh -STA -File tests/wpf/MetadataAlignmentRegressionTests.ps1 -Keys <key> -Report artifacts/alignment.json
+node scripts/metadata-alignment.mjs --calibrate artifacts/alignment.json
+```
+
+Plain-text rows need air: aim for at least 8px between one value line and the next. Where a theme's rows sit tighter, set `"TextRowPadding": { "padding": "0,4" }` on its entry in the same data file. It pads the text, checkbox and status rows only, never chips or score art.
+
+The test (also run by `scripts/check-all.ps1`) checks every row in both views, with and without ThemeExtras, and needs build drops. It also fails any ThemeExtras control that a parent clips on any side, and any native caption or value clipped top or bottom (default pane position only).
 
 ---
 
@@ -233,9 +279,9 @@ Exact top-to-bottom order inside the metadata pane (width `GameDetailsPaneWidth`
   - `PlayNotes_NotesViewerControl` restyled via `ContentControl.Resources`: hides stray `<Separator>` rules, strips unnamed importer `TabControl` chrome, hides `<` / `>` (`&#xE00E;` / `&#xE00F;`) reorder buttons, relabels `&#xEC7A;` as a clean `"Import"` pill (`ToolTip="Import Steam Guide"`), renders Add / Remove / Save / Edit as 32×32 icon buttons with tooltips, gives multi-line `TextBox` (`AcceptsReturn="True"`) `MinHeight="180"`, and shows a muted empty-state hint when `PlayNotes.IsControlVisible == False`.
 - **Related (`gameRelationsShelf` shared host + `{prefix}TabRelated`):**
   - Playnite binds only one instance of each `GameRelations_*` control per template, so one shared host switches layout via `{prefix}PanelRelatedActive`:
-    - **Overview tab:** combined single-row horizontal shelf titled `"Related in Your Library"` with outer `<` / `>` arrows (`28×110`); hidden completely when `{prefix}HasAnyRelated` is `Collapsed`.
-    - **Related tab:** always visible when `GameRelations_a4c15d63-9ab4-4d96-9a0c-8f9b35d43a1f` is installed (zero late pop-in). Stacks each non-empty category (`Same Series`, `Similar Games`, `Same Developer`, `Same Publisher`) on its own full-width row with per-row `<` / `>` arrows, shows a 2.5 s pulsing skeleton while loading, and settles into `"No related games in your library."` if none exist.
-  - **Edge-aware `<` / `>` arrows:** left arrow collapses when `HorizontalOffset <= 1`; right arrow collapses when `HorizontalOffset >= ScrollableWidth - 1` (covering both non-scrollable rows and reaching either end).
+    - **Overview (`Info`) tab:** combined single-row horizontal shelf titled `"Related in Your Library"` at full width with a compact left-aligned `<` / `>` button pair (`{prefix}RelatedNav`: `{prefix}RelatedPrev`, `{prefix}RelatedNext`, `28×26`) directly **underneath** the shelf; hidden completely when `{prefix}HasAnyRelated` is `Collapsed`.
+    - **Related tab:** always visible when `GameRelations_a4c15d63-9ab4-4d96-9a0c-8f9b35d43a1f` is installed (zero late pop-in). Stacks each non-empty category (`Same Series`, `Similar Games`, `Same Developer`, `Same Publisher`) on its own full-width row with a compact left-aligned `<` / `>` button pair (`{prefix}RelNav_*`: `{prefix}RelPrev_*`, `{prefix}RelNext_*`, `28×26`) directly **underneath** each category carousel (never tall side overlays covering the cards), shows a 2.5 s pulsing skeleton while loading, and settles into `"No related games in your library."` if none exist.
+  - **Overflow-gated & edge-disabled `<` / `>` buttons:** each button row stays `Collapsed` (zero vertical height) whenever its carousel fits without horizontal overflow (`ScrollableWidth <= 1`) or belongs to the inactive tab; when `ScrollableWidth > 1`, both `<` and `>` render together underneath the carousel, with `<` disabled (`IsEnabled="False"`) at the left edge (`HorizontalOffset <= 1`) and `>` disabled (`IsEnabled="False"`) at the right edge (`HorizontalOffset >= ScrollableWidth - 1`).
 
 ---
 
@@ -274,7 +320,7 @@ Defaults live in each theme's `src/Constants.template.xaml`; registration lives 
 | **F2** | Theme parse error: `'PluginSettings' is not valid for Setter.Value` | Playnite's `{PluginSettings}` markup extension cannot be placed inside `<Setter Value="..." />` | Stage the value on a collapsed element's `Tag` (or `DataTrigger` binding) and reference `{Binding Tag, ElementName=...}` in the Setter |
 | **F3** | Style `Visibility` setters fail to hide plugin buttons/bars | Plugins bind `Visibility` locally on child controls (or Playnite binds it on `TopPanelItem`), which beats Style setters and triggers | Collapse visually with `LayoutTransform` `ScaleTransform(0.001, 0.001)` + `Opacity="0"` + `IsHitTestVisible="False"`, or zero width/margin/padding on `TopPanelItem` |
 | **F4** | `{PluginStatus}` triggers never match | `{PluginStatus ... Status=Installed}` evaluates to boolean `True`/`False`, not `Visibility` (`Visible`/`Collapsed`) | Always compare `{PluginStatus}` against `Value="True"` / `Value="False"` |
-| **F5** | Grid view black screen / unrecoverable crash | `ThemeExtras_Banner` throws `NullReferenceException` in `Extras.BannerCache.GetBanner(Game)` when a theme has no `Banners/` pack | Never host `ThemeExtras_*` controls |
+| **F5** | Grid view black screen / unrecoverable crash | `ThemeExtras_Banner` throws `NullReferenceException` in `Extras.BannerCache.GetBanner(Game)` when a theme has no `Banners/` pack | Never host `ThemeExtras_Banner` / `BannerData`; the other ThemeExtras controls are required |
 | **F6** | Trailer seek bar jumps on click or clips on narrow windows | Extra Metadata Loader calculates seek position as `mouseX / slider.ActualWidth`, clips its slider column at 400 px, and WPF centers oversized stretched grids | Stretch outer `Grid` (`MinWidth="300"`, `Width="600"`) `ScaleX="6"` left-aligned; scale `SliderGrid` back `1/6` left-aligned with `Width = UserControl.ActualWidth - 40`; keep `Slider` unscaled |
 | **F7** | Blank grey covers on all unselected Grid tiles | `BackgroundChanger`'s `HasDataCover` / `HasDataIcon` tracks only the selected game globally, so hiding `PART_ImageCover` blanks every other tile | Keep native `PART_ImageCover` and `PART_ImageIcon` always visible; overlay `BackgroundChanger` only on the game page |
 | **F8** | Cannot render multi-article NewsViewer feed + "Load More" | `NewsViewerControl` keeps `List<SteamNewsArticle> newsNodes` private and exposes only `CurrentNewsArticle` | Keep styled single-article NewsViewer with `<` / `>`; a feed requires a new plugin or fork |

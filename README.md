@@ -21,6 +21,8 @@ I'm a product designer, and these are what I make when I'm not doing that. They'
 
 ### Themes
 
+All Desktop themes share built-in support for **ThemeModifier**, **ThemeExtras**, **Playnite Achievements** / **SuccessStory**, **GameActivity**, **HowLongToBeat**, **Extra Metadata Loader**, **SteamScreenshots**, **Screenshot Utilities**, **ScreenshotsVisualizer**, **NewsViewer**, **ReviewViewer**, **Play Notes**, **Game Relations**, **CheckDlc**, **SystemChecker**, **CheckLocalizations**, **LibraryManagement**, **BackgroundChanger**, **DuplicateHider**, **BackToGame**, and **UniPlaySong**.
+
 #### Software & design systems
 
 | | |
@@ -45,7 +47,7 @@ I'm a product designer, and these are what I make when I'm not doing that. They'
 | <a href="src/themes/Medallion/README.md"><img src="src/themes/Medallion/art/screenshot-details.png?v=4" alt="Medallion details" width="400" /></a><br>[**Medallion**](src/themes/Medallion/README.md) · [Download 1.1.0](https://github.com/danitesler/playnite-extensions/releases/tag/medallion-v1.1.0) | <a href="src/themes/Tarnish/README.md"><img src="src/themes/Tarnish/art/screenshot-details.png" alt="Tarnish details" width="400" /></a><br>[**Tarnish**](src/themes/Tarnish/README.md) · _not released yet_ |
 | <a href="src/themes/Brushlight/README.md"><img src="src/themes/Brushlight/art/screenshot-details.png" alt="Brushlight details" width="400" /></a><br>[**Brushlight**](src/themes/Brushlight/README.md) · _not released yet_ | <a href="src/themes/Hallowtide/README.md"><img src="src/themes/Hallowtide/art/screenshot-details.png" alt="Hallowtide details" width="400" /></a><br>[**Hallowtide**](src/themes/Hallowtide/README.md) · _not released yet_ |
 | <a href="src/themes/LastFlame/README.md"><img src="src/themes/LastFlame/art/screenshot-details.png" alt="Last Flame details" width="400" /></a><br>[**Last Flame**](src/themes/LastFlame/README.md) · [Download 1.0.0](https://github.com/danitesler/playnite-extensions/releases/tag/lastflame-v1.0.0) | <a href="src/themes/Whalebone/README.md"><img src="src/themes/Whalebone/art/screenshot-details.png" alt="Whalebone details" width="400" /></a><br>[**Whalebone**](src/themes/Whalebone/README.md) · _not released yet_ |
-| <a href="src/themes/Allegory/README.md"><img src="src/themes/Allegory/art/screenshot-details.png" alt="Allegory details" width="400" /></a><br>[**Allegory**](src/themes/Allegory/README.md) · _not released yet_ | <a href="src/themes/Vesperglass/README.md"><img src="src/themes/Vesperglass/art/screenshot-details.png" alt="Vesperglass details" width="400" /></a><br>[**Vesperglass**](src/themes/Vesperglass/README.md) · _not released yet_ |
+| <a href="src/themes/Allegory/README.md"><img src="src/themes/Allegory/art/screenshot-details.png" alt="Allegory details" width="400" /></a><br>[**Allegory**](src/themes/Allegory/README.md) · _not released yet_ | <a href="src/themes/Starveil/README.md"><img src="src/themes/Starveil/art/screenshot-details.png" alt="Starveil details" width="400" /></a><br>[**Starveil**](src/themes/Starveil/README.md) · _not released yet_ |
 
 #### Sci-fi
 

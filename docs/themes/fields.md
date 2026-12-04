@@ -32,7 +32,7 @@ Each host decides when `FieldOverlay` is active in its own `ControlTemplate.Trig
 - **`TextBox` and `PasswordBox`:** set `TargetName="FieldOverlay" Property="Tag" Value="Active"` on `<Trigger Property="IsKeyboardFocusWithin" Value="True">`.
 - **`ComboBox`:** set `TargetName="FieldOverlay" Property="Tag" Value="Active"` ONLY on `<Trigger Property="IsDropDownOpen" Value="True">` (and a `<MultiTrigger>` for `IsEditable="True"` + `IsKeyboardFocusWithin="True"`). **Never** trigger a `ComboBox` active/focus state on unconditional `IsKeyboardFocusWithin` or `IsFocused`: in WPF, selecting an item closes the popup (`IsDropDownOpen="False"`) while leaving keyboard focus on the `ComboBox`, so an unconditional focus trigger leaves the closed dropdown stuck looking active after selection. The same rule applies to `ComboBox`'s own border/accent triggers and to Playnite's list dropdowns (`ComboBoxList`, `FilterSelectionBox` — trigger on the toggle's `IsChecked="True"`, never `IsKeyboardFocusWithin`).
 
-Animate from `Trigger.EnterActions` / `ExitActions` with a named `BeginStoryboard` and a `RemoveStoryboard` on exit. A `ComboBox` that builds its border inside the toggle button's template (Vice Dusk, Vesperglass) gets the overlay in the combo's own root `Grid`, not inside the toggle.
+Animate from `Trigger.EnterActions` / `ExitActions` with a named `BeginStoryboard` and a `RemoveStoryboard` on exit. A `ComboBox` that builds its border inside the toggle button's template (Vice Dusk, Starveil) gets the overlay in the combo's own root `Grid`, not inside the toggle.
 
 ## Unique: pick a signature on each lever
 

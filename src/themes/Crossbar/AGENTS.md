@@ -30,7 +30,27 @@ Bundled font: **M PLUS 1p** (`Regular`, `Medium`, `Bold`, SIL OFL 1.1) in `src/T
 
 ## ThemeModifier
 
-Uses a custom `src/thememodifier.yaml` (`# custom`) exposing a single **Theme color** picker (`WindowBackgourndBrush`) that shifts the entire XMB sky gradient, corner glows, and popup menu tint automatically, alongside the standard Game page (`GameBannerHeight`, `GameBannerDarken`, `GameDetailsPaneWidth`, `GridDetailsPaneWidth`, `GameDetailsPanePosition`) and Spacing (`ControlHeight`, `IconSize`) controls.
+Uses a custom `src/thememodifier.yaml` (`# custom`) exposing a single **Theme color** picker (`WindowBackgourndBrush`) that shifts the entire XMB sky gradient, corner glows, and popup menu tint automatically, alongside the standard Game page (`GameBannerHeight`, `GameBannerDarken`, `GameDetailsPaneWidth`, `GridDetailsPaneWidth`, `GameDetailsPanePosition`), Spacing (`ControlHeight`, `IconSize`) and **Background** controls.
+
+### Background animation (`LocalBackgroundMotion`, `sys:Int32` 0-6, default 1)
+
+| Value | Template (`Common.xaml`) | What moves | Mask (`art/sprites.py`) |
+|-------|--------------------------|------------|-------------------------|
+| 0 | none | Still gradient | - |
+| 1 Wave | `LocalMotionWaveTemplate` | Two strand ribbons + sparkle dust | `wave-a`, `wave-b`, `sparkle` |
+| 2 Silk | `LocalMotionSilkTemplate` | Three translucent sheets sliding and breathing | `silk` |
+| 3 Swell | `LocalMotionSwellTemplate` | Handheld-XMB solid waves along the foot | `swell` |
+| 4 Glow | `LocalMotionGlowTemplate` | Three wide pools of light wandering and breathing | `bloom` |
+| 5 Sheen | `LocalMotionSheenTemplate` | Soft diagonal bands sliding across the window | `sheen` |
+| 6 Contour | `LocalMotionContourTemplate` | Parallel hairlines flowing low on the screen | `contour` |
+
+Rules when adding or changing a style:
+
+- It is a background: no focal objects (particles, discs, orbiting lights, curtains), low opacity, slow periods. The first set of styles 4-7 was replaced for being too prominent.
+- `LocalCrossbarSkyTemplate` swaps the template of its `Motion` control by `DataTrigger`, so only the picked style is built and animating. Its storyboard starts on `IsVisible` and is removed on exit.
+- No desired size: fixed-size art goes in a 0x0 `Canvas`; tiled layers are `Rectangle`s with a negative margin of exactly one tile, so translating within `[-tile, 0]` never shows an edge. The `ImageBrush` viewport must match that tile.
+- `Duration` seconds stay below 60 (`0:1:4`, not `0:0:64`), or the validator fails.
+- ThemeModifier's int slider truncates and has no snapping; `DefaultControls/Slider.xaml` snaps the row tagged `LocalBackgroundMotion` to whole steps. A new style needs the range in `thememodifier.yaml` and its label updated.
 
 ## Component spacing (`src/Common.xaml`)
 
@@ -47,7 +67,7 @@ Uses a custom `src/thememodifier.yaml` (`# custom`) exposing a single **Theme co
 
 | File | What it draws |
 |------|---------------|
-| `Views/Library.xaml` | Continuous August violet sky (`LocalCrossbarSkyTemplate`: drifting `wave-a.png`, `wave-b.png`, `sparkle.png` behind the whole library, extending `-44px` under the rail; collapses under `ShowBackgroundImageOnWindow=True`) |
+| `Views/Library.xaml` | Continuous August violet sky (`LocalCrossbarSkyTemplate`: the picked background animation behind the whole library, extending `-44px` under the rail; collapses under `ShowBackgroundImageOnWindow=True`) |
 | `Views/Sidebar.xaml` + `CustomControls/SidebarItem.xaml` | Frameless 44px left rail crowned by the animated 44×48 XMB cross mark (`LocalCrossbarMenuMarkTemplate`); current item grows and blooms white |
 | `Views/TopPanel.xaml` + `CustomControls/TopPanelItem.xaml` | Transparent 50px horizontal category bar: 244×32 clock-capsule search, filter toggle with 7px gold active dot, sorting-first icon view switches, 204×32 clock-capsule `ProgressCapsule` with mini-cross activity mark & lime foot meter, notifications |
 | `DerivedStyles/StandardWindowStyle.xaml` + `DefaultControls/TreeView.xaml` | 44px `#101010` install-dialog title band closed by a `#9F9F9F` fading rule, `LocalCrossbarMarkTemplate`, `WindowSettings` & `WindowProgress` (+20px) triggers, `LocalCrossbarSkyTemplate` body backdrop, bare 28px white-blooming tree rows |
