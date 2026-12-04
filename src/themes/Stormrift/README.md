@@ -6,7 +6,7 @@
 
 **Heroes of the Storm-inspired dark cosmic-indigo theme: pointed hexagonal Ready Play plate in glowing violet, magenta-purple selection with ice-blue rims, hexagon tile slots and Nexus boost teal state marks. Unofficial, not affiliated with Blizzard Entertainment.**
 
-_Not released yet._
+**[Download Stormrift 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/stormrift-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Heroes of the Storm-inspired dark cosmic-indigo theme: pointed hexagonal Ready P
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/stormrift-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Stormrift](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Stormrift)

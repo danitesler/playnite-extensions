@@ -6,7 +6,7 @@
 
 **Unofficial Papers, Please-inspired theme: black void, olive report plates, a rubber-stamp Play button and a pink permit sheet for the details.**
 
-_Not released yet._
+**[Download Checkpost 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/checkpost-v1.5.0)**
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Zilla Slab and Pixelify Sans are bundled (SIL Open Font License). No game art, l
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/checkpost-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop, Gaming, Green
 - **Source:** [src/themes/Checkpost](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Checkpost)

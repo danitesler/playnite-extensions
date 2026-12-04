@@ -6,7 +6,7 @@
 
 **Diablo IV-inspired dark theme: slate stone panels, iron frames, blood-red plates and ember seams. Unofficial, not affiliated with Blizzard Entertainment.**
 
-_Not released yet._
+**[Download Bloodpetal 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/bloodpetal-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Diablo IV-inspired dark theme: slate stone panels, iron frames, blood-red plates
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/bloodpetal-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Bloodpetal](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Bloodpetal)

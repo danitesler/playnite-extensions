@@ -6,7 +6,7 @@
 
 **An unofficial Mass Effect 2-inspired amber and lime sci-fi theme, not affiliated with, endorsed by or sponsored by BioWare or Electronic Arts.**
 
-_Not released yet._
+**[Download Relay 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/relay-v1.5.0)**
 
 ## Screenshots
 
@@ -30,7 +30,7 @@ rights holder of Mass Effect.
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/relay-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Relay](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Relay)

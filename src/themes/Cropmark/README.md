@@ -6,7 +6,7 @@
 
 **Unofficial fan theme inspired by the Bristol illustration board, non-photo blue crop marks, sumi-olive ink panels, and comic-marker orange accents of Marvel Tokon: Fighting Souls.**
 
-_Not released yet._
+**[Download Cropmark 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/cropmark-v1.5.0)**
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Unofficial fan theme; not affiliated with or endorsed by Marvel, Arc System Work
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/cropmark-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Cropmark](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Cropmark)

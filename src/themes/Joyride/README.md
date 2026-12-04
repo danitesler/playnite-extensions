@@ -6,7 +6,7 @@
 
 **A Grand Theft Auto III to V-inspired dark desktop theme: the game page cut into a box-art collage by black gutters, titles in outlined Impact, a mission-yellow Play slab, pause-menu white selections, money-counter scores, wanted-star checks and a police-siren running indicator. Unofficial and unaffiliated with Rockstar Games or Take-Two Interactive.**
 
-_Not released yet._
+**[Download Joyride 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/joyride-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A Grand Theft Auto III to V-inspired dark desktop theme: the game page cut into 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/joyride-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Joyride](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Joyride)

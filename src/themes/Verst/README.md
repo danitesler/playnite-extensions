@@ -6,7 +6,7 @@
 
 **A dark tunnel-machinery theme: burnt-orange flags, an oscilloscope for game details, a spiral field notebook and a glowing console display for Play, inspired by Metro Exodus and Metro: Last Light (unofficial, not affiliated).**
 
-_Not released yet._
+**[Download Verst 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/verst-v1.5.0)**
 
 ## Screenshots
 
@@ -30,7 +30,7 @@ Inspired by the menus of Metro Exodus and Metro: Last Light Redux. Unofficial fa
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/verst-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Verst](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Verst)

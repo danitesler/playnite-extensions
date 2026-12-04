@@ -6,7 +6,7 @@
 
 **A Tearaway-inspired papercraft theme with gridded cutting-mat chrome, fibrous craft paper, accordion cardstock dossiers, and folded bookmark accents. An unofficial fan theme.**
 
-_Not released yet._
+**[Download Foldcraft 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/foldcraft-v1.5.0)**
 
 ## Screenshots
 
@@ -31,7 +31,7 @@ folded toggles, and confetti-cobalt running sweeps. An unofficial community fan 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/foldcraft-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Foldcraft](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Foldcraft)

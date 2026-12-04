@@ -6,7 +6,7 @@
 
 **Ghost of Tsushima-inspired misty-washi & sumi-ink theme: black top chrome with washi active tabs, dry-brush crimson selections, Sayagata lacquer details card, inked sliders, and firefly-jade state marks. Unofficial, not affiliated with Sucker Punch Productions or Sony Interactive Entertainment.**
 
-_Not released yet._
+**[Download Guiding Wind 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/guidingwind-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial Ghost of Tsushima-inspired light Playnite desktop theme: pure sumi-bl
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/guidingwind-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/GuidingWind](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/GuidingWind)

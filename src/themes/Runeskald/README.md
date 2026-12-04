@@ -6,7 +6,7 @@
 
 **A God of War Ragnarök-inspired desktop theme with brushed silver selection plates, a dark iron armory and interlocked frost-steel fittings. Unofficial and unaffiliated with Santa Monica Studio or Sony Interactive Entertainment.**
 
-_Not released yet._
+**[Download Runeskald 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/runeskald-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A God of War Ragnarök-inspired desktop theme with brushed silver selection plat
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/runeskald-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Runeskald](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Runeskald)

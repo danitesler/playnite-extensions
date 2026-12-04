@@ -6,7 +6,7 @@
 
 **Unofficial macOS 27-inspired dark theme: Liquid Glass toolbars, traffic lights, a bronze desktop picture behind the sidebar.**
 
-_Not released yet._
+**[Download Baylight 27 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/baylight-v1.5.0)**
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ No Apple fonts, symbols, wallpapers or logos are included: the icons, the mark a
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/baylight-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop, Glass, macOS
 - **Source:** [src/themes/Baylight](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Baylight)

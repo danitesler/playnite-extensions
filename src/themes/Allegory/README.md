@@ -6,7 +6,7 @@
 
 **Unofficial Metaphor: ReFantazio-inspired theme: painted teal grounds, Didone small caps, crimson dry-brush selection.**
 
-_Not released yet._
+**[Download Allegory 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/allegory-v1.5.0)**
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Playfair Display SC and Gelasio are bundled (SIL Open Font License). No game art
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/allegory-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop, Gaming, Red
 - **Source:** [src/themes/Allegory](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Allegory)

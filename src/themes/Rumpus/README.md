@@ -6,7 +6,7 @@
 
 **Party Animals-inspired light theme: an orange page with butter panels, cream pill rows that sit on a lip, a green Play pill that lifts and throws confetti, a yellow selection with a bone pointer, and a chalkboard with a taped sticky note for the empty game page. Unofficial, not affiliated with Recreate Games or the game's publisher.**
 
-_Not released yet._
+**[Download Rumpus 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/rumpus-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Party Animals-inspired light theme: an orange page with butter panels, cream pil
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/rumpus-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Rumpus](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Rumpus)

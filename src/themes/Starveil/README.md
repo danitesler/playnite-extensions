@@ -6,7 +6,7 @@
 
 **Unofficial fan theme inspired by the deep plum twilight glass, burnished rose-copper astrolabe framing, and electric amethyst star flares of Dragon Age: The Veilguard.**
 
-_Not released yet._
+**[Download Starveil 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/starveil-v1.5.0)**
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Unofficial fan theme; not affiliated with or endorsed by Electronic Arts Inc. or
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/starveil-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Starveil](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Starveil)

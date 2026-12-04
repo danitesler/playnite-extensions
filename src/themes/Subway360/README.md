@@ -6,7 +6,7 @@
 
 **An unofficial Playnite theme inspired by the Xbox 360 Metro dashboard: flat green tiles on a gray gradient, Guide-style lists and menus.**
 
-_Not released yet._
+**[Download Subway360 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/subway360-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ An unofficial Playnite theme inspired by the Xbox 360 Metro dashboard (2011-2013
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/subway360-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Subway360](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Subway360)

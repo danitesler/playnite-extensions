@@ -6,7 +6,7 @@
 
 **A Clair Obscur: Expedition 33-inspired dark desktop theme: arrow-pointed plates with dry-brush rims, plum selections, cream Roman capitals and an ochre paint stroke for Play. Unofficial and unaffiliated with Sandfall Interactive or Kepler Interactive.**
 
-_Not released yet._
+**[Download Brushlight 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/brushlight-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A Clair Obscur: Expedition 33-inspired dark desktop theme: arrow-pointed plates 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/brushlight-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Brushlight](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Brushlight)

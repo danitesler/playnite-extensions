@@ -6,7 +6,7 @@
 
 **An unofficial Dreams-inspired theme with violet atmosphere, luminous gold controls and playful neon orbit accents.**
 
-_Not released yet._
+**[Download Reverie 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/reverie-v1.5.0)**
 
 ## Screenshots
 
@@ -29,7 +29,7 @@ Not affiliated with, endorsed by, or sponsored by Media Molecule or Sony Interac
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/reverie-v1.5.0)
 - **Playnite theme API:** 2.10.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Reverie](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Reverie)

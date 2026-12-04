@@ -6,7 +6,7 @@
 
 **Warhammer 40,000: Boltgun 2-inspired dark phosphor-CRT and bolted iron theme: riveted chain-link bars, glowing mint-LED action plates, nailed parchment dossiers, lime capsule toggles, and armor-cobalt state indicators. Unofficial, not affiliated with Games Workshop or Auroch Digital.**
 
-_Not released yet._
+**[Download Cogplate 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/cogplate-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial Warhammer 40,000: Boltgun 2-inspired dark Playnite desktop theme: bol
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/cogplate-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Cogplate](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Cogplate)

@@ -6,7 +6,7 @@
 
 **Minimalist OLED black Star Wars-inspired desktop theme with starfield, outlined yellow movie titles, and blue, green, and red lightsaber glows.**
 
-_Not released yet._
+**[Download Starlane 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/starlane-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Minimalist OLED black desktop theme inspired by Star Wars opening titles and lig
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/starlane-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop, Minimalist
 - **Source:** [src/themes/Starlane](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Starlane)

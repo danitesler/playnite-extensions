@@ -6,7 +6,7 @@
 
 **Unofficial dark Playnite desktop theme inspired by Teenage Mutant Ninja Turtles: Mutants Unleashed (2024) — nocturnal sewer-chalk surfaces, acid-green and crimson chromatic edge fringes, painted masking-tape headers, and a pinned torn spiral-notebook metadata flyer. Not affiliated with or endorsed by Nickelodeon, Paramount, or Outright Games.**
 
-_Not released yet._
+**[Download Canister 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/canister-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial dark Playnite desktop theme inspired by Teenage Mutant Ninja Turtles:
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/canister-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Canister](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Canister)

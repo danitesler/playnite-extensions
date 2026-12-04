@@ -6,7 +6,7 @@
 
 **An unofficial Elden Ring-inspired dark theme of fading olive bars and gold light, not affiliated with, endorsed by or sponsored by FromSoftware or Bandai Namco.**
 
-_Not released yet._
+**[Download Tarnish 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/tarnish-v1.5.0)**
 
 ## Screenshots
 
@@ -30,7 +30,7 @@ Entertainment or any rights holder of Elden Ring.
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/tarnish-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Tarnish](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Tarnish)

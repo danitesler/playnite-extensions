@@ -6,7 +6,7 @@
 
 **Street Fighter 6 inspired dark theme fusing ultraviolet-magenta neon glows with World Tour Pause Mode aqua-teal glass, sunburst amber-gold highlights, 6-block Drive Gauge bars, and Super Art scores.**
 
-_Not released yet._
+**[Download Rushdown 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/rushdown-v1.5.0)**
 
 ## Screenshots
 
@@ -30,7 +30,7 @@ Unofficial fan theme; not affiliated with or endorsed by Capcom Co., Ltd. Uses o
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/rushdown-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Rushdown](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Rushdown)

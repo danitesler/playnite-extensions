@@ -6,7 +6,7 @@
 
 **Unofficial light cleanroom theme inspired by the modular test-chamber panels, Portal Blue & Propulsion Orange polarity, and Aperture Charcoal bars of Portal 2.**
 
-_Not released yet._
+**[Download Testbed 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/testbed-v1.5.0)**
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Unofficial fan theme; not affiliated with or endorsed by Valve Corporation. Cont
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/testbed-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Testbed](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Testbed)

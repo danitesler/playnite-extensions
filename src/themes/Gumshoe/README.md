@@ -6,7 +6,7 @@
 
 **A black-and-white paper, tape and chalkboard theme with a rubber-hose bounce, inspired by Mouse: P.I. For Hire (unofficial, not affiliated).**
 
-_Not released yet._
+**[Download Gumshoe 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/gumshoe-v1.5.0)**
 
 ## Screenshots
 
@@ -30,7 +30,7 @@ Inspired by the menus of Mouse: P.I. For Hire. Unofficial fan theme: not affilia
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/gumshoe-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Gumshoe](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Gumshoe)

@@ -6,7 +6,7 @@
 
 **Age of Wonders: Planetfall-inspired dark sci-fi theme: navy glass panels in a steel frame with a gunmetal cap bar and lamps, a brass Play plate that locks on with corner brackets, amber pointers and a green selection. Unofficial, not affiliated with Triumph Studios or Paradox Interactive.**
 
-_Not released yet._
+**[Download Hexfall 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/hexfall-v1.5.0)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Age of Wonders: Planetfall-inspired dark sci-fi theme: navy glass panels in a st
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/hexfall-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Hexfall](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Hexfall)

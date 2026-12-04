@@ -6,7 +6,7 @@
 
 **Unofficial StarCraft-inspired theme: a Terran gunmetal console, Protoss gold-and-enamel panels and Zerg tendrils around black screens.**
 
-_Not released yet._
+**[Download Trinary 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/trinary-v1.5.0)**
 
 ## Screenshots
 
@@ -33,7 +33,7 @@ glows in Protoss warp cyan. Bundled Michroma and Titillium Web fonts. Not affili
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/trinary-v1.5.0)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop, Gaming
 - **Source:** [src/themes/Trinary](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Trinary)
