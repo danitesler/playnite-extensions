@@ -940,7 +940,7 @@ export function buildPluginCommonBlock(p) {
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
-                    <Border Background="{DynamicResource ${p.pillBg}}" BorderBrush="{DynamicResource ${p.pillBorder}}"
+                    <Border Margin="8,0,0,0" Background="{DynamicResource ${p.pillBg}}" BorderBrush="{DynamicResource ${p.pillBorder}}"
                             BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="3" Height="36"
                             VerticalAlignment="Center" SnapsToDevicePixels="True">
                         <ItemsControl ItemsSource="{Binding Games}">
@@ -4407,7 +4407,7 @@ export function injectPluginIntegrations(source, prefix = 'Details', themeSrcDir
             </Style.Triggers>
         </Style>
     </Grid.Style>
-    <ContentControl x:Name="DuplicateHider_ContentControl" Margin="8,0,0,0" VerticalAlignment="Center"
+    <ContentControl x:Name="DuplicateHider_ContentControl" Margin="0" VerticalAlignment="Center"
                     Tag="{DynamicResource LocalDuplicateHiderSwitcherStyle}" />
 </Grid>`;
       const hltbBar = `<Border Margin="0,6,0,0" Padding="8,4" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource ${p.pillBg}}"

@@ -55,24 +55,350 @@
             </Border>
         </Grid>
     </ControlTemplate>
-    <ControlTemplate x:Key="LocalFeltBackdropTemplate" TargetType="{x:Type Control}">
+    <sys:Int32 x:Key="LocalBackgroundMotion">1</sys:Int32>       <!-- ThemeModifier: 0 still, 1-4 idle felt animations -->
+    <ImageBrush x:Key="LocalFeltSwirlDarkMask" ImageSource="{ThemeFile 'Images/fx/felt-swirl-dark.png'}"
+                TileMode="Tile" Viewport="0,0,1024,1024" ViewportUnits="Absolute" Stretch="Fill" />
+    <ImageBrush x:Key="LocalFeltSwirlLitMask" ImageSource="{ThemeFile 'Images/fx/felt-swirl-lit.png'}"
+                TileMode="Tile" Viewport="0,0,1024,1024" ViewportUnits="Absolute" Stretch="Fill" />
+
+    <!-- 0 Still (default): static Balatro paint swirl. -->
+    <ControlTemplate x:Key="LocalFeltMotionStillTemplate" TargetType="Control">
         <Grid IsHitTestVisible="False">
+            <Rectangle Fill="#000000" Opacity="0.094" OpacityMask="{DynamicResource LocalFeltSwirlDarkMask}" />
+            <Rectangle Fill="#FFFFFF" Opacity="0.024" OpacityMask="{DynamicResource LocalFeltSwirlLitMask}" />
+        </Grid>
+    </ControlTemplate>
+
+    <!-- 1 Drift: seamless counter-drifting 1024px swirl tiles. -->
+    <ControlTemplate x:Key="LocalFeltMotionDriftTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Canvas>
+                <Rectangle x:Name="DarkTile" Canvas.Left="0" Canvas.Top="0" Width="4096" Height="3072"
+                           Fill="#000000" Opacity="0.105" OpacityMask="{DynamicResource LocalFeltSwirlDarkMask}"
+                           CacheMode="BitmapCache">
+                    <Rectangle.RenderTransform>
+                        <TranslateTransform x:Name="DarkShift" X="0" Y="0" />
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+                <Rectangle x:Name="LitTile" Canvas.Left="-1024" Canvas.Top="-1024" Width="4096" Height="3072"
+                           Fill="#FFFFFF" Opacity="0.032" OpacityMask="{DynamicResource LocalFeltSwirlLitMask}"
+                           CacheMode="BitmapCache">
+                    <Rectangle.RenderTransform>
+                        <TranslateTransform x:Name="LitShift" X="0" Y="0" />
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+            </Canvas>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="DarkShift" Storyboard.TargetProperty="X"
+                                             From="0" To="-1024" Duration="0:0:44" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="DarkShift" Storyboard.TargetProperty="Y"
+                                             From="0" To="-1024" Duration="0:1:8" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="LitShift" Storyboard.TargetProperty="X"
+                                             From="0" To="1024" Duration="0:0:36" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="LitShift" Storyboard.TargetProperty="Y"
+                                             From="0" To="1024" Duration="0:0:54" RepeatBehavior="Forever" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 2 Vortex: slow counter-rotating Balatro swirl vortex with gentle breathing scale. -->
+    <ControlTemplate x:Key="LocalFeltMotionVortexTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Canvas HorizontalAlignment="Center" VerticalAlignment="Center" Width="0" Height="0">
+                <Rectangle Canvas.Left="-1536" Canvas.Top="-1536" Width="3072" Height="3072"
+                           Fill="#000000" Opacity="0.115" OpacityMask="{DynamicResource LocalFeltSwirlDarkMask}"
+                           RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache">
+                    <Rectangle.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="DarkScale" ScaleX="1" ScaleY="1" />
+                            <RotateTransform x:Name="DarkSpin" Angle="0" />
+                        </TransformGroup>
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+                <Rectangle Canvas.Left="-1536" Canvas.Top="-1536" Width="3072" Height="3072"
+                           Fill="#FFFFFF" Opacity="0.036" OpacityMask="{DynamicResource LocalFeltSwirlLitMask}"
+                           RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache">
+                    <Rectangle.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="LitScale" ScaleX="1.04" ScaleY="1.04" />
+                            <RotateTransform x:Name="LitSpin" Angle="0" />
+                        </TransformGroup>
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+            </Canvas>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="DarkSpin" Storyboard.TargetProperty="Angle"
+                                             From="0" To="360" Duration="0:1:50" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="LitSpin" Storyboard.TargetProperty="Angle"
+                                             From="360" To="0" Duration="0:1:20" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="DarkScale" Storyboard.TargetProperty="ScaleX"
+                                             From="0.96" To="1.08" Duration="0:0:14" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="DarkScale" Storyboard.TargetProperty="ScaleY"
+                                             From="1.06" To="0.95" Duration="0:0:18" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="LitScale" Storyboard.TargetProperty="ScaleX"
+                                             From="1.06" To="0.94" Duration="0:0:16" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="LitScale" Storyboard.TargetProperty="ScaleY"
+                                             From="0.94" To="1.06" Duration="0:0:12" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 3 Morph Blobs: organic squash/stretch & drifting felt blobs over the subtle swirl. -->
+    <ControlTemplate x:Key="LocalFeltMotionBlobsTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Rectangle Fill="#000000" Opacity="0.065" OpacityMask="{DynamicResource LocalFeltSwirlDarkMask}" />
+            <Canvas HorizontalAlignment="Center" VerticalAlignment="Center" Width="0" Height="0">
+                <Ellipse Canvas.Left="-560" Canvas.Top="-440" Width="960" Height="760"
+                         RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#28000000" />
+                            <GradientStop Offset="0.55" Color="#14000000" />
+                            <GradientStop Offset="1" Color="#00000000" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="Blob1Scale" ScaleX="1" ScaleY="1" />
+                            <RotateTransform x:Name="Blob1Rot" Angle="0" />
+                            <TranslateTransform x:Name="Blob1Move" X="-120" Y="-60" />
+                        </TransformGroup>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse Canvas.Left="-380" Canvas.Top="-360" Width="880" Height="820"
+                         RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#18FFFFFF" />
+                            <GradientStop Offset="0.55" Color="#0AFFFFFF" />
+                            <GradientStop Offset="1" Color="#00FFFFFF" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="Blob2Scale" ScaleX="1" ScaleY="1" />
+                            <RotateTransform x:Name="Blob2Rot" Angle="0" />
+                            <TranslateTransform x:Name="Blob2Move" X="180" Y="90" />
+                        </TransformGroup>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse Canvas.Left="-420" Canvas.Top="-320" Width="760" Height="640"
+                         RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#24000000" />
+                            <GradientStop Offset="0.6" Color="#0E000000" />
+                            <GradientStop Offset="1" Color="#00000000" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="Blob3Scale" ScaleX="1" ScaleY="1" />
+                            <TranslateTransform x:Name="Blob3Move" X="60" Y="-140" />
+                        </TransformGroup>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+            </Canvas>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Blob1Scale" Storyboard.TargetProperty="ScaleX"
+                                             From="0.82" To="1.28" Duration="0:0:11" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob1Scale" Storyboard.TargetProperty="ScaleY"
+                                             From="1.22" To="0.80" Duration="0:0:14" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob1Rot" Storyboard.TargetProperty="Angle"
+                                             From="0" To="360" Duration="0:0:46" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="Blob1Move" Storyboard.TargetProperty="X"
+                                             From="-220" To="160" Duration="0:0:19" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob1Move" Storyboard.TargetProperty="Y"
+                                             From="-140" To="140" Duration="0:0:23" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob2Scale" Storyboard.TargetProperty="ScaleX"
+                                             From="1.24" To="0.84" Duration="0:0:13" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob2Scale" Storyboard.TargetProperty="ScaleY"
+                                             From="0.82" To="1.26" Duration="0:0:17" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob2Rot" Storyboard.TargetProperty="Angle"
+                                             From="360" To="0" Duration="0:0:58" RepeatBehavior="Forever" />
+                            <DoubleAnimation Storyboard.TargetName="Blob2Move" Storyboard.TargetProperty="X"
+                                             From="240" To="-180" Duration="0:0:21" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob2Move" Storyboard.TargetProperty="Y"
+                                             From="150" To="-120" Duration="0:0:16" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob3Scale" Storyboard.TargetProperty="ScaleX"
+                                             From="0.90" To="1.32" Duration="0:0:15" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob3Scale" Storyboard.TargetProperty="ScaleY"
+                                             From="1.18" To="0.85" Duration="0:0:12" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob3Move" Storyboard.TargetProperty="X"
+                                             From="-140" To="220" Duration="0:0:25" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Blob3Move" Storyboard.TargetProperty="Y"
+                                             From="-180" To="160" Duration="0:0:18" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 4 Pulse: hypnotic blind aura — breathing scale and cross-fading lit/dark swirls. -->
+    <ControlTemplate x:Key="LocalFeltMotionPulseTemplate" TargetType="Control">
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Canvas HorizontalAlignment="Center" VerticalAlignment="Center" Width="0" Height="0">
+                <Rectangle x:Name="DarkPulse" Canvas.Left="-1536" Canvas.Top="-1536" Width="3072" Height="3072"
+                           Fill="#000000" Opacity="0.09" OpacityMask="{DynamicResource LocalFeltSwirlDarkMask}"
+                           RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache">
+                    <Rectangle.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="DarkPulseScale" ScaleX="1" ScaleY="1" />
+                            <TranslateTransform x:Name="DarkPulseMove" X="0" Y="0" />
+                        </TransformGroup>
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+                <Rectangle x:Name="LitPulse" Canvas.Left="-1536" Canvas.Top="-1536" Width="3072" Height="3072"
+                           Fill="#FFFFFF" Opacity="0.028" OpacityMask="{DynamicResource LocalFeltSwirlLitMask}"
+                           RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache">
+                    <Rectangle.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="LitPulseScale" ScaleX="1" ScaleY="1" />
+                            <TranslateTransform x:Name="LitPulseMove" X="0" Y="0" />
+                        </TransformGroup>
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+            </Canvas>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="Motion">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="DarkPulse" Storyboard.TargetProperty="Opacity"
+                                             From="0.06" To="0.145" Duration="0:0:9" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="LitPulse" Storyboard.TargetProperty="Opacity"
+                                             From="0.048" To="0.015" Duration="0:0:9" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="DarkPulseScale" Storyboard.TargetProperty="ScaleX"
+                                             From="0.95" To="1.12" Duration="0:0:12" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="DarkPulseScale" Storyboard.TargetProperty="ScaleY"
+                                             From="1.10" To="0.94" Duration="0:0:15" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="LitPulseScale" Storyboard.TargetProperty="ScaleX"
+                                             From="1.10" To="0.95" Duration="0:0:14" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="LitPulseScale" Storyboard.TargetProperty="ScaleY"
+                                             From="0.95" To="1.10" Duration="0:0:11" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="DarkPulseMove" Storyboard.TargetProperty="X"
+                                             From="-80" To="80" Duration="0:0:17" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="LitPulseMove" Storyboard.TargetProperty="Y"
+                                             From="80" To="-80" Duration="0:0:19" AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="Motion" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="LocalFeltBackdropTemplate" TargetType="{x:Type Control}">
+        <Grid IsHitTestVisible="False" ClipToBounds="True">
             <Rectangle Fill="#000000" Opacity="0.145">
                 <Rectangle.OpacityMask>
                     <ImageBrush ImageSource="{ThemeFile 'Images/fx/felt-vignette.png'}" Stretch="Fill" />
                 </Rectangle.OpacityMask>
             </Rectangle>
-            <!-- Balatro's paint swirl: dark and lit blobs on the felt (1024px seamless tile each). -->
-            <Rectangle Fill="#000000" Opacity="0.094">
-                <Rectangle.OpacityMask>
-                    <ImageBrush ImageSource="{ThemeFile 'Images/fx/felt-swirl-dark.png'}" TileMode="Tile" Viewport="0,0,1024,1024" ViewportUnits="Absolute" Stretch="Fill" />
-                </Rectangle.OpacityMask>
-            </Rectangle>
-            <Rectangle Fill="#FFFFFF" Opacity="0.024">
-                <Rectangle.OpacityMask>
-                    <ImageBrush ImageSource="{ThemeFile 'Images/fx/felt-swirl-lit.png'}" TileMode="Tile" Viewport="0,0,1024,1024" ViewportUnits="Absolute" Stretch="Fill" />
-                </Rectangle.OpacityMask>
-            </Rectangle>
+            <!-- Balatro's paint swirl / idle blobs, picked in ThemeModifier (LocalBackgroundMotion: 0 Still, 1 Drift, 2 Vortex, 3 Morph Blobs, 4 Pulse). -->
+            <Control Tag="{DynamicResource LocalBackgroundMotion}" Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                <Control.Style>
+                    <Style TargetType="Control">
+                        <Setter Property="Template" Value="{DynamicResource LocalFeltMotionStillTemplate}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="1">
+                                <Setter Property="Template" Value="{DynamicResource LocalFeltMotionDriftTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="2">
+                                <Setter Property="Template" Value="{DynamicResource LocalFeltMotionVortexTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="3">
+                                <Setter Property="Template" Value="{DynamicResource LocalFeltMotionBlobsTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="4">
+                                <Setter Property="Template" Value="{DynamicResource LocalFeltMotionPulseTemplate}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Control.Style>
+            </Control>
             <Rectangle Fill="{DynamicResource TextBrush}" Opacity="0.04">
                 <Rectangle.OpacityMask>
                     <ImageBrush ImageSource="{ThemeFile 'Images/fx/felt-weave.png'}" TileMode="Tile" Viewport="0,0,128,128" ViewportUnits="Absolute" Stretch="Fill" />
@@ -274,8 +600,9 @@
     <!-- More / Edit: the Run Info (red) and Options (orange) squares. Face over a 4px ledge; hover rocks the plate, scales it 1.08 and
          draws a white rim; pressed it drops onto its ledge. Background = face, BorderBrush = ledge, Foreground = glyph. -->
     <Style x:Key="LocalGameActionSocket" TargetType="{x:Type Button}" BasedOn="{StaticResource BaseStyle}">
-        <Setter Property="Background" Value="{DynamicResource LocalDangerBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource LocalDangerLedgeBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+        <Setter Property="Tag" Value="Danger" />
         <Setter Property="Foreground" Value="{DynamicResource LocalWhiteBrush}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="Padding" Value="0" />
@@ -293,12 +620,16 @@
                             </TransformGroup>
                         </Grid.RenderTransform>
                         <Border x:Name="Ledge" Margin="0,4,0,0" IsHitTestVisible="False" Background="{TemplateBinding BorderBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" />
+                        <Border x:Name="LedgeShade" Margin="0,4,0,0" IsHitTestVisible="False" Background="#55000000" CornerRadius="{DynamicResource ControlCornerRadius}" Visibility="Collapsed" />
                         <Border x:Name="Face" Margin="0,0,0,4" IsHitTestVisible="False" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ControlCornerRadius}" />
                         <Border x:Name="Rim" Margin="-2,-2,-2,2" Opacity="0" IsHitTestVisible="False" BorderBrush="{DynamicResource LocalWhiteBrush}" BorderThickness="2" CornerRadius="8" />
                         <ContentPresenter x:Name="Content" Margin="0,0,0,4" IsHitTestVisible="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                           RecognizesAccessKey="True" TextElement.Foreground="{TemplateBinding Foreground}" />
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Danger">
+                            <Setter TargetName="LedgeShade" Property="Visibility" Value="Visible" />
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard x:Name="ActionHoverIn"><Storyboard>
@@ -334,6 +665,7 @@
         </Setter>
     </Style>
     <Style x:Key="LocalGameActionEditSocket" TargetType="{x:Type Button}" BasedOn="{StaticResource LocalGameActionSocket}">
+        <Setter Property="Tag" Value="{x:Null}" />
         <Setter Property="Background" Value="{DynamicResource LocalOrangeBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource LocalOrangeLedgeBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource LocalInkBrush}" />
@@ -991,7 +1323,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
-                    <Border Background="{DynamicResource ButtonBackgroundBrush}" BorderBrush="{DynamicResource NormalBorderBrush}"
+                    <Border Margin="8,0,0,0" Background="{DynamicResource ButtonBackgroundBrush}" BorderBrush="{DynamicResource NormalBorderBrush}"
                             BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="3" Height="36"
                             VerticalAlignment="Center" SnapsToDevicePixels="True">
                         <ItemsControl ItemsSource="{Binding Games}">
