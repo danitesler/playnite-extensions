@@ -6,7 +6,7 @@
 
 **Shows a resizable info card when you hover over a game, and you pick which fields show.**
 
-**[Download GameHoverDetails 1.1.5](https://github.com/danitesler/playnite-extensions/releases/tag/gamehoverdetails-v1.1.5)**
+**[Download GameHoverDetails 1.1.6](https://github.com/danitesler/playnite-extensions/releases/tag/gamehoverdetails-v1.1.6)**
 
 ## About
 
@@ -23,7 +23,7 @@ Arrange and reorder them so your hover matches how you browse.
 ## Details
 
 - **Type:** Plugin
-- **Latest release:** [1.1.5](https://github.com/danitesler/playnite-extensions/releases/tag/gamehoverdetails-v1.1.5)
+- **Latest release:** [1.1.6](https://github.com/danitesler/playnite-extensions/releases/tag/gamehoverdetails-v1.1.6)
 - **Extension type:** GenericPlugin
 - **Tags:** Desktop, Hover, Details, Tooltip, Generic
 - **Source:** [src/GameHoverDetails](https://github.com/danitesler/playnite-extensions/tree/main/src/GameHoverDetails)

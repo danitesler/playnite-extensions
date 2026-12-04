@@ -6,7 +6,7 @@
 
 **Tight Desktop grid with stable columns that auto-adjusts the cover width as you resize.**
 
-**[Download Autogrid 1.2.0](https://github.com/danitesler/playnite-extensions/releases/tag/autogrid-v1.2.0)**
+**[Download Autogrid 1.3.0](https://github.com/danitesler/playnite-extensions/releases/tag/autogrid-v1.3.0)**
 
 ## About
 
@@ -27,7 +27,7 @@ Includes optional viewport adjustment for theme gutters and debug measurement lo
 ## Details
 
 - **Type:** Plugin
-- **Latest release:** [1.2.0](https://github.com/danitesler/playnite-extensions/releases/tag/autogrid-v1.2.0)
+- **Latest release:** [1.3.0](https://github.com/danitesler/playnite-extensions/releases/tag/autogrid-v1.3.0)
 - **Extension type:** GenericPlugin
 - **Tags:** Desktop, Grid, Layout, Generic, UI
 - **Source:** [src/Autogrid](https://github.com/danitesler/playnite-extensions/tree/main/src/Autogrid)
