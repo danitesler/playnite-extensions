@@ -6,7 +6,7 @@
 
 **Unofficial Playnite desktop theme inspired by Windows XP Luna Blue, with glossy royal-blue chrome, green Start accents, warm beige surfaces, and XP-style iconography.**
 
-**[Download Greenfield XP 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/greenfieldxp-v1.5.0)**
+**[Download Greenfield XP 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/greenfieldxp-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial Playnite desktop theme inspired by Windows XP Luna Blue, with glossy 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/greenfieldxp-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/greenfieldxp-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/GreenfieldXp](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/GreenfieldXp)

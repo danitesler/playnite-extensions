@@ -6,7 +6,7 @@
 
 **Crysis 2-inspired dark theme: near-black honeycomb panels, pale mint ink, a grained band on whatever is selected, chamfered plates, HUD-style segmented bars and corner brackets on covers. Unofficial, not affiliated with Crytek or Electronic Arts.**
 
-**[Download Visorline 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/visorline-v1.5.0)**
+**[Download Visorline 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/visorline-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Crysis 2-inspired dark theme: near-black honeycomb panels, pale mint ink, a grai
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/visorline-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/visorline-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Visorline](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Visorline)

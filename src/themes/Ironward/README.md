@@ -6,7 +6,7 @@
 
 **DOOM: The Dark Ages-inspired dark verdigris-iron & molten-ember theme: spearhead-tipped silver-teal rules, engraved Cinzel headings, hex-chamfered forge selection plates, sea-steel hover washes, diamond sliders, and armor-jade state indicators. Unofficial, not affiliated with id Software or Bethesda Softworks.**
 
-**[Download Ironward 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/ironward-v1.5.0)**
+**[Download Ironward 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/ironward-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial DOOM: The Dark Ages-inspired dark Playnite desktop theme: abyssal ver
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/ironward-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/ironward-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Ironward](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Ironward)

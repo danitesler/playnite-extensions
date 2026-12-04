@@ -6,7 +6,7 @@
 
 **A grunge-ink dark theme with cobalt lightning, inspired by Infamous 2 (unofficial, not affiliated).**
 
-**[Download Inkbolt 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/inkbolt-v1.5.0)**
+**[Download Inkbolt 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/inkbolt-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A grunge-ink dark theme with cobalt lightning, inspired by Infamous 2 (unofficia
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/inkbolt-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/inkbolt-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Inkbolt](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Inkbolt)

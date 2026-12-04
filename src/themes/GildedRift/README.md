@@ -6,7 +6,7 @@
 
 **A dark navy and hextech gold theme: bevelled gold frames, a winged Play plate and a glowing crest, inspired by the League of Legends client (unofficial, not affiliated).**
 
-**[Download Gilded Rift 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/gildedrift-v1.5.0)**
+**[Download Gilded Rift 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/gildedrift-v1.5.1)**
 
 ## Screenshots
 
@@ -30,7 +30,7 @@ Inspired by the League of Legends client and Wild Rift. Unofficial fan theme: no
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/gildedrift-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/gildedrift-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/GildedRift](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/GildedRift)

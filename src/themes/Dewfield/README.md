@@ -6,7 +6,7 @@
 
 **A Stardew Valley-inspired light farmstead theme with carved wood bevels, warm honey parchment, and emerald harvest accents. An unofficial fan theme.**
 
-**[Download Dewfield 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/dewfield-v1.5.0)**
+**[Download Dewfield 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/dewfield-v1.5.1)**
 
 ## Screenshots
 
@@ -30,7 +30,7 @@ headers, meadow-green harvest buttons, and a starwater-blue running indicator. A
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/dewfield-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/dewfield-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Dewfield](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Dewfield)

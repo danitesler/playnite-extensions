@@ -6,7 +6,7 @@
 
 **Unofficial Sims 4-inspired light theme: a Sims-blue faceted rail with round disc buttons, white plates on a pale page, a big white Play disc with a green triangle that blooms and springs, green gloss selection, and an orange lozenge that bobs over the running game.**
 
-**[Download Plumbline 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/plumbline-v1.5.0)**
+**[Download Plumbline 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/plumbline-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial Sims 4-inspired light theme: a Sims-blue faceted rail with round disc
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/plumbline-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/plumbline-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Plumbline](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Plumbline)

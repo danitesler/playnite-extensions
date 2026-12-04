@@ -6,7 +6,7 @@
 
 **Dishonored 2-inspired dark theme: the white dry-brush menu cursor for selection and Play, torn ink plates, marble paper rows with frost edges, cracked-glass shards, keycap prompts and pen-script captions over cold slate. Unofficial, not affiliated with Arkane Studios or Bethesda.**
 
-**[Download Whalebone 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/whalebone-v1.5.0)**
+**[Download Whalebone 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/whalebone-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Dishonored 2-inspired dark theme: the white dry-brush menu cursor for selection 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/whalebone-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/whalebone-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Whalebone](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Whalebone)

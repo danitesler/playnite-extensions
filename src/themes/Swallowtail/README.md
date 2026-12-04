@@ -6,7 +6,7 @@
 
 **Unofficial fan-made dark Playnite desktop theme inspired by Return to Monkey Island's nocturnal Caribbean theater menus, swallowtail ribbons, notched-octagon controls, and hand-cut frames.**
 
-**[Download Swallowtail 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/swallowtail-v1.5.0)**
+**[Download Swallowtail 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/swallowtail-v1.5.1)**
 
 ## Screenshots
 
@@ -36,7 +36,7 @@ Unofficial fan theme: not affiliated with or endorsed by Terrible Toybox, Devolv
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/swallowtail-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/swallowtail-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Swallowtail](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Swallowtail)

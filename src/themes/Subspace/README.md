@@ -6,7 +6,7 @@
 
 **A Star Trek LCARS-inspired dark bridge-console theme with sweeping tangerine-and-violet elbow frames, segmented telemetry bars, pill-capped controls, and Warp Ops teal running sweeps. An unofficial fan theme.**
 
-**[Download Subspace 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/subspace-v1.5.0)**
+**[Download Subspace 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/subspace-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A Star Trek LCARS-inspired dark bridge-console theme with sweeping tangerine-and
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/subspace-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/subspace-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Subspace](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Subspace)

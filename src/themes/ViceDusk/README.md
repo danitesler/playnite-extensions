@@ -6,7 +6,7 @@
 
 **An unofficial dark Vice sunset magenta-plum, neon flamingo, white-fade bar, and coastal palm Playnite desktop theme.**
 
-**[Download Vice Dusk 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/vicedusk-v1.5.0)**
+**[Download Vice Dusk 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/vicedusk-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ An unofficial dark Vice sunset magenta-plum, neon flamingo, white-fade bar, and 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/vicedusk-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/vicedusk-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/ViceDusk](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/ViceDusk)

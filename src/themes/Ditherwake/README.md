@@ -6,7 +6,7 @@
 
 **A Return of the Obra Dinn-inspired 1-bit copperplate ledger theme with IBM 8503 vellum inversion, Bayer-dithered woodcut frames, Memento Mortem watch dial controls, and IBM 5151 phosphor running tallies. An unofficial fan theme.**
 
-**[Download Ditherwake 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/ditherwake-v1.5.0)**
+**[Download Ditherwake 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/ditherwake-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A Return of the Obra Dinn-inspired 1-bit copperplate ledger theme with IBM 8503 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/ditherwake-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/ditherwake-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Ditherwake](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Ditherwake)

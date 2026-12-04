@@ -6,7 +6,7 @@
 
 **An Evil Genius 2-inspired dark lair-console theme: a blueprint-navy war room with mustard pictogram tiles, skewed tape labels, a ring-bound dossier for game details, odometer scores and a purple scheme running indicator. An unofficial fan theme.**
 
-**[Download Henchwork 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/henchwork-v1.5.0)**
+**[Download Henchwork 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/henchwork-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ An Evil Genius 2-inspired dark lair-console theme: a blueprint-navy war room wit
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/henchwork-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/henchwork-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Henchwork](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Henchwork)

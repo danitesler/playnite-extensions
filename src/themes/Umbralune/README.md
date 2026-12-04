@@ -6,7 +6,7 @@
 
 **Nocturnal sapphire, moon-cyan, and solar gold desktop theme inspired by Bayonetta 2.**
 
-**[Download Umbralune 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/umbralune-v1.5.0)**
+**[Download Umbralune 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/umbralune-v1.5.1)**
 
 ## Screenshots
 
@@ -36,7 +36,7 @@ Unofficial fan work, not affiliated with or endorsed by PlatinumGames, SEGA, or 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/umbralune-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/umbralune-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop, Blue, Gold, Gaming
 - **Source:** [src/themes/Umbralune](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Umbralune)

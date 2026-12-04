@@ -6,7 +6,7 @@
 
 **Unofficial NieR:Automata-inspired light Playnite desktop theme: warm khaki parchment, inverted charcoal-olive slabs, musical double-bars, diamond friezes, and terracotta rust alerts.**
 
-**[Download Black Box 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/blackbox-v1.5.0)**
+**[Download Black Box 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/blackbox-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A light Playnite desktop theme inspired by the YoRHa operating system UI and HUD
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/blackbox-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/blackbox-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/BlackBox](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/BlackBox)

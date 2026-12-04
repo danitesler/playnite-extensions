@@ -6,7 +6,7 @@
 
 **A warm tavern theme inspired by the Hearthstone interface: dark wood, brass trim, gold selection, parchment tooltips and a Choose-style Play button.**
 
-**[Download Hearthside 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/hearthside-v1.5.0)**
+**[Download Hearthside 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/hearthside-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Dark tavern wood framed in brass, Belwe-style gold headings (bundled open Rakkas
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/hearthside-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/hearthside-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Hearthside](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Hearthside)

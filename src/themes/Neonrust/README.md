@@ -6,7 +6,7 @@
 
 **Unofficial RAGE 2-inspired Ranger Datapad and wasteland-punk desktop theme.**
 
-**[Download Neonrust 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/neonrust-v1.5.0)**
+**[Download Neonrust 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/neonrust-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial RAGE 2-inspired Ranger Datapad and wasteland-punk desktop theme.
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/neonrust-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/neonrust-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Neonrust](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Neonrust)

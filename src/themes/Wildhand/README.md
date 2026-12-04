@@ -6,7 +6,7 @@
 
 **Unofficial Balatro-inspired theme: slate HUD panels on green felt, ledged blue, red and orange plates.**
 
-**[Download Wildhand 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/wildhand-v1.5.0)**
+**[Download Wildhand 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/wildhand-v1.5.1)**
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Nunito and Pixelify Sans are bundled (SIL Open Font License). No game art, logo,
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/wildhand-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/wildhand-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop, Gaming, Green
 - **Source:** [src/themes/Wildhand](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Wildhand)

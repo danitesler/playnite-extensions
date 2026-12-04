@@ -6,7 +6,7 @@
 
 **Star Wars: Galactic Racer inspired (unofficial): a light theme of warm paper, ink type, vermilion selection pills, teal buttons and racing stripes.**
 
-**[Download Slipstream 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/slipstream-v1.5.0)**
+**[Download Slipstream 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/slipstream-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A light Playnite desktop theme inspired by the menus of Star Wars: Galactic Race
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/slipstream-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/slipstream-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Slipstream](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Slipstream)

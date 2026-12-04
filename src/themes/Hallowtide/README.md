@@ -6,7 +6,7 @@
 
 **An inked storybook theme: parchment pages, rope frames, torn paper and lantern light, inspired by the quest book of All Hallows: The Land of Lost Dreams. Unofficial.**
 
-**[Download Hallowtide 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/hallowtide-v1.5.0)**
+**[Download Hallowtide 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/hallowtide-v1.5.1)**
 
 ## Screenshots
 
@@ -34,7 +34,7 @@ Unofficial fan theme, not affiliated with or endorsed by the creators of All Hal
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/hallowtide-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/hallowtide-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Hallowtide](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Hallowtide)

@@ -6,7 +6,7 @@
 
 **Unofficial MotorStorm: RC-inspired Playnite desktop theme with a scratched concrete cutting-mat workbench, matte-black injection-molded RC sprue frames, ragged ink-splatter chrome, and Motorsport Amber accents.**
 
-**[Download Enginecrash 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/enginecrash-v1.5.0)**
+**[Download Enginecrash 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/enginecrash-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial MotorStorm: RC-inspired Playnite desktop theme with a scratched concr
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/enginecrash-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/enginecrash-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Enginecrash](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Enginecrash)

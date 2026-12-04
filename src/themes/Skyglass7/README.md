@@ -6,7 +6,7 @@
 
 **Unofficial Playnite desktop theme inspired by Windows Vista and Windows 7 Aero Glass, with frosted sky-aurora glass chrome, 50%-split specular buttons, etched Aero menus, and luminous emerald taskbar progress states.**
 
-**[Download Skyglass 7 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/skyglass7-v1.5.0)**
+**[Download Skyglass 7 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/skyglass7-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial Playnite desktop theme inspired by Windows Vista and Windows 7 Aero G
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/skyglass7-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/skyglass7-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Skyglass7](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Skyglass7)

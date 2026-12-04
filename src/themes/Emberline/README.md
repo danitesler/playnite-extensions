@@ -6,7 +6,7 @@
 
 **Gears 5-inspired dark theme: black plates with hairline edges, a burning ember frame on whatever is selected, flare-lit panel rules and white key caps. Unofficial, not affiliated with The Coalition or Microsoft.**
 
-**[Download Emberline 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/emberline-v1.5.0)**
+**[Download Emberline 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/emberline-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Gears 5-inspired dark theme: black plates with hairline edges, a burning ember f
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/emberline-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/emberline-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Emberline](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Emberline)

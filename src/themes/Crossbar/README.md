@@ -6,7 +6,7 @@
 
 **An unofficial PS3 XMB-inspired Playnite theme: drifting light waves on a month-colored gradient, a cross of icon bars and glowing white selection.**
 
-**[Download Crossbar 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.0)**
+**[Download Crossbar 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ An unofficial PS3 XMB-inspired Playnite theme: drifting light waves on a month-c
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Crossbar](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Crossbar)

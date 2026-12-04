@@ -6,7 +6,7 @@
 
 **Unofficial fan theme inspired by the molded charcoal baseplate, chamfered cerulean brick frames, studded violet header plaques, canary yellow focus bars, and Technic axle controls of LEGO Party!**
 
-**[Download Studlock 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/studlock-v1.5.0)**
+**[Download Studlock 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/studlock-v1.5.1)**
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Unofficial fan theme; not affiliated with or endorsed by The LEGO Group, SMG Stu
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/studlock-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/studlock-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Studlock](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Studlock)

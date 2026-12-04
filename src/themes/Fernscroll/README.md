@@ -6,7 +6,7 @@
 
 **Storybook parchment light theme inspired by the hand-inked menus, plum-espresso plaques, forest green banners, and botanical scroll flourishes of Snufkin: Melody of Moominvalley. Unofficial, not affiliated with Hyper Games or Moomin Characters.**
 
-**[Download Fernscroll 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/fernscroll-v1.5.0)**
+**[Download Fernscroll 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/fernscroll-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Storybook parchment light theme inspired by the hand-inked menus, plum-espresso 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/fernscroll-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/fernscroll-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Fernscroll](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Fernscroll)

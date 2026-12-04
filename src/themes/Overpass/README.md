@@ -6,7 +6,7 @@
 
 **Unofficial GTA IV-inspired monochrome Liberty cartographic and Swiss editorial dark theme with subtle amber-orange highlights.**
 
-**[Download Overpass 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/overpass-v1.5.0)**
+**[Download Overpass 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/overpass-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Unofficial GTA IV-inspired monochrome Liberty cartographic and Swiss editorial d
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/overpass-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/overpass-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Overpass](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Overpass)

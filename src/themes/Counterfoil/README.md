@@ -6,7 +6,7 @@
 
 **A Disco Elysium-inspired dark desktop theme with a film-strip ledger and vermilion dialogue choices. An unofficial fan theme.**
 
-**[Download Counterfoil 1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/counterfoil-v1.5.0)**
+**[Download Counterfoil 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/counterfoil-v1.5.1)**
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ A Disco Elysium-inspired dark desktop theme with a film-strip ledger and vermili
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.0](https://github.com/danitesler/playnite-extensions/releases/tag/counterfoil-v1.5.0)
+- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/counterfoil-v1.5.1)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Counterfoil](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Counterfoil)
