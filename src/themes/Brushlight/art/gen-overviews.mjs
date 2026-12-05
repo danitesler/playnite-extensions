@@ -52,8 +52,20 @@ ${indent(META_GROUPS.map(g => metadataGroup(g, 'stack', { margin: '0,8,0,0', pad
 </Grid>`;
 // Hero: the banner art, a faint smoke toward its foot, and the page's own black painting over the foot in horizontal dry-brush
 // streaks (brush-foot.png as OpacityMask on a page-colour strip): the art is painted out rather than faded.
-const hero = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
-${indent(heroVisibilityStyle(), 4)}
+// A wrapped title makes the band taller; the art's minimum height follows, so its edge never cuts through the extra lines.
+const growingArtStyle = (prefix) => heroVisibilityStyle()
+  .replace(/\n( *)<Setter Property="Height" Value="\{DynamicResource GameBannerHeight\}" \/>/, (m, pad) => `${m}
+${pad}<Setter Property="MinHeight">
+${pad}    <Setter.Value>
+${pad}        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="0 &lt; x * y ? x + y : 0">
+${pad}            <Binding Path="Tag" RelativeSource="{RelativeSource Self}" />
+${pad}            <Binding Path="ActualHeight" ElementName="${prefix}HeroTitleOverflow" />
+${pad}        </MultiBinding>
+${pad}    </Setter.Value>
+${pad}</Setter>`)
+  .replace(/\n( *)<Setter Property="Height" Value="0" \/>/g, (m, pad) => `${m}\n${pad}<Setter Property="MinHeight" Value="0" />`);
+const hero = (prefix) => `<Grid x:Name="HeroArt" Tag="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
+${indent(growingArtStyle(prefix), 4)}
     <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
 ${indent(bannerDarkeningFloor(), 4)}
     <Rectangle>
@@ -130,10 +142,9 @@ const bandSpacer = (prefix, floor) => `<Border x:Name="${prefix}BannerSpacer" Mi
         <Style TargetType="Border">
             <Setter Property="Height">
                 <Setter.Value>
-                    <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(${floor}, x * 1 - (y - z))">
+                    <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(${floor}, x * 1 - y)">
                         <Binding Path="ActualHeight" ElementName="HeroArt" />
                         <Binding Path="ActualHeight" ElementName="TitleBand" />
-                        <Binding Path="ActualHeight" ElementName="${prefix}HeroTitleOverflow" />
                     </MultiBinding>
                 </Setter.Value>
             </Setter>
@@ -167,7 +178,7 @@ const details = `<!--
                     <ScrollViewer x:Name="PART_ScrollViewHost" Visibility="Visible" Style="{DynamicResource DetailsScrollViewer}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <Grid x:Name="PageRoot" UseLayoutRounding="True">
 ${indent(pageRootStyle(), 28)}
-${indent(hero, 28)}
+${indent(hero('Details'), 28)}
                             <StackPanel Margin="28,0,28,28">
 ${indent(hideWhenEmpty, 32)}
 ${indent(bandSpacer('Details', 20), 32)}
@@ -249,7 +260,7 @@ const grid = `<!--
                             <ScrollViewer CanContentScroll="False" x:Name="PART_ScrollViewHost" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                 <Grid x:Name="PageRoot" UseLayoutRounding="True">
 ${indent(pageRootStyle(), 36)}
-${indent(hero, 36)}
+${indent(hero('Grid'), 36)}
                                     <StackPanel Panel.ZIndex="2" Margin="22,0,22,24">
 ${indent(hideWhenEmpty, 40)}
 ${indent(bandSpacer('Grid', 14), 40)}

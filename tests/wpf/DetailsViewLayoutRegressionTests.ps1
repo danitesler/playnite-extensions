@@ -46,13 +46,19 @@ foreach ($theme in $themes) {
     $math = [HexInnovation.MathConverter]::new()
     if ($heightMulti) {
         $expression = $heightMulti.GetAttribute('ConverterParameter')
-        $control = Parse-Template ('<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" /><Border Name="TitleBand" Height="100" VerticalAlignment="Top" /><Border Name="DetailsHeroTitleOverflow" Height="0" VerticalAlignment="Top" />' + $spacer.OuterXml)
+        $artMin = $xml.SelectSingleNode('//*[@*[local-name()="Name"]="HeroArt"]//*[local-name()="Setter"][@Property="MinHeight"]//*[local-name()="MultiBinding"]')
+        $wraps = $xml.SelectSingleNode('//*[@*[local-name()="Name"]="PART_TextDisplayName"]').GetAttribute('TextWrapping') -eq 'Wrap'
+        if ($wraps -and -not $artMin) { throw "$($theme.key): the banner art must grow with a wrapped title, or its edge cuts through the extra lines" }
+        $artProbe = if ($artMin) {
+            '<Border Name="HeroArt" Tag="{DynamicResource GameBannerHeight}" VerticalAlignment="Top"><Border.Style><Style TargetType="Border"><Setter Property="Height" Value="{DynamicResource GameBannerHeight}" /><Setter Property="MinHeight"><Setter.Value>' + $artMin.OuterXml + '</Setter.Value></Setter></Style></Border.Style></Border>'
+        } else { '<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" />' }
+        $control = Parse-Template ($artProbe + '<Border Name="TitleBand" Height="100" VerticalAlignment="Top" /><Border Name="DetailsHeroTitleOverflow" Height="0" VerticalAlignment="Top" />' + $spacer.OuterXml)
         $hero = $control.Template.FindName('HeroArt',$control)
         $band = $control.Template.FindName('TitleBand',$control)
         $gap = $control.Template.FindName($name,$control)
         $multiMath = [Windows.Data.IMultiValueConverter]$math
         $overflowBlock = $control.Template.FindName('DetailsHeroTitleOverflow',$control)
-        if (@($heightMulti.SelectNodes('*[local-name()="Binding"]')).Count -ne 3) { throw "$($theme.key): a band spacer must also read DetailsHeroTitleOverflow, or a long title moves the header up" }
+        if (@($heightMulti.SelectNodes('*[local-name()="Binding"]')).Count -ne $(if ($artMin) { 2 } else { 3 })) { throw "$($theme.key): the band spacer must keep a long title from moving the header (art grows: art - band; art fixed: also DetailsHeroTitleOverflow)" }
         # A wrapped title adds the same height to the band and the overflow block; the gutter must not change.
         foreach ($case in @(@(100.0,0.0), @(168.0,0.0), @(100.0,44.0), @(168.0,88.0))) {
             $bandH = $case[0]
@@ -62,6 +68,10 @@ foreach ($theme in $themes) {
                 $control.Resources['GameBannerHeight'] = [double]$value
                 Settle $control
                 $expected = if ($value -eq 0) { $floor } else { [math]::Max($floor,$multiMath.Convert([object[]]@([double]$value, [double]$bandH, 0.0),[double],$expression,[Globalization.CultureInfo]::InvariantCulture)) }
+                if ($artMin) {
+                    $wantArt = if ($value -eq 0) { 0 } else { $value + $case[1] }
+                    if ([math]::Abs($hero.ActualHeight - $wantArt) -gt 0.1) { throw "$($theme.key): art stays short of the wrapped title at banner=$value (art=$($hero.ActualHeight), expected=$wantArt)" }
+                }
                 if ([math]::Abs($gap.ActualHeight-$expected) -gt 0.1) { throw "$($theme.key): incorrect details gutter at banner=$value band=$bandH (actual=$($gap.ActualHeight), expected=$expected)" }
                 $bannerChecks++
             }
