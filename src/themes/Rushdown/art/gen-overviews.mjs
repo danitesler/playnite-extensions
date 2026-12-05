@@ -257,7 +257,7 @@ ${indent(sectionHeading('LOCNotesLabel', false), 8)}
 
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Clean page-matched bottom gradient fade (no top outline over cover art; no OpacityMask behind PlayButton) -->
     <Rectangle>

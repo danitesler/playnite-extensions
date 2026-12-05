@@ -47,7 +47,7 @@ Buttons 20,5 (trapezoid slant 7px each side); inputs 10,5 (32px); menu panel 6 u
 
 ## Game page
 
-`art/gen-overviews.mjs` writes both overviews (then `scripts/game-page-breakpoints.mjs`). The banner is painted out by horizontal dry-brush streaks (`brush-foot.png` on a page-colour strip); a smoke band fading to the right holds the title (cream Cinzel over the Victory rule) and the actions. Play is the combat command stroke over an ochre smear; More and Edit are key prompt squares; the metadata is one description card (`LocalCardTemplate`) with tick-rule group breaks, skill-node scores (`LocalNodeTemplate` + Oswald) and lozenge chips. Empty page: the mark over a faint lattice with red and white petals drifting (`LocalEmptyCanvasTemplate`). Pane position: `GameDetailsPanePosition` Right / Left / Center / Stretch. Grid side panel close: a 28x28 skill node, danger red on hover.
+`art/gen-overviews.mjs` writes both overviews (then `scripts/game-page-breakpoints.mjs`). The banner is painted out by horizontal dry-brush streaks (`brush-foot.png` on a page-colour strip); an even smoke band ending on the bottom edge of the banner holds the title (cream Cinzel over the Victory rule) and the actions. Play is the combat command stroke over an ochre smear; More and Edit are key prompt squares; the metadata is one description card (`LocalCardTemplate`) with tick-rule group breaks, skill-node scores (`LocalNodeTemplate` + Oswald) and lozenge chips. Empty page: the mark over a faint lattice with red and white petals drifting (`LocalEmptyCanvasTemplate`). Pane position: `GameDetailsPanePosition` Right / Left / Center / Stretch. Grid side panel close: a 28x28 skill node, danger red on hover.
 
 ## Components
 

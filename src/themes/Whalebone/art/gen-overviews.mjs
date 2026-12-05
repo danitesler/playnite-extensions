@@ -76,7 +76,7 @@ ${indent(layout === 'side' ? withLeaders(groups) : groups, 20)}
 
 const heroArt = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor({ comment: false }), 4)}
     <Rectangle Height="110" VerticalAlignment="Top" Opacity="0.65">
         <Rectangle.Fill>

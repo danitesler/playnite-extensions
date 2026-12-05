@@ -4,6 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyGamePageBreakpoints } from './game-page-breakpoints.mjs';
 import { applyActionButtonsPosition } from './game-action-buttons-position.mjs';
+import { applySteamLoaderGeometry } from './steam-loader-skin.mjs';
 import { injectPluginIntegrations } from './lib/theme-plugins.mjs';
 import { pinPageBackdrop } from './pin-page-backdrop.mjs';
 import { applyThemeExtras, linkStyleFor, patchComboBoxFor } from './theme-extras.mjs';
@@ -1088,29 +1089,32 @@ export function injectGameActivityPanel(source, prefix = 'Details', themeSrcDir 
 }
 
 /** Apply responsive breakpoints and write DetailsViewGameOverview.xaml and GridViewGameOverview.xaml. */
-export function writeOverviews(outDir, detailsSource, gridSource) {
+export function writeOverviews(outDir, detailsSource, gridSource, options = {}) {
+  // options.post(xaml, 'Details' | 'Grid'): a theme's own last edit, after the plugin sections have been injected.
+  const post = options.post || ((xaml) => xaml);
   const viewsDir = basename(outDir) === 'Views' ? outDir : join(outDir, 'Views');
   const themeSrcDir = basename(outDir) === 'Views' ? dirname(outDir) : outDir;
   mkdirSync(viewsDir, { recursive: true });
-  const responsiveDetails = applyActionButtonsPosition(
+  const skinKey = basename(themeSrcDir) === 'src' ? basename(dirname(themeSrcDir)) : basename(themeSrcDir);
+  const responsiveDetails = post(applyActionButtonsPosition(
     injectPluginIntegrations(
       injectGameActivityPanel(applyGamePageBreakpoints(detailsSource, 'Details'), 'Details', themeSrcDir),
       'Details',
       themeSrcDir
     ),
     'Details'
-  );
-  const responsiveGrid = applyActionButtonsPosition(
+  ), 'Details');
+  const responsiveGrid = post(applyActionButtonsPosition(
     injectPluginIntegrations(
       injectGameActivityPanel(applyGamePageBreakpoints(gridSource, 'Grid'), 'Grid', themeSrcDir),
       'Grid',
       themeSrcDir
     ),
     'Grid'
-  );
-  writeFileSync(join(viewsDir, 'DetailsViewGameOverview.xaml'), applyThemeExtras(pinPageBackdrop(responsiveDetails), linkStyleFor(join(viewsDir, 'DetailsViewGameOverview.xaml'))), 'utf8');
+  ), 'Grid');
+  writeFileSync(join(viewsDir, 'DetailsViewGameOverview.xaml'), applyThemeExtras(applySteamLoaderGeometry(pinPageBackdrop(responsiveDetails), skinKey, themeSrcDir), linkStyleFor(join(viewsDir, 'DetailsViewGameOverview.xaml'))), 'utf8');
   alignMetadata(join(viewsDir, 'DetailsViewGameOverview.xaml'));
-  writeFileSync(join(viewsDir, 'GridViewGameOverview.xaml'), applyThemeExtras(pinPageBackdrop(responsiveGrid), linkStyleFor(join(viewsDir, 'GridViewGameOverview.xaml'))), 'utf8');
+  writeFileSync(join(viewsDir, 'GridViewGameOverview.xaml'), applyThemeExtras(applySteamLoaderGeometry(pinPageBackdrop(responsiveGrid), skinKey, themeSrcDir), linkStyleFor(join(viewsDir, 'GridViewGameOverview.xaml'))), 'utf8');
   patchComboBoxFor(join(viewsDir, 'GridViewGameOverview.xaml'));
   alignMetadata(join(viewsDir, 'GridViewGameOverview.xaml'));
   console.log('wrote both overviews');

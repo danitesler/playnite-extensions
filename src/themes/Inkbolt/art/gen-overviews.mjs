@@ -82,7 +82,7 @@ ${indent(groups.map(g => metadataGroup(g, layout, { fieldOptions })).join('\n'),
 // The cobalt corner ribbon is page decor, not banner: it sits outside HeroArt, so it survives window-art mode and a banner height of 0.
 const heroArt = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <Rectangle Height="120" VerticalAlignment="Top" Opacity="0.7">
         <Rectangle.Fill>

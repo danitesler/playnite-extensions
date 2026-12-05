@@ -143,7 +143,7 @@ const steam = () => steamScreenshotsGate({
 // ---------------------------------------------------------------------------------------------- banner, header, empty state
 const banner = () => `<Grid x:Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" ClipToBounds="True" IsHitTestVisible="False">
 ${heroVisibilityStyle({ mode: 'visibility', includeNullGame: false })}
-<FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+<FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" HorizontalAlignment="Center" VerticalAlignment="Center" />
 ${bannerDarkeningFloor()}
 <!-- The art is toned toward the book's plum night and faded into the page by plain gradients: no OpacityMask on the banner, which left dark seams behind the animated Play button on scaled displays. -->
 <Border Background="{DynamicResource ArtTintBrush}" />

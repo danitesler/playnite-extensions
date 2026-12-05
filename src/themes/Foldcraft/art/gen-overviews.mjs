@@ -291,7 +291,7 @@ ${indent(sectionHeading('LOCNotesLabel'), 8)}
 
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Ochre & Cerulean Corner Origami Tabs tucked inside hero upper frame -->
     <Path HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,12,0,0" Width="18" Height="18" Stretch="Fill"

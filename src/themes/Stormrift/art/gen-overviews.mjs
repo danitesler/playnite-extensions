@@ -70,7 +70,8 @@ ${indent(bannerDarkeningFloor({ comment: false }), 4)}
             </LinearGradientBrush>
         </Rectangle.Fill>
     </Rectangle>
-    <Rectangle>
+    <!-- Bottom fade overdraw: a fractional device-pixel edge would otherwise leave the art's last row as a 1px line -->
+    <Rectangle Margin="0,0,0,-2">
         <Rectangle.Fill>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                 <GradientStop Color="#00000000" Offset="0.24" />

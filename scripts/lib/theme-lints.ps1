@@ -76,6 +76,45 @@ function Get-ElementLabel {
     return "<$($Element.LocalName)>"
 }
 
+function Test-SidebarScroll {
+    <#
+        src/themes/AGENTS.md "Sidebar": the icon rail scrolls when add-on items overflow, but it never shows a scrollbar.
+        Auto or Visible reserves the bar's width inside the rail and shifts every icon. Hidden keeps mouse, touch and
+        keyboard scrolling and takes no space. Disabled is only for the axis that rail position does not scroll.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $relative = "Views/Sidebar.xaml"
+    $path = Join-Path $Directory $relative
+    if (-not (Test-Path $path)) { return @() }
+    $doc = Read-XamlDocument $path
+    if (-not $doc) { return @() }
+    $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $relative
+    $scroller = $doc.SelectSingleNode("//*[local-name()='ScrollViewer'][@*[local-name()='Name']='ScrollSidebarItems']")
+    if (-not $scroller) {
+        $panel = $doc.SelectSingleNode("//*[@*[local-name()='Name']='PART_PanelSideBarItems']")
+        if ($panel -and $panel.ParentNode.LocalName -eq 'ScrollViewer') { $scroller = $panel.ParentNode }
+    }
+    if (-not $scroller) {
+        return @("${where}: no ScrollSidebarItems ScrollViewer, so the icon rail cannot scroll without a bar.")
+    }
+    $errors = [System.Collections.Generic.List[string]]::new()
+    foreach ($axis in @("HorizontalScrollBarVisibility", "VerticalScrollBarVisibility")) {
+        $value = $scroller.GetAttribute($axis)
+        if ($value -notin @("Hidden", "Disabled")) {
+            $shown = if ($value) { $value } else { "Auto (unset)" }
+            $errors.Add("${where}: ScrollSidebarItems ${axis} is $shown. Use Hidden so the rail scrolls without a bar shifting the icons.") | Out-Null
+        }
+        foreach ($setter in $doc.SelectNodes("//*[local-name()='Setter'][@Property='$axis'][@TargetName='ScrollSidebarItems']")) {
+            $set = $setter.GetAttribute("Value")
+            if ($set -notin @("Hidden", "Disabled")) {
+                $errors.Add("${where}: a trigger sets ScrollSidebarItems ${axis} to '$set'. Docked top or bottom must scroll with Hidden too, or the bar shifts the icons.") | Out-Null
+            }
+        }
+    }
+    return @($errors | Select-Object -Unique)
+}
+
 function Test-SidebarIconPadding {
     <#
         AGENTS.md "Sidebar Icon Sizing": an element bound to {Binding IconPadding} must not sit inside a fixed plate padding
@@ -1961,8 +2000,10 @@ function Test-SidebarAchievementsParity {
             $errors.Add("${where}: ${prefix}AchievementsPanel Background=`"$achBg`" must match GameActivity Background=`"$gaBg`".") | Out-Null
         }
 
-        $gaTitle = $gaPanel.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='GameActivity']")
-        $achTitle = $achPanel.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='Achievements']")
+        # Ribbon-style headers may be upper case and spaced ('GAME ACTIVITY'); match the words, not the casing.
+        $lowerText = "translate(translate(@Text,' ',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')"
+        $gaTitle = $gaPanel.SelectSingleNode(".//*[local-name()='TextBlock' and $lowerText='gameactivity']")
+        $achTitle = $achPanel.SelectSingleNode(".//*[local-name()='TextBlock' and $lowerText='achievements']")
         if (-not $achTitle) {
             $errors.Add("${where}: ${prefix}AchievementsPanel is missing its 'Achievements' header TextBlock.") | Out-Null
         } elseif ($gaTitle) {
@@ -2096,7 +2137,7 @@ function Test-MediaShowcaseRules {
                 }
                 if ($tplNode) {
                     $tplXml = $tplNode.OuterXml
-                    $hasStageHeight = ($tplXml -match '\(x \* 9 / 16 (?:&gt;|>) 480\) \? (?:599|480)') -or ($tplXml -match 'MaxHeight="480"' -and $tplXml -match 'MaxHeight="111"')
+                    $hasStageHeight = ($tplXml -match '\(x \* 9 / 16 (?:&gt;|>) 480\) \? (?:599|480)') -or ($tplXml -match 'MaxHeight="480"' -and ($tplXml -match 'MaxHeight="111"' -or $tplXml -match '<RowDefinition Height="111"\s*/>'))
                     if (-not $hasStageHeight) {
                         $errors.Add("${where}: SteamScreenshotsSkeletonTemplate must scale to the full 16:9 media stage height (capped at 480 + 111 = 599), never a fixed short box.") | Out-Null
                     }
@@ -2292,10 +2333,10 @@ function Test-TopPanelItemsPosition {
 
 function Test-GameActionButtonsPosition {
     <#
-        Every theme exposes GameActionButtonsPosition (Int32, default 0; ThemeModifier 0..3: 0 Bottom, 1 Left, 2 Right, 3 Top)
+        Every theme exposes GameActionButtonsPosition (Int32, default 2; ThemeModifier 0..3: 0 Bottom, 1 Left, 2 Right, 3 Top)
         with a snapping Slider.xaml trigger, and implements {prefix}HeroHeaderLayout / {prefix}HeroTitleHost /
         {prefix}HeroActionsHost in both DetailsViewGameOverview.xaml and GridViewGameOverview.xaml so Play, More, Edit
-        (and adjacent plugin controls) default under the game title and move cleanly to all four positions.
+        (and adjacent plugin controls) default to the right of the game title and move cleanly to all four positions.
     #>
     param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
 
@@ -2312,9 +2353,9 @@ function Test-GameActionButtonsPosition {
         if ($node) { $defValue = $node.InnerText.Trim() }
     }
     if ($null -eq $defValue) {
-        $errors.Add("GameActionButtonsPosition is not defined in Constants.xaml / Common.xaml (default must be 0 = Bottom).") | Out-Null
-    } elseif ($defValue -ne '0') {
-        $errors.Add("GameActionButtonsPosition defaults to '$defValue' instead of 0 (Bottom under title).") | Out-Null
+        $errors.Add("GameActionButtonsPosition is not defined in Constants.xaml / Common.xaml (default must be 2 = Right).") | Out-Null
+    } elseif ($defValue -ne '2') {
+        $errors.Add("GameActionButtonsPosition defaults to '$defValue' instead of 2 (Right of title).") | Out-Null
     }
 
     $tmPath = Join-Path $Directory 'thememodifier.yaml'
@@ -2392,6 +2433,7 @@ function Test-GameActionButtonsPosition {
             $hltb = $actionsHost.SelectSingleNode(".//*[@*[local-name()='Name']='HowLongToBeat_PluginProgressBar']/..")
             if ($hltb) { $required += $hltb.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml') }
             if ($titleHost) { $required += @($titleHost.SelectNodes(".//*[starts-with(@*[local-name()='Name'],'${prefix}HeroTitleCompanion') and local-name()!='DockPanel']") | ForEach-Object { $_.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml') }) }
+            if ($doc.SelectSingleNode("//*[@*[local-name()='Name']='${prefix}HeroTitleOverflow']")) { $required += "${prefix}HeroTitleOverflow" }
             foreach ($name in $required) {
                 if (-not $name -or $mirrored -notcontains "{Binding ActualHeight, ElementName=$name}") {
                     $errors.Add("${where}: $actionsHostName does not mirror '$name', so Left/Right buttons sit off the icon + title center (run node scripts/game-action-buttons-position.mjs).") | Out-Null
@@ -2400,6 +2442,71 @@ function Test-GameActionButtonsPosition {
         }
         if ($titleHost -and -not $titleHost.SelectSingleNode(".//*[@*[local-name()='Name']='${prefix}HeroTitleInset'][@Width='{Binding ActualWidth, ElementName=$actionsHostName}']")) {
             $errors.Add("${where}: $titleHostName needs ${prefix}HeroTitleInset so the player-count pill sits over Left (1) buttons (run node scripts/game-action-buttons-position.mjs).") | Out-Null
+        }
+        # A long title grows down from its first line: icon, buttons and pill stay put (see docs/themes/reference.md).
+        $titleText = $doc.SelectSingleNode("//*[local-name()='TextBlock'][@*[local-name()='Name']='PART_TextDisplayName']")
+        $titleRow = $doc.SelectSingleNode("//*[@*[local-name()='Name']='${prefix}HeroTitleRow']")
+        if ($titleText -and $titleRow) {
+            $fix = '(run node scripts/game-action-buttons-position.mjs)'
+            $lineRef = $titleRow.SelectSingleNode("*[local-name()='TextBlock'][@*[local-name()='Name']='${prefix}HeroTitleLine']")
+            if (-not $lineRef -or $lineRef.GetAttribute('Text') -ne 'A' -or $lineRef.GetAttribute('Visibility') -ne 'Hidden' -or $lineRef.GetAttribute('Width') -ne '0' -or $lineRef.GetAttribute('VerticalAlignment') -ne 'Top') {
+                $errors.Add("${where}: ${prefix}HeroTitleRow needs the hidden, zero-width, top-aligned one-line ${prefix}HeroTitleLine $fix.") | Out-Null
+            }
+            if ($doc.SelectSingleNode("//*[@*[local-name()='Name']='${prefix}HeroTitleReserve']")) {
+                $errors.Add("${where}: ${prefix}HeroTitleReserve (two-line reserve) is replaced by ${prefix}HeroTitleLine + ${prefix}HeroTitleOverflow $fix.") | Out-Null
+            }
+            # One-line footprint: on a vertical StackPanel the title shares with other lines, else on the title and
+            # every echo layer of it (shadow, outline: Text bound to the title).
+            # Measured element: the overlay Grid holding the title and its echo layers, else the title itself.
+            $overlay = $titleText.ParentNode
+            $isEchoEl = { param($e) $e.LocalName -eq 'TextBlock' -and $e.GetAttribute('Text') -match '^\{Binding\s+(Path=)?Text,\s*ElementName=PART_TextDisplayName[,}]' }
+            $overlayKids = @($overlay.ChildNodes | Where-Object { $_ -is [Xml.XmlElement] -and -not $_.LocalName.Contains('.') })
+            if (-not ($overlay.LocalName -eq 'Grid' -and @($overlayKids | Where-Object { & $isEchoEl $_ }).Count -and
+                      -not @($overlayKids | Where-Object { $_ -ne $titleText -and -not (& $isEchoEl $_) }).Count)) { $overlay = $null }
+            $measure = if ($overlay) { $overlay.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml') } else { 'PART_TextDisplayName' }
+            if ($overlay -and -not $measure) {
+                $errors.Add("${where}: the Grid holding PART_TextDisplayName and its echo layers needs x:Name ${prefix}HeroTitleText so the visible (echo) text is measured $fix.") | Out-Null
+            }
+            $overflowNode = $doc.SelectSingleNode("//*[@*[local-name()='Name']='${prefix}HeroTitleOverflow']")
+            if ($overflowNode -and -not $overflowNode.SelectSingleNode(".//*[local-name()='Binding'][@ElementName='$measure']")) {
+                $errors.Add("${where}: ${prefix}HeroTitleOverflow must measure $measure $fix.") | Out-Null
+            }
+            $hasFootprint = {
+                param($el)
+                $mb = $el.SelectSingleNode("*[local-name()='$($el.LocalName).Margin']/*[local-name()='MultiBinding']")
+                $mb -and $mb.GetAttribute('ConverterParameter') -match '^[\d.-]+,[\d.-]+,[\d.-]+,[\d.-]+ - Max\(0, .*x - .*y.*\)$' -and
+                    $mb.SelectSingleNode("*[local-name()='Binding'][@ElementName='$measure']") -and
+                    $mb.SelectSingleNode("*[local-name()='Binding'][@ElementName='${prefix}HeroTitleLine']")
+            }
+            $stack = $null
+            for ($n = $titleText.ParentNode; $n -and $n -ne $titleRow; $n = $n.ParentNode) {
+                if ($n.LocalName -eq 'StackPanel' -and $n.GetAttribute('Orientation') -ne 'Horizontal' -and
+                    @($n.ChildNodes | Where-Object { $_ -is [Xml.XmlElement] -and -not $_.LocalName.Contains('.') }).Count -gt 1) { $stack = $n; break }
+            }
+            $carriers = if ($stack) { @($stack) } elseif ($overlay) { @($overlay) } else { @($titleText) + @($doc.SelectNodes("//*[local-name()='TextBlock']") | Where-Object { & $isEchoEl $_ }) }
+            foreach ($el in $carriers) {
+                $label = if ($el -eq $titleText) { 'PART_TextDisplayName' } elseif ($el -eq $stack) { 'The StackPanel holding PART_TextDisplayName and the lines under it' } elseif ($el -eq $overlay) { "${prefix}HeroTitleText (title + echo layers)" } else { 'A TextBlock echoing PART_TextDisplayName' }
+                if (-not (& $hasFootprint $el)) {
+                    $errors.Add("${where}: $label needs the one-line footprint Margin (bottom minus Max(0, title height - ${prefix}HeroTitleLine)) so a long title grows down without moving the icon and buttons $fix.") | Out-Null
+                }
+            }
+            $self = if ($overlay) { $overlay } else { $titleText }
+            if (-not $stack) {
+                $va = $self.GetAttribute('VerticalAlignment')
+                if (-not $va -or $va -eq 'Stretch') {
+                    $errors.Add("${where}: $measure must set VerticalAlignment (not Stretch): its own height feeds the footprint Margin and a stretched title grows without end.") | Out-Null
+                }
+            }
+            $next = $titleRow.NextSibling
+            while ($next -and $next -isnot [Xml.XmlElement]) { $next = $next.NextSibling }
+            if (-not $next -or $next.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml') -ne "${prefix}HeroTitleOverflow") {
+                $errors.Add("${where}: ${prefix}HeroTitleOverflow must follow ${prefix}HeroTitleRow so extra title lines push the content below instead of covering it $fix.") | Out-Null
+            }
+            for ($n = $titleText.ParentNode; $n -and $n -ne $titleRow.ParentNode; $n = $n.ParentNode) {
+                if ($n -is [Xml.XmlElement] -and $n.GetAttribute('ClipToBounds') -eq 'True') {
+                    $errors.Add("${where}: $($n.LocalName) between PART_TextDisplayName and ${prefix}HeroTitleRow clips to bounds, cutting off a long title's extra lines.") | Out-Null
+                }
+            }
         }
         if ($prefix -eq 'Grid') {
             foreach ($zNode in @($layout, $titleHost)) {
@@ -2416,6 +2523,76 @@ function Test-GameActionButtonsPosition {
                 $errors.Add("${where}: ancestor <$($cur.LocalName)> of $layoutName has fixed Height=`"$h`"; use MinHeight so Bottom/Top action buttons are not clipped.") | Out-Null
             }
         }
+    }
+    return @($errors | Select-Object -Unique)
+}
+
+function Get-MarginEdge {
+    # Bottom margin in device-independent pixels from a WPF Margin string (1, 2 or 4 values).
+    param([string]$Margin, [string]$Edge = "bottom")
+    if (-not $Margin) { return 0 }
+    $parts = @($Margin -split ',' | ForEach-Object { $_.Trim() })
+    $values = @()
+    foreach ($part in $parts) { if ($part -match '^-?\d+(?:\.\d+)?$') { $values += [double]$part } }
+    if ($values.Count -eq 0) { return 0 }
+    switch ($values.Count) {
+        1 { return $values[0] }
+        2 { if ($Edge -eq "bottom") { return $values[1] } else { return $values[0] } }
+        default { if ($Edge -eq "bottom") { return $values[3] } else { return $values[0] } }
+    }
+    return 0
+}
+
+function Get-HeroFadeRectangle {
+    # The full-height banner fade: a Rectangle with no size/alignment of its own whose gradient ends on the page brush.
+    param([System.Xml.XmlDocument]$Doc)
+    foreach ($rect in $Doc.SelectNodes("//*[local-name()='Rectangle']")) {
+        if ($rect.HasAttribute('Height') -or $rect.HasAttribute('Width') -or $rect.HasAttribute('VerticalAlignment') -or $rect.HasAttribute('HorizontalAlignment')) { continue }
+        $fill = $null
+        foreach ($child in $rect.ChildNodes) { if ($child.LocalName -eq 'Rectangle.Fill') { $fill = $child } }
+        if (-not $fill) { continue }
+        $brush = $null
+        foreach ($child in $fill.ChildNodes) { if ($child.LocalName -eq 'LinearGradientBrush') { $brush = $child } }
+        if (-not $brush) { continue }
+        $stops = @($brush.ChildNodes | Where-Object { $_.LocalName -eq 'GradientStop' })
+        if ($stops.Count -eq 0) { continue }
+        $last = $stops[$stops.Count - 1]
+        if ($last.GetAttribute('Color') -notmatch 'ElementName=PageRoot') { continue }
+        $offset = 0.0
+        if ($last.GetAttribute('Offset') -match '^\d+(?:\.\d+)?$') { $offset = [double]$last.GetAttribute('Offset') }
+        if ($offset -lt 0.9) { continue }
+        return $rect
+    }
+    return $null
+}
+
+function Test-HeroFadeGuard {
+    <#
+        AGENTS.md "Banner fade": the banner art fades into the page with a full-height gradient that ends on the page
+        brush. When the banner's bottom edge lands on a fractional device pixel (custom DPI scale, fractional scroll
+        offset) the art renders one row below the fade's last row and a 1px bright line shows at the seam. Guard it by
+        keeping the art 1px short of the fade (Margin="0,0,0,1" on PART_ImageBackground) or by overdrawing the fade
+        (Margin="0,0,0,-2" on the fade Rectangle).
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    foreach ($relative in @("Views/DetailsViewGameOverview.xaml", "Views/GridViewGameOverview.xaml")) {
+        $path = Join-Path $Directory $relative
+        if (-not (Test-Path $path)) { continue }
+        $doc = Read-XamlDocument $path
+        if (-not $doc) { continue }
+        $art = $doc.SelectSingleNode("//*[@*[local-name()='Name']='PART_ImageBackground']")
+        if (-not $art) { continue }
+        $fade = Get-HeroFadeRectangle -Doc $doc
+        if (-not $fade) { continue }
+
+        $artInset = Get-MarginEdge -Margin $art.GetAttribute('Margin') -Edge "bottom"
+        $fadeOverdraw = Get-MarginEdge -Margin $fade.GetAttribute('Margin') -Edge "bottom"
+        if ($artInset -ge 1 -or $fadeOverdraw -le -1) { continue }
+
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $relative
+        $errors.Add("${where}: the banner art can render one row below the full-height page fade, leaving a 1px bright line at the seam on fractional DPI scales. Add Margin=`"0,0,0,1`" to PART_ImageBackground (art 1px short of the fade) or Margin=`"0,0,0,-2`" to the fade Rectangle.") | Out-Null
     }
     return @($errors | Select-Object -Unique)
 }

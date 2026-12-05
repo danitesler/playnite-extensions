@@ -236,7 +236,7 @@ const wallGridLayer = `<Grid IsHitTestVisible="False" SnapsToDevicePixels="True"
 
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Multi-layer S-curve fade into PageRoot.Background so banner art dissolves smoothly with zero horizontal seam -->
     <Rectangle Opacity="0.35">

@@ -2402,7 +2402,8 @@ export function normalizeSteamSkeletonTemplate(xaml) {
   if (
     tpl.includes('(x * 9 / 16 > 480) ? 599') ||
     tpl.includes('(x * 9 / 16 > 480) ? 480') ||
-    (tpl.includes('MaxHeight="480"') && tpl.includes('MaxHeight="111"'))
+    (tpl.includes('MaxHeight="480"') && tpl.includes('MaxHeight="111"')) ||
+    (tpl.includes('MaxHeight="480"') && /<RowDefinition Height="111"\s*\/>/.test(tpl))
   ) {
     return xaml;
   }

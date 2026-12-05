@@ -3,7 +3,6 @@
 import {
   META_GROUPS,
   bannerDarkeningFloor,
-  bannerSpacer,
   heroVisibilityStyle,
   hideWhenNoGame,
   indent,
@@ -124,16 +123,33 @@ const columns = `<Grid.ColumnDefinitions>
     <ColumnDefinition Width="24" />
     <ColumnDefinition Width="Auto" />
 </Grid.ColumnDefinitions>`;
-// The header band: smoke behind title and actions, strongest on the left and thinning to the right, bled past the page margins.
-const band = (inner, bleed, pad) => `<Border Background="{DynamicResource LocalScrimBrush}" Margin="-${bleed},0,-${bleed},0" Padding="${pad}">
-    <Border.OpacityMask>
-        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-            <GradientStop Color="#FF000000" Offset="0" />
-            <GradientStop Color="#99000000" Offset="0.6" />
-            <GradientStop Color="#33000000" Offset="1" />
-        </LinearGradientBrush>
-    </Border.OpacityMask>
-</Border>
+// Spacer above the band: the art height less the band, not counting extra title lines, so the band ends on the art's
+// bottom edge and a long title keeps the band's top.
+const bandSpacer = (prefix, floor) => `<Border x:Name="${prefix}BannerSpacer" MinHeight="${floor}" IsHitTestVisible="False">
+    <Border.Style>
+        <Style TargetType="Border">
+            <Setter Property="Height">
+                <Setter.Value>
+                    <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(${floor}, x * 1 - (y - z))">
+                        <Binding Path="ActualHeight" ElementName="HeroArt" />
+                        <Binding Path="ActualHeight" ElementName="TitleBand" />
+                        <Binding Path="ActualHeight" ElementName="${prefix}HeroTitleOverflow" />
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ActualHeight, ElementName=HeroArt}" Value="0">
+                    <Setter Property="Height" Value="${floor}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Visibility, ElementName=HeroArt}" Value="Collapsed">
+                    <Setter Property="Height" Value="${floor}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Border.Style>
+</Border>`;
+// The header band: even smoke behind title and actions, bled past the page margins.
+const band = (inner, bleed, pad) => `<Border Background="{DynamicResource LocalScrimBrush}" Margin="-${bleed},0,-${bleed},0" Padding="${pad}" />
 <Border Margin="-${bleed},0,-${bleed},0" Padding="${pad}">
 ${indent(inner, 4)}
 </Border>`;
@@ -154,8 +170,8 @@ ${indent(pageRootStyle(), 28)}
 ${indent(hero, 28)}
                             <StackPanel Margin="28,0,28,28">
 ${indent(hideWhenEmpty, 32)}
-${indent(bannerSpacer('x * 205 / 320', 20, 'DetailsBannerSpacer'), 32)}
-                                <Grid>
+${indent(bandSpacer('Details', 20), 32)}
+                                <Grid x:Name="TitleBand">
 ${indent(band(`<DockPanel>
 ${indent(actions(' Margin="16,0,0,0" DockPanel.Dock="Right" VerticalAlignment="Center"'), 4)}
 ${indent(title, 4)}
@@ -236,8 +252,8 @@ ${indent(pageRootStyle(), 36)}
 ${indent(hero, 36)}
                                     <StackPanel Panel.ZIndex="2" Margin="22,0,22,24">
 ${indent(hideWhenEmpty, 40)}
-${indent(bannerSpacer('x * 185 / 320', 14, 'GridBannerSpacer'), 40)}
-                                        <Grid Panel.ZIndex="2">
+${indent(bandSpacer('Grid', 14), 40)}
+                                        <Grid x:Name="TitleBand" Panel.ZIndex="2">
 ${indent(band(`<StackPanel Panel.ZIndex="2">
 ${indent(gridTitle, 4)}
 ${indent(actions(' Margin="0,14,0,0"'), 4)}

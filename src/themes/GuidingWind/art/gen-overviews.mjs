@@ -227,7 +227,7 @@ ${indent(pageRootStyle('GameOverviewBackgroundBrush'), 36)}
 
                                     <Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 40)}
-                                        <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+                                        <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 40)}
                                         <Rectangle Height="90" VerticalAlignment="Top" Opacity="0.45">
                                             <Rectangle.Fill>

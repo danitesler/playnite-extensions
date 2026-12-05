@@ -103,7 +103,7 @@ ${indent(META_GROUPS.map(g => metadataGroup(g, layout, {
 // banner and solid at 96% like the preview.
 const heroArt = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <Rectangle>
         <Rectangle.Fill>

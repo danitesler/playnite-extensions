@@ -188,7 +188,7 @@ ${indent(notes, 4)}
 // black scrim darkens it toward the title and a second gradient fades it into the page color, read from PageRoot.
 const HERO = `<Grid x:Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" ClipToBounds="True" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle({ mode: 'visibility', includeNullGame: false }), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1"
                HorizontalAlignment="Center" VerticalAlignment="Center" />
 ${indent(bannerDarkeningFloor(), 4)}
     <Rectangle>

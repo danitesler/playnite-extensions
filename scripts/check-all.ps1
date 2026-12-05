@@ -109,6 +109,7 @@ if ($onWindows -and $themes.Count -gt 0 -and -not $failed.Contains("build themes
         'ProgressWindowRegressionTests.ps1'
         'SidePanelCloseButtonRegressionTests.ps1'
         'StaticBackgroundRegressionTests.ps1'
+        'TitleOverflowRegressionTests.ps1'
         'ThemeLoadRegressionTests.ps1'
     )
     $hasConverter = $PlaynitePath -and (Test-Path -LiteralPath (Join-Path $PlaynitePath 'MathConverter.dll') -PathType Leaf)

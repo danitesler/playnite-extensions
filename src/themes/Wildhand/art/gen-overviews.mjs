@@ -164,9 +164,31 @@ const actions = (attrs) => `<StackPanel Orientation="Horizontal"${attrs}>
 ${indent(square('PART_ButtonMoreActions', 'LOCMoreAction', 'IconOptions', 'LocalGameActionSocket'), 4)}
 ${indent(square('PART_ButtonEditGame', 'LOCEditGame', 'IconEdit', 'LocalGameActionEditSocket'), 4)}
 </StackPanel>`;
+const steamEmpty = `<Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="72" />
+    </Grid.RowDefinitions>
+    <Border Grid.Row="0" Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1" />
+    <Grid Grid.Row="1" Margin="0,8,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1" />
+        <Border Grid.Column="2" Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1" />
+        <Border Grid.Column="4" Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1" />
+        <Border Grid.Column="6" Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1" />
+        <Border Grid.Column="8" Background="{DynamicResource ExpanderBackgroundBrush}" BorderBrush="{DynamicResource SlotBorderBrush}" BorderThickness="1" />
+    </Grid>
+</Grid>`;
 const steam = steamScreenshotsGate({
-  margin: '0,0,0,18',
-  skeletonContent: '',
+  margin: '0',
+  skeletonHeight: '{Binding ActualHeight, ElementName=DetailsMediaPaneSteam}',
+  skeletonContent: steamEmpty,
 });
 // Section heading: money-gold Pixelify Sans caption over a dotted leader.
 const heading = (loc) => `<StackPanel Margin="0,0,0,10" HorizontalAlignment="Stretch">

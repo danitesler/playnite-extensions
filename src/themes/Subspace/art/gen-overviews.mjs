@@ -229,7 +229,7 @@ ${indent(sectionHeading('LOCNotesLabel', 'StripeAltBrush', 'StripeDeepBrush'), 8
 
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Segmented LCARS top viewscreen tracking rail -->
     <Grid Height="4" Margin="24,10,24,0" VerticalAlignment="Top">

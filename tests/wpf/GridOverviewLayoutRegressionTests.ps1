@@ -127,17 +127,22 @@ foreach ($theme in $themes) {
         $math = [HexInnovation.MathConverter]::new()
         if ($heightMulti) {
             $expression = $heightMulti.GetAttribute('ConverterParameter')
-            $test = Parse-TestControl ('<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" /><Border Name="TitleBand" Height="96" VerticalAlignment="Top" />' + $spacer.OuterXml)
+            $test = Parse-TestControl ('<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" /><Border Name="TitleBand" Height="96" VerticalAlignment="Top" /><Border Name="GridHeroTitleOverflow" Height="0" VerticalAlignment="Top" />' + $spacer.OuterXml)
             $hero = $test.FindName('HeroArt')
             $band = $test.FindName('TitleBand')
             $gap = $test.FindName('GridBannerSpacer')
             $multiMath = [Windows.Data.IMultiValueConverter]$math
-            foreach ($bandH in 96.0, 168.0) {
-                $band.Height = $bandH
+            $overflowBlock = $test.FindName('GridHeroTitleOverflow')
+            if (@($heightMulti.SelectNodes('*[local-name()="Binding"]')).Count -ne 3) { throw "$($theme.key): a band spacer must also read GridHeroTitleOverflow, or a long title moves the header up" }
+            # A wrapped title adds the same height to the band and the overflow block; the gutter must not change.
+            foreach ($case in @(@(96.0,0.0), @(168.0,0.0), @(96.0,44.0), @(168.0,88.0))) {
+                $bandH = $case[0]
+                $band.Height = $bandH + $case[1]
+                $overflowBlock.Height = $case[1]
                 foreach ($height in 0, 5, 10, 20, 0, 320, 600) {
                     $test.Resources['GameBannerHeight'] = [double]$height
                     Settle-Layout $test 800
-                    $expected = if ($height -eq 0) { $floor } else { [math]::Max($floor, $multiMath.Convert([object[]]@([double]$height, [double]$bandH), [double], $expression, [Globalization.CultureInfo]::InvariantCulture)) }
+                    $expected = if ($height -eq 0) { $floor } else { [math]::Max($floor, $multiMath.Convert([object[]]@([double]$height, [double]$bandH, 0.0), [double], $expression, [Globalization.CultureInfo]::InvariantCulture)) }
                     if ([math]::Abs($gap.ActualHeight - $expected) -gt 0.1) {
                         throw "$($theme.key): top gutter collapsed at banner=$height band=$bandH (actual=$($gap.ActualHeight), expected=$expected)"
                     }

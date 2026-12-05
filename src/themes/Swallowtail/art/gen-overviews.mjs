@@ -202,7 +202,7 @@ ${indent(sectionHeading('LOCNotesLabel'), 8)}
 // framed by subtle nocturnal theater curtain corner drapes and a 2px Deep Aqua top stage seam.
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Subtle dark-aqua stage curtains framing top-left and top-right corners -->
     <Rectangle Width="136" HorizontalAlignment="Left" Fill="{DynamicResource NormalBrush}" Opacity="0.38"

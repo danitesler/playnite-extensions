@@ -254,7 +254,7 @@ ${indent(sectionHeading('LOCNotesLabel'), 8)}
 
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Carved Wooden Picture-Frame Trim + 4 Sun-Amber Corner Pegs -->
     <Border Margin="24,10,24,0" BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="3,3,3,0"
@@ -303,9 +303,6 @@ const titleStack = `<StackPanel VerticalAlignment="Center">
             </Style>
         </TextBlock.Style>
     </TextBlock>
-    <Border Height="2" Margin="0,4,0,0" Background="{DynamicResource LocalCedarHiBrush}">
-${indent(hideWhenNoTitle('Border'), 8)}
-    </Border>
 </StackPanel>`;
 
 const emptyState = `<Grid VerticalAlignment="Top" Height="{Binding ViewportHeight, ElementName=PART_ScrollViewHost}">

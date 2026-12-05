@@ -51,7 +51,7 @@ ${indent(META_GROUPS.map(g => metadataGroup(g, layout, { borderThickness: '0,1,0
 // displays. The fade is a plain gradient to the page color under a clotted red wash; a second gradient darkens the head.
 const heroArt = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <Border Background="{DynamicResource ArtTintBrush}" Opacity="0.34" />
     <Rectangle Height="120" VerticalAlignment="Top" Opacity="0.7">

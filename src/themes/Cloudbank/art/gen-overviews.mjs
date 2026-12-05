@@ -83,7 +83,7 @@ ${indent(META_GROUPS.map((g, i) => metadataGroup(g, layout, { fieldOptions: { ..
 
 const heroArt = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <Border Background="{DynamicResource ArtTintBrush}" Opacity="0.35" />
     <!-- No OpacityMask on the banner: masked art repainted in part (behind the animated Play button) left dark
@@ -102,14 +102,14 @@ ${indent(bannerDarkeningFloor(), 4)}
 // names still wrap and the suffix follows the last word.
 const title = `<DockPanel>
     <Image x:Name="PART_ImageIcon" MaxWidth="40" MaxHeight="40" Margin="0,0,12,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
-    <WrapPanel VerticalAlignment="Center">
+    <Grid VerticalAlignment="Center" HorizontalAlignment="Left"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
         <TextBlock x:Name="PART_TextDisplayName" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="{DynamicResource FontSizeLargest}"
                    FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
         <TextBlock Text="()" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="{DynamicResource FontSizeLargest}"
-                   FontWeight="Bold" Foreground="{DynamicResource TitleSuffixBrush}" Margin="2,0,0,0">
+                   FontWeight="Bold" Foreground="{DynamicResource TitleSuffixBrush}" Margin="2,0,0,0" Grid.Column="1" VerticalAlignment="Top">
 ${indent(hideWhenNoTitle('TextBlock'), 12)}
         </TextBlock>
-    </WrapPanel>
+    </Grid>
 </DockPanel>`;
 
 const actions = (margin) => `<StackPanel Orientation="Horizontal" Margin="${margin}">

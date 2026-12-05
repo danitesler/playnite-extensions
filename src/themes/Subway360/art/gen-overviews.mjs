@@ -310,9 +310,10 @@ const bandSpacer = (prefix) => `<Border x:Name="${prefix}BannerSpacer" MinHeight
         <Style TargetType="Border">
             <Setter Property="Height">
                 <Setter.Value>
-                    <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(10, x * 1 + 4 - y)">
+                    <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(10, x * 1 + 4 - (y - z))">
                         <Binding Path="ActualHeight" ElementName="HeroArt" />
                         <Binding Path="ActualHeight" ElementName="TitleBand" />
+                        <Binding Path="ActualHeight" ElementName="${prefix}HeroTitleOverflow" />
                     </MultiBinding>
                 </Setter.Value>
             </Setter>

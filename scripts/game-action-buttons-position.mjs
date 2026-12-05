@@ -1,6 +1,6 @@
 // Standardizes game action button placement across both DetailsViewGameOverview.xaml and GridViewGameOverview.xaml.
-// Default (0) places Play, ContextAction, RunningActionIndicator, BackToGame, DuplicateHider, More, Edit, and HLTB
-// directly under the game title; ThemeModifier lets the user choose 0 Bottom, 1 Left, 2 Right, or 3 Top.
+// Default (2) places Play, ContextAction, RunningActionIndicator, BackToGame, DuplicateHider, More, Edit, and HLTB
+// to the right of the game title; ThemeModifier lets the user choose 0 Bottom, 1 Left, 2 Right, or 3 Top.
 // Usage: node scripts/game-action-buttons-position.mjs [--all | <...ViewGameOverview.xaml> ...]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -472,9 +472,18 @@ export function applyActionButtonsCentering(source, prefix) {
     below.push(mirrorOf(nodeName(current), [l, b, r, t]));
   }
 
-  if (!above.length && !below.length) return out;
+  const host = findByName(nodes, hostName);
+  const boxes = nonPropChildren(host);
+  const first = boxes[0].start;
+  const last = boxes.at(-1).end;
+  return out.slice(0, first)
+    + `<StackPanel x:Name="${stackName}">\n${mirrorGroup(prefix, 'Top', above)}${out.slice(first, last)}\n${mirrorGroup(prefix, 'Bottom', below)}</StackPanel>`
+    + out.slice(last);
+}
 
-  const mirrorGroup = (suffix, items) => items.length ? `    <StackPanel x:Name="${prefix}HeroActionsMirror${suffix}" IsHitTestVisible="False">
+/** Invisible spacers in the actions host, shown only for Left (1) / Right (2). */
+function mirrorGroup(prefix, suffix, items) {
+  return items.length ? `    <StackPanel x:Name="${prefix}HeroActionsMirror${suffix}" IsHitTestVisible="False">
         <StackPanel.Style>
             <Style TargetType="StackPanel">
                 <Setter Property="Visibility" Value="Collapsed" />
@@ -490,14 +499,6 @@ export function applyActionButtonsCentering(source, prefix) {
         </StackPanel.Style>
 ${items.join('\n')}
     </StackPanel>\n` : '';
-
-  const host = findByName(nodes, hostName);
-  const boxes = nonPropChildren(host);
-  const first = boxes[0].start;
-  const last = boxes.at(-1).end;
-  return out.slice(0, first)
-    + `<StackPanel x:Name="${stackName}">\n${mirrorGroup('Top', above)}${out.slice(first, last)}\n${mirrorGroup('Bottom', below)}</StackPanel>`
-    + out.slice(last);
 }
 
 /**
@@ -589,7 +590,230 @@ export function applyActionButtonsPillGap(source, prefix) {
 }
 
 /**
- * Apply standardized 4-position GameActionButtonsPosition layout (0 Bottom default, 1 Left, 2 Right, 3 Top)
+ * A long title grows down from its first line. The icon, the buttons and the player-count pill stay where a
+ * one-line title puts them, centered on that first line, and only what sits under the header moves down:
+ * - {prefix}HeroTitleLine: hidden, zero-width one-line TextBlock in the icon + title row with the title's font,
+ *   so its ActualHeight is the height of one title line.
+ * - PART_TextDisplayName: bottom Margin minus (its height - one line), so its layout footprint is always one
+ *   line and the extra lines draw below it. Never Stretch (its own height feeds the margin).
+ * - {prefix}HeroTitleOverflow: spacer right under the icon + title row, as tall as those extra lines, so they
+ *   never cover what follows; mirrored first in {prefix}HeroActionsMirrorBottom so Left/Right stay centered.
+ * Replaces the older two-line {prefix}HeroTitleReserve. Every position (0-3). Idempotent.
+ */
+export const titleOverflowExpr = 'Max(0, x - y)';
+
+export function applyActionButtonsTitleOverflow(source, prefix) {
+  const t = 'PART_TextDisplayName';
+  const lineName = `${prefix}HeroTitleLine`;
+  const overflowName = `${prefix}HeroTitleOverflow`;
+  const rowName = `${prefix}HeroTitleRow`;
+  let out = source;
+  let { nodes } = parse(out);
+  if (!findByName(nodes, rowName) || !findByName(nodes, t)) return out;
+  const reparse = () => ({ nodes } = parse(out));
+  const eol = out.includes('\r\n') ? '\r\n' : '\n';
+
+  // 1. One-line reference (drop the old two-line reserve).
+  const reserve = findByName(nodes, `${prefix}HeroTitleReserve`);
+  if (reserve) {
+    let s = reserve.start;
+    while (s > 0 && /[ \t]/.test(out[s - 1])) s--;
+    if (out[s - 1] === '\n') s--;
+    if (out[s - 1] === '\r') s--;
+    out = out.slice(0, s) + out.slice(reserve.end);
+    reparse();
+  }
+  // Top, never stretched by the row: its height must be exactly one line.
+  const existingLine = findByName(nodes, lineName);
+  if (existingLine && existingLine.attrs.VerticalAlignment !== 'Top') {
+    out = out.slice(0, existingLine.start) + updateOpeningTag(out.slice(existingLine.start, existingLine.openEnd), { VerticalAlignment: 'Top' }) + out.slice(existingLine.openEnd);
+    reparse();
+  }
+  if (!findByName(nodes, lineName)) {
+    const row = findByName(nodes, rowName);
+    if (row.tag !== 'DockPanel') throw new Error(`${rowName} should be a DockPanel`);
+    const bind = p => `{Binding ${p}, ElementName=${t}}`;
+    const line = `${eol}    <TextBlock x:Name="${lineName}" DockPanel.Dock="Left" VerticalAlignment="Top" Width="0" Text="A" TextWrapping="NoWrap" Visibility="Hidden" IsHitTestVisible="False" Focusable="False"
+               FontFamily="${bind('FontFamily')}" FontSize="${bind('FontSize')}" FontWeight="${bind('FontWeight')}"
+               FontStyle="${bind('FontStyle')}" FontStretch="${bind('FontStretch')}" LineHeight="${bind('LineHeight')}"
+               LineStackingStrategy="${bind('LineStackingStrategy')}" Padding="${bind('Padding')}" Typography.Capitals="{Binding (Typography.Capitals), ElementName=${t}}" />`;
+    out = out.slice(0, row.openEnd) + line + out.slice(row.openEnd);
+    reparse();
+  }
+
+  // 2. One-line footprint (bottom Margin minus the extra lines). When the title shares a vertical StackPanel
+  //    with other lines (subtitle, tagline), that StackPanel carries it, so those lines move down with the
+  //    extra title lines instead of covering them. Otherwise the title and every echo layer of it (shadow,
+  //    outline: Text bound to the title) carry it.
+  //    Echo layers can be what the user sees (Emberline: transparent title, upper-cased copies on top), and
+  //    upper case wraps sooner, so when the title and its echoes share an overlay Grid, that Grid
+  //    ({prefix}HeroTitleText) is what gets measured and carries the footprint.
+  const isEcho = n => n.tag === 'TextBlock' && /^\{Binding\s+(Path=)?Text,\s*ElementName=PART_TextDisplayName[,}]/.test(n.attrs.Text || '');
+  const isFootprint = n => n.tag.endsWith('.Margin') && /ConverterParameter="[^"]* - Max\(0, [^"]*x[^"]*\)"/.test(out.slice(n.start, n.end));
+  {
+    const title = findByName(nodes, t);
+    const box = title.parent;
+    const kids = nonPropChildren(box);
+    if (box.tag === 'Grid' && kids.some(isEcho) && kids.every(c => c === title || isEcho(c)) && !nodeName(box)) {
+      out = out.slice(0, box.start) + updateOpeningTag(out.slice(box.start, box.openEnd), { 'x:Name': `${prefix}HeroTitleText` }) + out.slice(box.openEnd);
+      reparse();
+    }
+  }
+  const overlayOf = () => {
+    const box = findByName(nodes, t).parent;
+    return box.tag === 'Grid' && nonPropChildren(box).some(isEcho) && nodeName(box) ? box : null;
+  };
+  const measureName = nodeName(overlayOf()) || t;
+  // A one-line overlay is taller than one line by its layers' vertical margins (a shadow nudged 2-3px):
+  // that constant is not an extra line.
+  const literalMargin = n => {
+    const fp = n.children.find(isFootprint);
+    return parseMargin(fp ? /ConverterParameter="([^"]*?) - Max/.exec(out.slice(fp.start, fp.end))[1] : n.attrs.Margin);
+  };
+  const overlay0 = overlayOf();
+  const nudge = overlay0 ? Math.max(0, ...nonPropChildren(overlay0).map(c => { const m = literalMargin(c); return m[1] + m[3]; })) : 0;
+  // In parent units: scale (a literal LayoutTransform ScaleTransform) x (height - one-line height, at least MinHeight).
+  const measured = findByName(nodes, measureName);
+  const scaleNode = measured.children.find(c => c.tag.endsWith('.LayoutTransform'))?.children.find(c => c.tag === 'ScaleTransform');
+  const scale = Number(scaleNode?.attrs.ScaleY ?? 1);
+  if (!Number.isFinite(scale)) throw new Error(`${prefix}: ${measureName} LayoutTransform ScaleY must be a literal`);
+  const minH = /^[\d.]+$/.test(measured.attrs.MinHeight || '') ? Number(measured.attrs.MinHeight) : 0;
+  let oneLine = nudge ? `(y + ${nudge})` : 'y';
+  if (minH) oneLine = `Max(${oneLine}, ${minH})`;
+  const extraExpr = nudge || minH || scale !== 1
+    ? `Max(0, ${scale !== 1 ? `${scale} * (x - ${oneLine})` : `x - ${oneLine}`})`
+    : titleOverflowExpr;
+  const marginBlock = (tag, l, top, r, b) => `<${tag}.Margin>
+    <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="${l},${top},${r},${b} - ${extraExpr}">
+        <Binding Path="ActualHeight" ElementName="${measureName}" />
+        <Binding Path="ActualHeight" ElementName="${lineName}" />
+    </MultiBinding>
+</${tag}.Margin>`.replace(/\n/g, eol);
+  const targetsOf = () => {
+    const title = findByName(nodes, t);
+    const row = findByName(nodes, rowName);
+    for (let cur = title; cur.parent?.tag && cur.parent !== row; cur = cur.parent) {
+      const p = cur.parent;
+      if (p.tag === 'StackPanel' && p.attrs.Orientation !== 'Horizontal' && nonPropChildren(p).length > 1) return [p];
+    }
+    const overlay = overlayOf();
+    if (overlay) return [overlay];
+    return nodes.filter(n => n === title || isEcho(n));
+  };
+  // Drop footprints that are misplaced or out of date (restoring the literal Margin they replaced).
+  for (;;) {
+    const targets = targetsOf();
+    const stale = nodes.find(n => isFootprint(n) && (!targets.includes(n.parent)
+      || out.slice(n.start, n.end) !== marginBlock(n.parent.tag, ...(/ConverterParameter="([^"]*?) - Max/.exec(out.slice(n.start, n.end))[1].split(',')))));
+    if (!stale) break;
+    const literal = /ConverterParameter="([^"]*?) - Max/.exec(out.slice(stale.start, stale.end))[1];
+    let s = stale.start;
+    while (s > 0 && /[ \t]/.test(out[s - 1])) s--;
+    if (out[s - 1] === '\n') s--;
+    if (out[s - 1] === '\r') s--;
+    const owner = stale.parent;
+    out = out.slice(0, owner.start)
+      + updateOpeningTag(out.slice(owner.start, owner.openEnd), { Margin: literal === '0,0,0,0' ? null : literal })
+      + out.slice(owner.openEnd, s) + out.slice(stale.end);
+    reparse();
+  }
+  for (let target = targetsOf().find(n => !n.children.some(isFootprint)); target; target = targetsOf().find(n => !n.children.some(isFootprint))) {
+    if (target.attrs.Margin && !/^[\d.,\s-]+$/.test(target.attrs.Margin)) throw new Error(`${prefix}: ${nodeName(target) || target.tag} Margin must be a literal, found ${target.attrs.Margin}`);
+    const [l, top, r, b] = parseMargin(target.attrs.Margin);
+    const updates = { Margin: null };
+    // A target whose own height feeds its Margin (the title, or the overlay Grid): never let the row stretch it.
+    if (nodeName(target) === measureName && (!target.attrs.VerticalAlignment || target.attrs.VerticalAlignment === 'Stretch')) updates.VerticalAlignment = 'Top';
+    let open = updateOpeningTag(out.slice(target.start, target.openEnd), updates);
+    const margin = marginBlock(target.tag, l, top, r, b);
+    if (target.selfClosing) {
+      open = open.replace(/\s*\/>$/, '>');
+      out = out.slice(0, target.start) + open + eol + margin + eol + `</${target.tag}>` + out.slice(target.end);
+    } else {
+      out = out.slice(0, target.start) + open + eol + margin + out.slice(target.openEnd);
+    }
+    reparse();
+  }
+
+  // 3. Room for the extra lines, right under the icon + title row (rewritten when the measured element changes).
+  const spacer = `<Border x:Name="${overflowName}" IsHitTestVisible="False">
+    <Border.Height>
+        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="${extraExpr}">
+            <Binding Path="ActualHeight" ElementName="${measureName}" />
+            <Binding Path="ActualHeight" ElementName="${lineName}" />
+        </MultiBinding>
+    </Border.Height>
+</Border>`.replace(/\n/g, eol);
+  const existingSpacer = findByName(nodes, overflowName);
+  if (existingSpacer && out.slice(existingSpacer.start, existingSpacer.end) !== spacer) {
+    out = out.slice(0, existingSpacer.start) + spacer + out.slice(existingSpacer.end);
+    reparse();
+  } else if (!existingSpacer) {
+    const row = findByName(nodes, rowName);
+    if (row.parent?.tag !== 'StackPanel') throw new Error(`${rowName} should sit in a StackPanel, found ${row.parent?.tag}`);
+    out = out.slice(0, row.end) + eol + spacer + out.slice(row.end);
+    reparse();
+  }
+
+  // 4. Left / Right: the buttons mirror that room below them, so they stay on the first line.
+  const mirrorName = `${prefix}HeroTitleOverflowMirror`;
+  if (!findByName(nodes, mirrorName)) {
+    const mirror = `        <Border x:Name="${mirrorName}" Height="{Binding ActualHeight, ElementName=${overflowName}}" />`;
+    const bottom = findByName(nodes, `${prefix}HeroActionsMirrorBottom`);
+    if (bottom) {
+      const firstKid = nonPropChildren(bottom)[0];
+      const at = firstKid ? firstKid.start : bottom.closeStart;
+      out = out.slice(0, at) + mirror.trimStart() + eol + (firstKid ? '        ' : '') + out.slice(at);
+    } else {
+      const stack = findByName(nodes, `${prefix}HeroActionsStack`);
+      if (!stack) throw new Error(`${prefix}HeroActionsStack is missing; run applyActionButtonsCentering first`);
+      out = out.slice(0, stack.closeStart) + mirrorGroup(prefix, 'Bottom', [mirror]).replace(/\n/g, eol) + out.slice(stack.closeStart);
+    }
+  }
+  return out;
+}
+
+/**
+ * A header anchored Bottom or Center beside the cover would climb when its title wraps. The anchored element
+ * hands the extra height back (negative bottom margin), so it and the cover lay out as with a one-line title,
+ * and the row around them takes the same height as bottom margin, pushing the page down. Idempotent.
+ */
+export function applyActionButtonsTitleAnchor(source, prefix) {
+  const spacer = `${prefix}HeroTitleOverflow`;
+  const eol = source.includes(String.fromCharCode(13, 10)) ? String.fromCharCode(13, 10) : String.fromCharCode(10);
+  let anchor = findByName(parse(source).nodes, `${prefix}HeroHeaderLayout`);
+  while (anchor && !(/^(Bottom|Center)$/.test(anchor.attrs?.VerticalAlignment || '')
+      && anchor.parent?.tag === 'DockPanel' && nonPropChildren(anchor.parent).length > 1)) {
+    anchor = anchor.parent;
+  }
+  if (!anchor) return source;
+  const row = anchor.parent;
+  const bound = node => node.children.some(c => c.tag === `${node.tag}.Margin`
+    && source.slice(c.start, c.end).includes(`ElementName="${spacer}"`));
+  if (bound(anchor)) return source;
+
+  const withMargin = (node, sign) => {
+    const open = source.slice(node.start, node.openEnd);
+    const indent = /[ 	]*$/.exec(source.slice(0, node.start))[0];
+    const [l, t, r, b] = parseMargin(node.attrs?.Margin);
+    const block = [
+      `${indent}    <${node.tag}.Margin>`,
+      `${indent}        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="${l},${t},${r},${b} ${sign} x">`,
+      `${indent}            <Binding Path="ActualHeight" ElementName="${spacer}" />`,
+      `${indent}        </MultiBinding>`,
+      `${indent}    </${node.tag}.Margin>`,
+    ].join(eol);
+    return { start: node.start, end: node.openEnd, text: setAttr(open, 'Margin', null) + eol + block };
+  };
+
+  let out = source;
+  for (const edit of [withMargin(anchor, '-'), withMargin(row, '+')].sort((a, b) => b.start - a.start)) {
+    out = out.slice(0, edit.start) + edit.text + out.slice(edit.end);
+  }
+  return out;
+}
+
+/**
+ * Apply standardized 4-position GameActionButtonsPosition layout (0 Bottom, 1 Left, 2 Right default, 3 Top)
  * to a DetailsViewGameOverview.xaml or GridViewGameOverview.xaml string. Idempotent.
  */
 export function applyActionButtonsPosition(source, prefix) {
@@ -599,7 +823,8 @@ export function applyActionButtonsPosition(source, prefix) {
     else throw new Error('Could not infer view prefix (Details or Grid)');
   }
   const centered = applyActionButtonsCentering(applyActionButtonsLayout(source, prefix), prefix);
-  const gapped = applyActionButtonsPillGap(applyActionButtonsPillOverButtons(centered, prefix), prefix);
+  const wrapped = applyActionButtonsTitleOverflow(applyActionButtonsPillGap(applyActionButtonsPillOverButtons(centered, prefix), prefix), prefix);
+  const gapped = applyActionButtonsTitleAnchor(wrapped, prefix);
   return prefix === 'Grid' ? applyGridLeftCloseButton(gapped) : gapped;
 }
 

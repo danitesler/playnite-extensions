@@ -226,7 +226,7 @@ ${indent(sectionHeading('LOCNotesLabel', 'HeaderBandBrush'), 8)}
 // + smooth fade into PageRoot.Background.Color + dual Crimson/Mutagen chromatic hairline along the bottom edge.
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Subtle upper-right aerosol mutagen mist -->
     <Rectangle Width="300" Height="190" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,-16,0"

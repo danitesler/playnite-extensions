@@ -231,7 +231,7 @@ ${indent(sectionHeading('LOCNotesLabel'), 8)}
 // Hero banner with painterly dissolve + iconic FELD horizontal film-splice tape along the lower edge
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Soft film-emulsion dissolve into PageRoot.Background -->
     <Rectangle Opacity="0.38">

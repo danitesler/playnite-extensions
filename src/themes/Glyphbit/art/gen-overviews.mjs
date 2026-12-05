@@ -47,7 +47,7 @@ ${indent(META_GROUPS.map(g => metadataGroup(g, 'stack', { fieldOptions })).join(
 // No OpacityMask: the banner sits behind the animated Play button.
 const hero = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <Border Background="{DynamicResource ArtTintBrush}" Opacity="0.22" />
     <Canvas HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0.3">

@@ -15,6 +15,7 @@ import {
   writeOverviews,
   indent,
 } from '../../../../scripts/overview-generator.mjs';
+import { ribbonBreak, ribbonSections } from './sidebar-ribbons.mjs';
 
 const GROUP_LABELS = {
   MetaProgress: 'PLAY RECORD',
@@ -24,28 +25,6 @@ const GROUP_LABELS = {
   MetaLibrary: 'LIBRARY',
   MetaLinks: 'LINKS',
 };
-
-function ribbonBreak(label) {
-  return `<Grid Height="22" Margin="0,0,0,7" IsHitTestVisible="False">
-    <Border Background="{DynamicResource HeaderBandBrush}" BorderBrush="{DynamicResource FrameBrush}" BorderThickness="0,1">
-        <Border.OpacityMask>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#00000000" Offset="0" />
-                <GradientStop Color="#FF000000" Offset="0.16" />
-                <GradientStop Color="#FF000000" Offset="0.84" />
-                <GradientStop Color="#00000000" Offset="1" />
-            </LinearGradientBrush>
-        </Border.OpacityMask>
-    </Border>
-    <Control Template="{DynamicResource LocalRuneBandTemplate}" Foreground="{DynamicResource LaunchingIndicatorBrush}" Opacity="0.34" />
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Polygon Width="5" Height="5" VerticalAlignment="Center" Margin="0,0,7,0" Points="2.5,0 5,2.5 2.5,5 0,2.5" Fill="{DynamicResource GiltDimBrush}" />
-        <TextBlock Text="${label}" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="12.5" FontWeight="Bold"
-                   Foreground="{DynamicResource HeaderBandForegroundBrush}" VerticalAlignment="Center" />
-        <Polygon Width="5" Height="5" VerticalAlignment="Center" Margin="7,0,0,0" Points="2.5,0 5,2.5 2.5,5 0,2.5" Fill="{DynamicResource GiltDimBrush}" />
-    </StackPanel>
-</Grid>`;
-}
 
 const CLOSE_BUTTON_TEMPLATE = `<ControlTemplate TargetType="{x:Type Button}">
     <Grid Background="Transparent" SnapsToDevicePixels="True">
@@ -361,4 +340,4 @@ ${indent(metaBlocks, 60)}
 }
 
 const outDir = resolveThemeSrcDir(import.meta.url);
-writeOverviews(outDir, buildOverview('Details'), buildOverview('Grid'));
+writeOverviews(outDir, buildOverview('Details'), buildOverview('Grid'), { post: ribbonSections });

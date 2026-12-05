@@ -55,7 +55,7 @@ ${indent(META_GROUPS.map(g => metadataGroup(g, 'stack', { margin: '0,8,0,0', pad
 const pageColour = '{Binding Background, ElementName=PageRoot}';
 const hero = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <Rectangle Opacity="0.7">
         <Rectangle.Fill>

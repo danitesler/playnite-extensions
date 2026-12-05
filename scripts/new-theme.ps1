@@ -217,8 +217,8 @@ $sharedBlock = $sharedLines -join "`n"
     <sys:Double x:Key="GridDetailsPaneWidth">300</sys:Double>
     <!-- Game page metadata pane: Left, Center / Stretch (full-width divider-free 3/2/1-col item grid above content), or Right. ThemeModifier edits it. -->
     <HorizontalAlignment x:Key="GameDetailsPanePosition">Right</HorizontalAlignment>
-    <!-- Game page action buttons position: 0 Bottom (under title, default), 1 Left, 2 Right, 3 Top. ThemeModifier edits it. -->
-    <sys:Int32 x:Key="GameActionButtonsPosition">0</sys:Int32>
+    <!-- Game page action buttons position: 0 Bottom, 1 Left, 2 Right (of title, default), 3 Top. ThemeModifier edits it. -->
+    <sys:Int32 x:Key="GameActionButtonsPosition">2</sys:Int32>
     <sys:Boolean x:Key="ShowGameActivity">True</sys:Boolean>
     <sys:Boolean x:Key="ShowDuplicateHiderIcons">True</sys:Boolean>
     <sys:Boolean x:Key="ShowGridPlayerCount">True</sys:Boolean>
@@ -336,7 +336,7 @@ Apply the responsive game-page breakpoints in both overview files. Keep metadata
 
 Both overview views honour ``GameDetailsPanePosition`` (ThemeModifier dropdown: Left, Center/Stretch, Right; default Right). Left puts metadata left of screenshots and description; Center and Stretch stretch it full-width above them and hide group dividers so every visible metadata item flows sequentially in 3 / 2 / 1 columns without blank space. On narrow pages Left, Center and Stretch stack metadata first, then screenshots and description. ``scripts/game-page-breakpoints.mjs`` writes this; never hard-code the pane to one place.
 
-Both overview views honour ``GameActionButtonsPosition`` (ThemeModifier integer slider ``0,3``, snapped in ``DefaultControls/Slider.xaml``; ``0`` = Bottom under title default, ``1`` = Left of title, ``2`` = Right of title, ``3`` = Top above title) via ``{prefix}HeroHeaderLayout``, ``{prefix}HeroTitleHost``, and ``{prefix}HeroActionsHost``. ``scripts/game-action-buttons-position.mjs`` writes this; never hard-code Play/More/Edit to one side.
+Both overview views honour ``GameActionButtonsPosition`` (ThemeModifier integer slider ``0,3``, snapped in ``DefaultControls/Slider.xaml``; ``0`` = Bottom under title, ``1`` = Left of title, ``2`` = Right of title default, ``3`` = Top above title) via ``{prefix}HeroHeaderLayout``, ``{prefix}HeroTitleHost``, and ``{prefix}HeroActionsHost``. ``scripts/game-action-buttons-position.mjs`` writes this; never hard-code Play/More/Edit to one side.
 
 | Playnite file | $DesignSystem component |
 |---------------|-------------------------|

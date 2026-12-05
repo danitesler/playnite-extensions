@@ -214,7 +214,7 @@ ${indent(sectionHeading('LOCNotesLabel'), 8)}
 // Sunlit glacial sky-mist horizon banner dissolve into PageRoot.Background with GameBannerDarken + 50% floor
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Sunlit glacial sky-mist dissolve into PageRoot.Background -->
     <Rectangle Opacity="0.34">

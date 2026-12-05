@@ -144,8 +144,8 @@ for (const theme of themes) {
       'Constants.template.xaml / Common.xaml: TopPanelItemsPosition default must be Left');
     check(/<HorizontalAlignment\s+x:Key="GameDetailsPanePosition">Right<\/HorizontalAlignment>/.test(defs),
       'Constants.template.xaml / Common.xaml: GameDetailsPanePosition default must be Right');
-    check(/<sys:Int32\s+x:Key="GameActionButtonsPosition">0<\/sys:Int32>/.test(defs),
-      'Constants.template.xaml / Common.xaml: GameActionButtonsPosition default must be 0');
+    check(/<sys:Int32\s+x:Key="GameActionButtonsPosition">2<\/sys:Int32>/.test(defs),
+      'Constants.template.xaml / Common.xaml: GameActionButtonsPosition default must be 2');
     check(/x:Key="GameDetailsPaneWidth"/.test(defs), 'Constants.template.xaml / Common.xaml: missing GameDetailsPaneWidth');
     check(/x:Key="GridDetailsPaneWidth"/.test(defs), 'Constants.template.xaml / Common.xaml: missing GridDetailsPaneWidth');
     check(/<sys:Boolean\s+x:Key="ShowGameActivity">True<\/sys:Boolean>/.test(defs),
@@ -341,7 +341,8 @@ for (const theme of themes) {
         const tplXml = ti >= 0 && te > ti ? tplHost.slice(ti, te) : '';
         const okSkel = tplXml.includes('(x * 9 / 16 > 480) ? 599') ||
           tplXml.includes('(x * 9 / 16 > 480) ? 480') ||
-          (tplXml.includes('MaxHeight="480"') && tplXml.includes('MaxHeight="111"'));
+          (tplXml.includes('MaxHeight="480"') && tplXml.includes('MaxHeight="111"')) ||
+          (tplXml.includes('MaxHeight="480"') && /<RowDefinition Height="111"\s*\/>/.test(tplXml));
         check(okSkel, `${viewFile}: SteamScreenshotsSkeletonTemplate must fill full 16:9 stage height (capped at 480+111=599)`);
       } else {
         const ni = scopeSlice.indexOf('NotifyOnTargetUpdated=True');
@@ -430,8 +431,9 @@ for (const theme of themes) {
       const achSlice = xaml.slice(achPanelOpen.index, gaPanelOpen.index > achPanelOpen.index ? gaPanelOpen.index : achPanelOpen.index + 8000);
       const nextPanelIdx = xaml.indexOf(`x:Name="${prefix}HowLongToBeatPanel"`, gaPanelOpen.index);
       const gaSlice = xaml.slice(gaPanelOpen.index, nextPanelIdx > gaPanelOpen.index ? nextPanelIdx : gaPanelOpen.index + 8000);
-      const gaTitle = (/<TextBlock\b[^>]*Text="GameActivity"[^>]*\/>/.exec(gaSlice) || [])[0] || '';
-      const achTitle = (/<TextBlock\b[^>]*Text="Achievements"[^>]*\/>/.exec(achSlice) || [])[0] || '';
+      // Ribbon-style headers (Umbralune) may be upper case and spaced: 'GAME ACTIVITY', 'ACHIEVEMENTS'.
+      const gaTitle = (/<TextBlock\b[^>]*Text="(?:GameActivity|GAME ACTIVITY)"[^>]*\/>/.exec(gaSlice) || [])[0] || '';
+      const achTitle = (/<TextBlock\b[^>]*Text="(?:Achievements|ACHIEVEMENTS)"[^>]*\/>/.exec(achSlice) || [])[0] || '';
       check(Boolean(gaTitle) && Boolean(achTitle), `${viewFile}: missing GameActivity or Achievements header TextBlock`);
       if (gaTitle && achTitle) {
         for (const attr of ['FontFamily', 'FontSize', 'FontWeight', 'Foreground']) {

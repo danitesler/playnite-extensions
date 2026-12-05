@@ -225,7 +225,7 @@ ${indent(sectionHeading('LOCNotesLabel'), 8)}
 
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Comic-panel ink border + non-photo blue registration crop ticks -->
     <Border Margin="24,10,24,0" BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="2,2,2,0" Opacity="0.85" />

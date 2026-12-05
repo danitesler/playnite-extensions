@@ -48,7 +48,8 @@ foreach ($theme in $themes) {
     $scrollContent = $testHeader.OuterXml
     for ($node = $header; $node.ParentNode -ne $scrollNode; $node = $node.ParentNode) {
         $parent = $node.ParentNode
-        $laterContent = $node.SelectSingleNode('following-sibling::*[not(contains(local-name(), "."))][1]')
+        # Siblings that never take input (the long-title spacer HeroTitleOverflow) cannot cover the button.
+        $laterContent = $node.SelectSingleNode('following-sibling::*[not(contains(local-name(), "."))][not(@IsHitTestVisible="False")][1]')
         if ($laterContent) { $scrollContent += '<Border Height="900" Background="Gray" />' }
         $zIndex = $parent.GetAttribute('Panel.ZIndex')
         $zIndexAttribute = if ($zIndex) { ' Panel.ZIndex="' + $zIndex + '"' } else { '' }

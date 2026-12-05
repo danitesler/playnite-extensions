@@ -216,7 +216,7 @@ ${indent(sectionHeading('LOCNotesLabel', false), 8)}
 
 const heroBanner = `<Grid x:Name="HeroArt" VerticalAlignment="Top" IsHitTestVisible="False">
 ${indent(heroVisibilityStyle(), 4)}
-    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" />
+    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill" Margin="0,0,0,1" />
 ${indent(bannerDarkeningFloor(), 4)}
     <!-- Chamfered Cerulean Brick top/side upper bezel with modular brick-seam highlight -->
     <Border Margin="20,10,20,0" BorderBrush="{DynamicResource FrameBrush}" BorderThickness="3,3,3,0"
