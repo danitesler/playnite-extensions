@@ -306,8 +306,9 @@ foreach ($theme in $themes) {
             } elseif ($achBg -ne $gaBg) {
                 throw "$view ${prefix}AchievementsPanel Background='$achBg' does not match GameActivityPanel Background='$gaBg'"
             }
-            $gaTitleNode = $gaPanel.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='GameActivity']")
-            $achTitleNode = $achPanel.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='Achievements']")
+            # A theme may set the title in its ribbon style (Umbralune: "GAME ACTIVITY"), so ignore case and spaces.
+            $gaTitleNode = $gaPanel.SelectNodes(".//*[local-name()='TextBlock']") | Where-Object { ($_.GetAttribute('Text') -replace ' ', '') -eq 'GameActivity' } | Select-Object -First 1
+            $achTitleNode = $achPanel.SelectNodes(".//*[local-name()='TextBlock']") | Where-Object { $_.GetAttribute('Text') -eq 'Achievements' } | Select-Object -First 1
             if (-not $gaTitleNode -or -not $achTitleNode) { throw "$view missing GameActivity or Achievements header TextBlock" }
             foreach ($attr in @('FontFamily', 'FontSize', 'FontWeight', 'Foreground')) {
                 if ($gaTitleNode.GetAttribute($attr) -ne $achTitleNode.GetAttribute($attr)) {

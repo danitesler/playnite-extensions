@@ -1,6 +1,7 @@
 # Run with pwsh -STA -File tests/wpf/StaticBackgroundRegressionTests.ps1 [-Keys allegory,trinary] [-Dump <folder>] (needs theme build drops).
 # The game page background must not change when the page gets longer or shorter, which is what switching overview tabs does.
 # Each overview's page layers are rendered alone (content replaced by a spacer) on a short and on a tall page; the visible area must match.
+# Exclusion: a background may be animated. Storyboards are removed before rendering, so only what page height changes counts.
 param([string[]]$Keys = @(), [string]$Dump = '', [string]$PlaynitePath = (Join-Path $env:LOCALAPPDATA 'Playnite'))
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
@@ -22,6 +23,9 @@ function Convert-Xaml([string]$text, [string]$src) {
     $text = $text.Replace('./Typography/#', $base + 'Typography/#')
     $text = [regex]::Replace($text, '<MultiDataTrigger>(?:(?!</MultiDataTrigger>).)*?\{(?:Settings|PluginSettings|PluginStatus)(?:(?!</MultiDataTrigger>).)*</MultiDataTrigger>', '', 'Singleline')
     $text = [regex]::Replace($text, '<DataTrigger\s+Binding="\{(?:Settings|PluginSettings|PluginStatus|Binding Game, FallbackValue)[^>]*>(?:(?!</DataTrigger>).)*</DataTrigger>', '', 'Singleline')
+    # Moving backgrounds (Wildhand felt) would differ between the two renders by animation phase alone: hold them still.
+    $text = [regex]::Replace($text, '<(Trigger|DataTrigger|MultiTrigger|MultiDataTrigger)\.(Enter|Exit)Actions>(?:(?!</\1\.\2Actions>).)*</\1\.\2Actions>', '', 'Singleline')
+    $text = [regex]::Replace($text, '<EventTrigger[ >](?:(?!</EventTrigger>).)*</EventTrigger>', '', 'Singleline')
     [regex]::Replace($text, '"\{(?:Settings|PluginSettings|PluginStatus)\s+[^"]*\}"', '"{x:Null}"')
 }
 

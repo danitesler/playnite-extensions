@@ -2474,7 +2474,7 @@ function Test-GameActionButtonsPosition {
             $hasFootprint = {
                 param($el)
                 $mb = $el.SelectSingleNode("*[local-name()='$($el.LocalName).Margin']/*[local-name()='MultiBinding']")
-                $mb -and $mb.GetAttribute('ConverterParameter') -match '^[\d.-]+,[\d.-]+,[\d.-]+,[\d.-]+ - Max\(0, .*x - .*y.*\)$' -and
+                $mb -and $mb.GetAttribute('ConverterParameter') -match '^[\d.-]+,[\d.-]+,[\d.-]+,[\d.-]+ - Max\(0, .*Round\(.*x.*y.*\)$' -and
                     $mb.SelectSingleNode("*[local-name()='Binding'][@ElementName='$measure']") -and
                     $mb.SelectSingleNode("*[local-name()='Binding'][@ElementName='${prefix}HeroTitleLine']")
             }

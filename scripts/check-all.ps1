@@ -113,9 +113,20 @@ if ($onWindows -and $themes.Count -gt 0 -and -not $failed.Contains("build themes
         'ThemeLoadRegressionTests.ps1'
     )
     $hasConverter = $PlaynitePath -and (Test-Path -LiteralPath (Join-Path $PlaynitePath 'MathConverter.dll') -PathType Leaf)
-    # Suites that sample animations in real time (~40s per theme) are split into shards of themes, one process each.
-    $shards = @{ 'RunningLabelOverlapRegressionTests.ps1' = 6; 'RunningIndicatorRegressionTests.ps1' = 2 }
-    $wpfRuns = foreach ($test in Get-ChildItem -LiteralPath (Join-Path $repoRoot "tests/wpf") -Filter '*RegressionTests.ps1' -File | Sort-Object Name) {
+    # Slow suites are split into shards of themes, one process each, and start first so none is left running alone.
+    # Some sample animations in real time (~40s per theme); the page-layout ones also slow down the longer one
+    # process lives, because every loaded theme stays in memory. Listed slowest first.
+    $shards = [ordered]@{
+        'RunningLabelOverlapRegressionTests.ps1' = 6
+        'MetadataAlignmentRegressionTests.ps1' = 8
+        'GamePageBreakpointsRegressionTests.ps1' = 3
+        'RunningIndicatorRegressionTests.ps1' = 2
+        'GridOverviewLayoutRegressionTests.ps1' = 2
+    }
+    $slowest = @($shards.Keys)
+    $suites = Get-ChildItem -LiteralPath (Join-Path $repoRoot "tests/wpf") -Filter '*RegressionTests.ps1' -File |
+        Sort-Object @{ Expression = { $i = $slowest.IndexOf($_.Name); if ($i -lt 0) { $slowest.Count } else { $i } } }, Name
+    $wpfRuns = foreach ($test in $suites) {
         $extraArgs = @()
         if ($test.Name -in $requiresPlaynite) {
             if (-not $hasConverter) {
@@ -139,8 +150,22 @@ if ($onWindows -and $themes.Count -gt 0 -and -not $failed.Contains("build themes
     $runSuite = {
         param($Run)
         $watch = [System.Diagnostics.Stopwatch]::StartNew()
-        $output = & pwsh -NoProfile -STA -File $Run.File @($Run.Args) 2>&1 | Out-String
-        [pscustomobject]@{ Name = $Run.Name; ExitCode = $LASTEXITCODE; Output = $output; Elapsed = $watch.Elapsed }
+        # A layout loop hangs a suite instead of failing it, so each one gets a time limit (longest normal run: ~12 min).
+        $start = [System.Diagnostics.ProcessStartInfo]::new('pwsh')
+        foreach ($a in @('-NoProfile', '-STA', '-File', $Run.File) + @($Run.Args)) { $start.ArgumentList.Add($a) }
+        $start.UseShellExecute = $false
+        $start.RedirectStandardOutput = $true
+        $start.RedirectStandardError = $true
+        $process = [System.Diagnostics.Process]::Start($start)
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        $timedOut = -not $process.WaitForExit(20 * 60 * 1000)
+        if ($timedOut) { $process.Kill($true) }
+        $process.WaitForExit()
+        $output = $stdout.Result + $stderr.Result
+        if ($timedOut) { $output += "`nTIMEOUT: no result after 20 minutes. Run the suite with one -Keys theme at a time to find the one that hangs." }
+        $code = if ($timedOut) { 124 } else { $process.ExitCode }
+        [pscustomobject]@{ Name = $Run.Name; ExitCode = $code; Output = $output; Elapsed = $watch.Elapsed }
     }
     $jobs = @(foreach ($run in $wpfRuns) {
         if (Get-Command Start-ThreadJob -ErrorAction SilentlyContinue) {

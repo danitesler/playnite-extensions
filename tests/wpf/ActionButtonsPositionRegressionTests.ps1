@@ -69,6 +69,8 @@ foreach ($theme in $themes) {
         $layoutClone.RemoveAttribute('Grid.Column')
         $layoutClone.RemoveAttribute('DockPanel.Dock')
         Keep-Properties $layoutNode $layoutClone
+        # The cover-anchor margin needs its row (TitleOverflowRegressionTests covers it).
+        foreach ($m in @($layoutClone.ChildNodes | Where-Object { $_.LocalName.EndsWith('.Margin') })) { $layoutClone.RemoveChild($m) | Out-Null }
 
         # The title block as themes stack it: player-count pill, the icon + title row, then any title companion.
         $titleClone = $titleNode.CloneNode($false)

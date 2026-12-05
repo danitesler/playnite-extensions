@@ -156,9 +156,11 @@ foreach ($theme in $themes) {
                 $checks++; continue
             }
             if ($text.ActualHeight -lt $lineH * 1.8) { $failures.Add("$where pos=${pos}: long title did not wrap ($($text.ActualHeight) vs line $lineH px)"); continue }
+            # The pages count whole lines in whole units (see titleOverflowExpr), so allow up to half a unit a line.
+            $slack = [math]::Max(1.5, 0.5 * $text.ActualHeight / $lineH)
             foreach ($u in $under) {
                 $d = (& $top $u[0]) - $u[1]
-                if ($d -lt $fullH - $shortH - 1) { $failures.Add("$where pos=${pos}: '$($u[0].Text)' under the title moved $([math]::Round($d, 1)) px, so the wrapped title covers it (needs $([math]::Round($fullH - $shortH, 1)))") }
+                if ($d -lt $fullH - $shortH - $slack) { $failures.Add("$where pos=${pos}: '$($u[0].Text)' under the title moved $([math]::Round($d, 1)) px, so the wrapped title covers it (needs $([math]::Round($fullH - $shortH, 1)))") }
             }
             foreach ($k in $before.Keys) {
                 $d = (& $top $tracked[$k]) - $before[$k]
@@ -167,8 +169,8 @@ foreach ($theme in $themes) {
             $textBottom = (& $top $vis) + $fullH
             $belowAfter = & $top (& $find 'BelowProbe')
             $grow = $belowAfter - $belowBefore
-            if ([math]::Abs($grow - ($fullH - $shortH)) -gt 1.5) { $failures.Add("$where pos=${pos}: content below moved $([math]::Round($grow, 1)) px, expected the extra lines $([math]::Round($fullH - $shortH, 1)) px") }
-            if ($textBottom -gt $belowAfter + $hangBelow + 0.5) { $failures.Add("$where pos=${pos}: wrapped title runs $([math]::Round($textBottom - $belowAfter, 1)) px past the header") }
+            if ([math]::Abs($grow - ($fullH - $shortH)) -gt $slack) { $failures.Add("$where pos=${pos}: content below moved $([math]::Round($grow, 1)) px, expected the extra lines $([math]::Round($fullH - $shortH, 1)) px") }
+            if ($textBottom -gt $belowAfter + $hangBelow + $slack) { $failures.Add("$where pos=${pos}: wrapped title runs $([math]::Round($textBottom - $belowAfter, 1)) px past the header") }
             $buttonsTop = & $top $tracked.buttons
             if ($pos -eq 0 -and $textBottom -gt $buttonsTop + $hangButtons + 0.5) { $failures.Add("$where pos=0: wrapped title covers the buttons under it ($([math]::Round($textBottom - $buttonsTop, 1)) px)") }
             $checks++

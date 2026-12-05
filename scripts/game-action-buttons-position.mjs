@@ -600,7 +600,9 @@ export function applyActionButtonsPillGap(source, prefix) {
  *   never cover what follows; mirrored first in {prefix}HeroActionsMirrorBottom so Left/Right stay centered.
  * Replaces the older two-line {prefix}HeroTitleReserve. Every position (0-3). Idempotent.
  */
-export const titleOverflowExpr = 'Max(0, x - y)';
+// Whole extra lines only (x = title height, y = one-line reference). Never "x - y": these margins feed back into the
+// title's own height, which wobbles by a device pixel at fractional DPI and loops layout forever.
+export const titleOverflowExpr = 'Max(0, (Round(x / Max(1, y)) - 1) * Round(y))';
 
 export function applyActionButtonsTitleOverflow(source, prefix) {
   const t = 'PART_TextDisplayName';
@@ -678,11 +680,13 @@ export function applyActionButtonsTitleOverflow(source, prefix) {
   const scale = Number(scaleNode?.attrs.ScaleY ?? 1);
   if (!Number.isFinite(scale)) throw new Error(`${prefix}: ${measureName} LayoutTransform ScaleY must be a literal`);
   const minH = /^[\d.]+$/.test(measured.attrs.MinHeight || '') ? Number(measured.attrs.MinHeight) : 0;
-  let oneLine = nudge ? `(y + ${nudge})` : 'y';
-  if (minH) oneLine = `Max(${oneLine}, ${minH})`;
-  const extraExpr = nudge || minH || scale !== 1
-    ? `Max(0, ${scale !== 1 ? `${scale} * (x - ${oneLine})` : `x - ${oneLine}`})`
-    : titleOverflowExpr;
+  // The same, less the overlay nudge, with a title block's MinHeight and LayoutTransform scale.
+  const lines = `Round(${nudge ? `(x - ${nudge})` : 'x'} / Max(1, y))`;
+  let inner = minH
+    ? `${minH + 0.5} &lt; x ? ${lines} * Round(y) - Max(Round(y), ${minH}) : 0`
+    : `(${lines} - 1) * Round(y)`;
+  if (scale !== 1) inner = `${scale} * (${inner})`;
+  const extraExpr = nudge || minH || scale !== 1 ? `Max(0, ${inner})` : titleOverflowExpr;
   const marginBlock = (tag, l, top, r, b) => `<${tag}.Margin>
     <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="${l},${top},${r},${b} - ${extraExpr}">
         <Binding Path="ActualHeight" ElementName="${measureName}" />
