@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { inferGameActivityThemeOptions } from '../overview-generator.mjs';
 import { buildDlcPanel, dlcTabHostTriggers, upsertDlcTab } from './theme-dlc.mjs';
 import { upsertLocalizationFlags } from './theme-flags.mjs';
+import { playerCountTextBlock } from './theme-player-count.mjs';
 
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -1243,7 +1244,7 @@ function buildPlayersInGamePill(prefix, p) {
                                     BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="9,3" SnapsToDevicePixels="True">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Ellipse Width="7" Height="7" Fill="{DynamicResource PositiveRatingBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    ${playerCountTextBlock('                                    ')}
                                     <TextBlock x:Name="PlayingSuffix" Text=" playing" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource TextBrushDarker}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
@@ -1679,7 +1680,7 @@ export function patchGridViewItemTemplatePlugins(source, p) {
                                                                         BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8,3" SnapsToDevicePixels="True">
                                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                                         <Ellipse Width="7" Height="7" Fill="{DynamicResource PositiveRatingBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                                        <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                                                        ${playerCountTextBlock('                                                                        ')}
                                                                         <TextBlock x:Name="PlayingSuffix" Text=" playing" FontSize="11" FontWeight="Normal" Foreground="{DynamicResource TextBrushDarker}" VerticalAlignment="Center" />
                                                                     </StackPanel>
                                                                 </Border>

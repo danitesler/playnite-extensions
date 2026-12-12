@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyPlayerCountFormat, PLAYER_COUNT_FORMAT } from '../scripts/lib/theme-player-count.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -85,6 +86,15 @@ const FORBIDDEN_ROW_HOSTS = [
   'CheckLocalizations_',
   'NewsViewer_',
 ];
+
+
+// Steam player count pill: compact Twitch-style count (1K, 1.2K, 142.9K, 1.9M), never NewsViewer's raw int (scripts/lib/theme-player-count.mjs).
+function checkPlayerCount(check, file, xaml) {
+  const hosts = xaml.split('x:Name="NewsViewer_PlayersInGameViewerControl"').length - 1;
+  const texts = xaml.split(`ConverterParameter="${PLAYER_COUNT_FORMAT}"`).length - 1;
+  check(hosts > 0 && texts === hosts, `${file}: each Steam player count pill needs PlayerCountText with the compact format (found ${texts} of ${hosts})`);
+  check(applyPlayerCountFormat(xaml) === xaml, `${file}: a Steam player count pill still shows the raw number through a ContentPresenter`);
+}
 
 function collectXamlFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -234,6 +244,7 @@ for (const theme of themes) {
     check(gridTile.includes('x:Name="GridTileSteamDbUrl"') && gridTile.includes('x:Name="GridTileSteamDbOverlayButton"') && gridTile.includes('GlobalCommands.NavigateUrlCommand'),
       'GridViewItemTemplate.xaml: missing GridTileSteamDbOverlayButton workaround for NewsViewer cache-hit bug (Finding F21)');
     check(gridTile.includes('{DynamicResource ShowGridPlayerCount}'), 'GridViewItemTemplate.xaml: NewsViewer tile pill must bind ShowGridPlayerCount');
+    checkPlayerCount(check, 'GridViewItemTemplate.xaml', gridTile);
     check(gridTile.includes('NewsViewer_15e03ffe-90f6-4e8e-bd4d-94514777481d'), 'GridViewItemTemplate.xaml: NewsViewer tile pill must check PluginStatus Installed');
     check(gridTile.includes('x:Name="GridTileDuplicateHider"') && gridTile.includes('x:Name="DuplicateHider_SourceSelector"'),
       'GridViewItemTemplate.xaml: missing hover-only GridTileDuplicateHider / DuplicateHider_SourceSelector');
@@ -276,6 +287,7 @@ for (const theme of themes) {
     check(xaml.includes('x:Name="BackgroundChanger_PluginIconImage"'), `${viewFile}: missing BackgroundChanger_PluginIconImage`);
     check(xaml.includes('x:Name="ExtraMetadataLoader_LogoLoaderControl"'), `${viewFile}: missing ExtraMetadataLoader_LogoLoaderControl`);
     check(xaml.includes('x:Name="NewsViewer_PlayersInGameViewerControl"'), `${viewFile}: missing NewsViewer_PlayersInGameViewerControl`);
+    checkPlayerCount(check, viewFile, xaml);
     check(xaml.includes(`x:Name="${prefix}SteamDbUrl"`) && xaml.includes(`x:Name="${prefix}SteamDbOverlayButton"`) && xaml.includes('GlobalCommands.NavigateUrlCommand'),
       `${viewFile}: missing ${prefix}SteamDbOverlayButton workaround for NewsViewer cache-hit steamId bug (Finding F21)`);
     check(xaml.includes(`x:Name="${prefix}HeroHeaderStack"`) && xaml.includes(`x:Name="${prefix}PlayersInGamePillHost"`),

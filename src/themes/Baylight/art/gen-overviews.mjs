@@ -11,6 +11,7 @@
 // - GameActivity card with right-aligned values, expand arrows icon, and no bottom divider
 import fs from 'node:fs';
 import path from 'node:path';
+import { playerCountTextBlock } from '../../../../scripts/lib/theme-player-count.mjs';
 import {
   META_GROUPS,
   bannerDarkeningFloor,
@@ -767,7 +768,7 @@ const playersPill = (prefix) => `<!-- Live Steam player count pill with 3 states
                                     BorderThickness="1" CornerRadius="10" Padding="9,3" SnapsToDevicePixels="True">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Ellipse Width="7" Height="7" Fill="{DynamicResource PositiveRatingBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    ${playerCountTextBlock('                                    ')}
                                     <TextBlock Text=" playing" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource TextBrushDarker}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>

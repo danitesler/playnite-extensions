@@ -2345,6 +2345,142 @@ function Test-TopPanelItemsPosition {
     return @($errors | Select-Object -Unique)
 }
 
+function Test-GameCoverPosition {
+    <#
+        Both game overviews show the game cover through one PART_ImageCover inside {prefix}CoverSlot, a zero-height
+        Canvas in {prefix}HeroHeaderLayout with Tag="{DynamicResource GameCoverPosition}" (HorizontalAlignment,
+        default Right; ThemeModifier "Cover position" under Game page). Right: above the action buttons, or beside the
+        title when the buttons are not on its right. Left: above the title. The slot collapses when Playnite hides the
+        cover or there is none, the title host makes room for it ({prefix}CoverHost) and the banner spacer grows for it.
+        Written by scripts/lib/theme-cover.mjs (writeOverviews); see src/themes/AGENTS.md -> Game page.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $entries = @(Get-CachedThemeXamlEntries -Directory $Directory)
+    $defValue = $null
+    foreach ($rel in @('Constants.xaml', 'Common.xaml')) {
+        $e = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq $rel } | Select-Object -First 1
+        if (-not $e -or -not $e.Doc) { continue }
+        $ns = New-Object System.Xml.XmlNamespaceManager($e.Doc.NameTable)
+        $ns.AddNamespace('x', $script:XamlNamespace)
+        $node = $e.Doc.SelectSingleNode("//*[@x:Key='GameCoverPosition']", $ns)
+        if ($node) { $defValue = $node.InnerText.Trim(); if ($node.LocalName -ne 'HorizontalAlignment') { $errors.Add("GameCoverPosition must be a HorizontalAlignment, not $($node.LocalName).") | Out-Null } }
+    }
+    if ($null -eq $defValue) {
+        $errors.Add("GameCoverPosition is not defined in Constants.xaml / Common.xaml (<HorizontalAlignment x:Key=`"GameCoverPosition`">Right</HorizontalAlignment>).") | Out-Null
+    } elseif ($defValue -ne 'Right') {
+        $errors.Add("GameCoverPosition defaults to '$defValue' instead of Right (above the action buttons).") | Out-Null
+    }
+
+    $tmPath = Join-Path $Directory 'thememodifier.yaml'
+    if (Test-Path -LiteralPath $tmPath -PathType Leaf) {
+        $tmRaw = Get-Content -LiteralPath $tmPath -Raw
+        if ($tmRaw -notmatch '(?m)^\s*-\s*"?GameCoverPosition"?\s*:') {
+            $errors.Add("thememodifier.yaml is missing GameCoverPosition (Cover position) under Game page.") | Out-Null
+        }
+    }
+
+    foreach ($spec in @(@('Details', 'Views/DetailsViewGameOverview.xaml'), @('Grid', 'Views/GridViewGameOverview.xaml'))) {
+        $prefix = $spec[0]
+        $rel = $spec[1]
+        $viewEntry = $entries | Where-Object { ($_.Relative -replace '\\', '/') -eq $rel } | Select-Object -First 1
+        if (-not $viewEntry -or -not $viewEntry.Doc) { continue }
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $rel
+        $doc = $viewEntry.Doc
+        $ns = New-Object System.Xml.XmlNamespaceManager($doc.NameTable)
+        $ns.AddNamespace('x', $script:XamlNamespace)
+        $byName = { param($n) "//*[@x:Name='$n' or @Name='$n']" }
+        $covers = @($doc.SelectNodes((& $byName 'PART_ImageCover'), $ns))
+        if ($covers.Count -ne 1) {
+            $errors.Add("${where}: needs exactly one PART_ImageCover (found $($covers.Count)).") | Out-Null
+            continue
+        }
+        $slot = $doc.SelectSingleNode((& $byName "${prefix}CoverSlot"), $ns)
+        if (-not $slot) {
+            $errors.Add("${where}: missing ${prefix}CoverSlot, the GameCoverPosition slot for the game cover (scripts/lib/theme-cover.mjs).") | Out-Null
+            continue
+        }
+        if ($slot.LocalName -ne 'Canvas' -or $slot.GetAttribute('Tag') -ne '{DynamicResource GameCoverPosition}' -or $slot.GetAttribute('Height') -ne '0') {
+            $errors.Add("${where}: ${prefix}CoverSlot must be <Canvas Tag=`"{DynamicResource GameCoverPosition}`" Height=`"0`">.") | Out-Null
+        }
+        $inLayout = $false
+        for ($p = $slot.ParentNode; $p -and $p.NodeType -eq 'Element'; $p = $p.ParentNode) {
+            if ($p.GetAttribute('Name', $script:XamlNamespace) -eq "${prefix}HeroHeaderLayout" -or $p.GetAttribute('Name') -eq "${prefix}HeroHeaderLayout") { $inLayout = $true; break }
+        }
+        if (-not $inLayout) { $errors.Add("${where}: ${prefix}CoverSlot must sit inside ${prefix}HeroHeaderLayout.") | Out-Null }
+        $inSlot = $false
+        for ($p = $covers[0].ParentNode; $p -and $p.NodeType -eq 'Element'; $p = $p.ParentNode) {
+            if ($p -eq $slot) { $inSlot = $true; break }
+        }
+        if (-not $inSlot) { $errors.Add("${where}: PART_ImageCover must sit inside ${prefix}CoverSlot (GameCoverPosition), not elsewhere on the page.") | Out-Null }
+        $slotXml = $slot.OuterXml
+        if (-not $doc.SelectSingleNode((& $byName "${prefix}CoverHost"), $ns) -or $slotXml -notmatch "${prefix}CoverHost") {
+            $errors.Add("${where}: ${prefix}CoverSlot must hold ${prefix}CoverHost (the cover's frame).") | Out-Null
+        }
+        if ($slotXml -notmatch 'Binding="\{Binding Source, ElementName=PART_ImageCover\}"\s+Value="\{x:Null\}"' -or $slotXml -notmatch 'Binding="\{Binding Visibility, ElementName=PART_ImageCover\}"\s+Value="Collapsed"') {
+            $errors.Add("${where}: ${prefix}CoverSlot must collapse when PART_ImageCover has no Source or Playnite collapses it.") | Out-Null
+        }
+        if ($slotXml -notmatch 'Binding="\{Binding Tag, RelativeSource=\{RelativeSource Self\}\}"\s+Value="Left"') {
+            $errors.Add("${where}: ${prefix}CoverSlot has no Left (above the title) trigger for GameCoverPosition.") | Out-Null
+        }
+        $title = $doc.SelectSingleNode((& $byName "${prefix}HeroTitleHost"), $ns)
+        if ($title -and $title.OuterXml -notmatch "ElementName=${prefix}CoverHost") {
+            $errors.Add("${where}: ${prefix}HeroTitleHost must make room for the cover beside the title (Margin bound to ${prefix}CoverHost).") | Out-Null
+        }
+        $spacer = $doc.SelectSingleNode("//*[substring(@x:Name, string-length(@x:Name) - 11) = 'BannerSpacer']", $ns)
+        if ($spacer -and $spacer.OuterXml -notmatch "ElementName=${prefix}CoverHost") {
+            $errors.Add("${where}: the banner spacer must grow while the cover shows (MinHeight bound to ${prefix}CoverHost), or the cover overlaps the banner top.") | Out-Null
+        }
+    }
+    $errors
+}
+
+function Test-PlayerCountFormat {
+    <#
+        The Steam player count pill (NewsViewer_PlayersInGameViewerControl, NewsViewer's Button with a bare int Content)
+        shows a compact Twitch-style number in the details view, the grid overview and the grid tile:
+        999, 1K, 1.2K, 142.9K, 1.9M, 2.5B (one decimal, truncated, ".0" dropped, "." in every culture).
+        Its Button template draws the count with a TextBlock named PlayerCountText bound to the templated Content through
+        Playnite's MathConverter with the shared expression, never a ContentPresenter (that prints 299000 raw).
+        Written by scripts/lib/theme-player-count.mjs.
+    #>
+    param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
+
+    $expected = "x == null ? '' : (x < 1000 ? Format('{0:0}', x) : (x < 1000000 ? Format('{0:0.#}K', Floor(x / 100) / 10) : (x < 1000000000 ? Format('{0:0.#}M', Floor(x / 100000) / 10) : Format('{0:0.#}B', Floor(x / 100000000) / 10))))"
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $files = @('Views/DetailsViewGameOverview.xaml', 'Views/GridViewGameOverview.xaml', 'DerivedStyles/GridViewItemTemplate.xaml')
+    foreach ($entry in Get-CachedThemeXamlEntries -Directory $Directory) {
+        $rel = $entry.Relative -replace '\\', '/'
+        if ($files -notcontains $rel -or -not $entry.Doc) { continue }
+        $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $rel
+        $ns = New-Object System.Xml.XmlNamespaceManager($entry.Doc.NameTable)
+        $ns.AddNamespace('x', $script:XamlNamespace)
+        $hosts = @($entry.Doc.SelectNodes("//*[@x:Name='NewsViewer_PlayersInGameViewerControl' or @Name='NewsViewer_PlayersInGameViewerControl']", $ns))
+        foreach ($h in $hosts) {
+            $templates = @($h.SelectNodes(".//*[local-name()='ControlTemplate']", $ns))
+            if ($templates.Count -eq 0) { continue }
+            foreach ($t in $templates) {
+                if ($t.SelectSingleNode(".//*[local-name()='ContentPresenter']", $ns)) {
+                    $errors.Add("${where}: the Steam player count pill shows NewsViewer's raw number through a ContentPresenter (299000). Draw it with PlayerCountText and the compact format (scripts/lib/theme-player-count.mjs).") | Out-Null
+                }
+            }
+            $text = $h.SelectSingleNode(".//*[local-name()='TextBlock'][@x:Name='PlayerCountText']", $ns)
+            $binding = if ($text) { $text.SelectSingleNode("./*[local-name()='TextBlock.Text']/*[local-name()='Binding']", $ns) } else { $null }
+            if (-not $binding) {
+                $errors.Add("${where}: the Steam player count pill needs a PlayerCountText TextBlock with a <TextBlock.Text><Binding .../> compact count (scripts/lib/theme-player-count.mjs).") | Out-Null
+                continue
+            }
+            if ($binding.GetAttribute('Path') -ne 'Content' -or $binding.GetAttribute('RelativeSource') -ne '{RelativeSource TemplatedParent}' -or
+                $binding.GetAttribute('Converter') -ne '{StaticResource MathConverter}' -or $binding.GetAttribute('ConverterCulture') -ne 'en-US' -or
+                $binding.GetAttribute('ConverterParameter') -ne $expected) {
+                $errors.Add("${where}: PlayerCountText must bind Content (TemplatedParent) through MathConverter, ConverterCulture en-US, with the shared compact expression (1K, 1.2K, 142.9K, 1.9M) from scripts/lib/theme-player-count.mjs.") | Out-Null
+            }
+        }
+    }
+    $errors
+}
+
 function Test-GameActionButtonsPosition {
     <#
         Every theme exposes GameActionButtonsPosition (Int32, default 2; ThemeModifier 0..3: 0 Bottom, 1 Left, 2 Right, 3 Top)
