@@ -1773,20 +1773,34 @@ function Test-ThemeModifierIconButtons {
 
 function Test-NotificationVisibility {
     <#
-        PART_ToggleNotifications (CheckBox or ToggleButton) must bind Visibility to
-        {Api Notifications.Count, Converter={StaticResource IntToVisibilityConverter}}
-        so the bell is hidden when there are no notifications.
+        The notifications bell (PART_ToggleNotifications) hides only through a
+        <DataTrigger Binding="{Api Notifications.Count}" Value="0"> Visibility=Collapsed setter in its
+        TopPanelNotificationsToggle style, so it shows as soon as Playnite or any add-on (Ludusavi, add-on
+        updates, ...) posts a notification. Never IntToVisibilityConverter without a ConverterParameter:
+        Playnite's converter returns Visible only when the value equals the parameter, so with none it
+        always returns Collapsed and the bell (and every notification) never appears. A local
+        Visibility on the bell also overrides the style trigger.
     #>
     param([Parameter(Mandatory = $true)] [string]$Directory, [string]$SourceRoot)
 
     $errors = [System.Collections.Generic.List[string]]::new()
     foreach ($entry in Get-CachedThemeXamlEntries -Directory $Directory) {
-        if ($entry.Relative -notlike '*TopPanel*') { continue }
         $raw = $entry.Raw
-        if ($raw -notmatch 'PART_ToggleNotifications') { continue }
         $where = Get-SourceDisplayPath -SourceRoot $SourceRoot -Relative $entry.Relative
-        if ($raw -notmatch 'Notifications\.Count.*IntToVisibilityConverter') {
-            $errors.Add("$where`: PART_ToggleNotifications must set Visibility=`"{Api Notifications.Count, Converter={StaticResource IntToVisibilityConverter}}`" to hide the bell when there are no notifications.")
+        if ($raw -match '(?<!Inverted)IntToVisibilityConverter\}\s*\}') {
+            $errors.Add("$where`: IntToVisibilityConverter without ConverterParameter always returns Collapsed in Playnite. Use a DataTrigger on the count instead (the notifications bell never showed because of this).") | Out-Null
+        }
+        if ($raw -match 'x:Key="TopPanelNotificationsToggle"') {
+            $style = [regex]::Match($raw, '(?s)<Style[^>]*x:Key="TopPanelNotificationsToggle".*?</Style>').Value
+            if ($style -notmatch 'Binding="\{Api Notifications\.Count\}"\s+Value="0"') {
+                $errors.Add("$where`: TopPanelNotificationsToggle needs <DataTrigger Binding=`"{Api Notifications.Count}`" Value=`"0`"> setting Visibility to Collapsed, so the bell hides when empty and shows when a notification arrives.") | Out-Null
+            }
+        }
+        if ($entry.Relative -like '*TopPanel*') {
+            $bell = [regex]::Match($raw, '<[A-Za-z]+\s[^>]*x:Name="PART_ToggleNotifications"[^>]*>').Value
+            if ($bell -and $bell -match '\sVisibility=') {
+                $errors.Add("$where`: PART_ToggleNotifications must not set Visibility locally; it overrides the style's Notifications.Count trigger and can hide every notification.") | Out-Null
+            }
         }
     }
     $errors

@@ -477,11 +477,18 @@ for (const theme of themes) {
 
     // Metadata sidebar plugins
     check(xaml.includes('x:Name="HowLongToBeat_PluginButton"'), `${viewFile}: missing HowLongToBeat_PluginButton`);
-    check(xaml.includes('x:Name="CheckDlc_PluginButton"'), `${viewFile}: missing CheckDlc_PluginButton`);
     check(xaml.includes('x:Name="SystemChecker_PluginButton"') && xaml.includes('Meets Recommended') && xaml.includes('Meets Minimum') && xaml.includes('Below Minimum'),
       `${viewFile}: missing SystemChecker icon+text compatibility pill`);
-    check(xaml.includes('x:Name="CheckLocalizations_PluginButton"') && xaml.includes('x:Name="CheckLocalizations_PluginFlags"') && xaml.includes('x:Name="CheckLocalizations_PluginListLanguages"'),
+    check(xaml.includes('x:Name="CheckLocalizations_PluginButton"') && xaml.includes('x:Name="CheckLocalizations_PluginListLanguages"'),
       `${viewFile}: missing CheckLocalizations sidebar controls`);
+    {
+      // CheckLocalizations flags: one host, in the top-right plate over the page, not in the sidebar.
+      const flagsAt = xaml.indexOf('x:Name="CheckLocalizations_PluginFlags"');
+      const plateAt = xaml.indexOf(`x:Name="${prefix}LocalizationFlags"`);
+      check(flagsAt > 0 && xaml.split('x:Name="CheckLocalizations_PluginFlags"').length === 2, `${viewFile}: needs exactly one CheckLocalizations_PluginFlags`);
+      check(plateAt > 0 && flagsAt > plateAt && xaml.slice(plateAt, flagsAt).includes('HorizontalAlignment="Right" VerticalAlignment="Top"'),
+        `${viewFile}: CheckLocalizations_PluginFlags must sit in ${prefix}LocalizationFlags, the top-right plate (scripts/lib/theme-flags.mjs)`);
+    }
     check(xaml.includes('x:Name="LibraryManagement_PluginFeaturesIconList"'), `${viewFile}: missing LibraryManagement_PluginFeaturesIconList swap`);
 
     // News & Reviews
@@ -491,10 +498,22 @@ for (const theme of themes) {
     check(!xaml.includes('Text="Latest News'), `${viewFile}: News card must not have a "Latest News" header`);
     check(xaml.includes(`x:Name="${prefix}NewsLoadingSkeleton"`), `${viewFile}: missing News skeleton loader`);
 
-    // DLC & Specs
+    // DLCs tab (scripts/lib/theme-dlc.mjs)
     check(xaml.includes('x:Name="CheckDlc_PluginListDlcOwned"') && xaml.includes('x:Name="CheckDlc_PluginListDlcNotOwned"'),
       `${viewFile}: missing CheckDlc owned/not-owned lists`);
-    check(xaml.includes('x:Name="PART_CustomSysCheckerButton"'), `${viewFile}: missing PART_CustomSysCheckerButton`);
+    for (const list of ['CheckDlc_PluginListDlcOwned', 'CheckDlc_PluginListDlcNotOwned']) {
+      const tag = (xaml.match(new RegExp(`<ContentControl x:Name="${list}"[^>]*>`)) || [''])[0];
+      check(/\sHeight="\{Binding Content\.DataContext\.ItemsSource\.Count/.test(tag),
+        `${viewFile}: ${list} needs an explicit Height from its item count (CheckDlc lays a MaxHeight-only host out at 0px)`);
+    }
+    check(new RegExp(`<TabItem x:Name="${prefix}TabDlcSpecs" Header="DLCs"`).test(xaml), `${viewFile}: the DLC tab header must be "DLCs"`);
+    check(xaml.includes(`x:Name="${prefix}DlcEmptyState"`), `${viewFile}: DLCs tab needs its empty state`);
+    {
+      const panelAt = xaml.indexOf(`x:Name="${prefix}PanelDlcSpecs"`);
+      const buttonAt = xaml.indexOf('x:Name="CheckDlc_PluginButton"');
+      check(buttonAt > panelAt && panelAt > 0 && xaml.split('x:Name="CheckDlc_PluginButton"').length === 2,
+        `${viewFile}: CheckDlc_PluginButton belongs in the DLCs tab, not the metadata sidebar`);
+    }
 
     // Notes
     check(xaml.includes('x:Name="PlayNotes_NotesViewerControl"'), `${viewFile}: missing PlayNotes_NotesViewerControl`);

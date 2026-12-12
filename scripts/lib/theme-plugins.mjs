@@ -4,6 +4,9 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from '
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inferGameActivityThemeOptions } from '../overview-generator.mjs';
+import { buildDlcPanel, dlcTabHostTriggers, upsertDlcTab } from './theme-dlc.mjs';
+import { upsertLocalizationFlags } from './theme-flags.mjs';
+
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..', '..');
@@ -2186,37 +2189,13 @@ ${hltbRow('Main + Extra', 'MainExtra', 'MainExtraFormat', rowGap)}
 ${hltbRow('Completionist', 'Completionist', 'CompletionistFormat', '')}`
   );
 
+  // DLCs live in their own tab (CheckDlc_PluginButton included); the sidebar keeps SystemChecker's Compatibility row.
   const dlcSpecsCard = wrapInlineSection(
     `${prefix}DlcSpecsPanel`,
-    `<MultiDataTrigger>
-    <MultiDataTrigger.Conditions>
-        <Condition Binding="{PluginSettings Plugin=CheckDlc, Path=HasData, FallbackValue=False}" Value="True" />
-        <Condition Binding="{PluginSettings Plugin=CheckDlc, Path=EnableIntegrationButton, FallbackValue=False}" Value="True" />
-    </MultiDataTrigger.Conditions>
-    <Setter Property="Visibility" Value="Visible" />
-</MultiDataTrigger>
-<DataTrigger Binding="{PluginSettings Plugin=SystemChecker, Path=HasData, FallbackValue=False}" Value="True">
+    `<DataTrigger Binding="{PluginSettings Plugin=SystemChecker, Path=HasData, FallbackValue=False}" Value="True">
     <Setter Property="Visibility" Value="Visible" />
 </DataTrigger>`,
-    `<DockPanel Margin="0,0,0,6">
-    <DockPanel.Style>
-        <Style TargetType="DockPanel">
-            <Setter Property="Visibility" Value="Collapsed" />
-            <Style.Triggers>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{PluginSettings Plugin=CheckDlc, Path=HasData, FallbackValue=False}" Value="True" />
-                        <Condition Binding="{PluginSettings Plugin=CheckDlc, Path=EnableIntegrationButton, FallbackValue=False}" Value="True" />
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Visibility" Value="Visible" />
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
-    </DockPanel.Style>
-    <ContentControl x:Name="CheckDlc_PluginButton" DockPanel.Dock="Right" VerticalAlignment="Center" />
-    <TextBlock Text="DLC"${lblAttrStr} VerticalAlignment="Center" />
-</DockPanel>
-<DockPanel>
+    `<DockPanel>
     <DockPanel.Style>
         <Style TargetType="DockPanel">
             <Setter Property="Visibility" Value="Collapsed" />
@@ -2281,9 +2260,6 @@ ${hltbRow('Completionist', 'Completionist', 'CompletionistFormat', '')}`
     <ContentControl x:Name="CheckLocalizations_PluginButton" DockPanel.Dock="Right" VerticalAlignment="Center" />
     <TextBlock Text="Languages"${hdrFamily}${hdrSize} FontWeight="${hdrWeight}"${hdrFg} VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 </DockPanel>
-<ScrollViewer MaxHeight="74" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-    <ContentControl x:Name="CheckLocalizations_PluginFlags" />
-</ScrollViewer>
 <Expander Header="All Languages" Margin="0,6,0,0" IsExpanded="False">
     <Expander.Style>
         <Style TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
@@ -3162,8 +3138,7 @@ ${indent(newsTabTriggers, 12)}
     </FrameworkElement>
     <FrameworkElement x:Name="${prefix}TabDlcSpecsHost" Width="0" Height="0">
         <FrameworkElement.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers>
-            <DataTrigger Binding="{PluginSettings Plugin=CheckDlc, Path=HasData, FallbackValue=False}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
-            <DataTrigger Binding="{PluginSettings Plugin=SystemChecker, Path=HasData, FallbackValue=False}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+${indent(dlcTabHostTriggers(), 12)}
         </Style.Triggers></Style></FrameworkElement.Style>
     </FrameworkElement>
     <FrameworkElement x:Name="${prefix}TabNotesHost" Width="0" Height="0">
@@ -3199,7 +3174,7 @@ ${indent(newsTabTriggers, 12)}
             <TabItem x:Name="${prefix}TabOverview" Header="Info" IsSelected="True" />
             <TabItem x:Name="${prefix}TabAchievements" Header="Achievements" Visibility="{Binding Visibility, ElementName=${prefix}TabAchievementsHost}" />
             <TabItem x:Name="${prefix}TabNewsReviews" Header="News" Visibility="{Binding Visibility, ElementName=${prefix}TabNewsReviewsHost}" />
-            <TabItem x:Name="${prefix}TabDlcSpecs" Header="DLC &amp; Specs" Visibility="{Binding Visibility, ElementName=${prefix}TabDlcSpecsHost}" />
+            <TabItem x:Name="${prefix}TabDlcSpecs" Header="DLCs" Visibility="{Binding Visibility, ElementName=${prefix}TabDlcSpecsHost}" />
             <TabItem x:Name="${prefix}TabNotes" Header="Notes" Visibility="{Binding Visibility, ElementName=${prefix}TabNotesHost}" />
             <TabItem x:Name="${prefix}TabRelated" Header="Related" Visibility="{Binding Visibility, ElementName=${prefix}TabRelatedHost}" />
         </TabControl>
@@ -3509,8 +3484,7 @@ ${indent(newsTabTriggers, 12)}
     </FrameworkElement>
     <FrameworkElement x:Name="${prefix}TabDlcSpecsHost" Width="0" Height="0">
         <FrameworkElement.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers>
-            <DataTrigger Binding="{PluginSettings Plugin=CheckDlc, Path=HasData, FallbackValue=False}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
-            <DataTrigger Binding="{PluginSettings Plugin=SystemChecker, Path=HasData, FallbackValue=False}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+${indent(dlcTabHostTriggers(), 12)}
         </Style.Triggers></Style></FrameworkElement.Style>
     </FrameworkElement>
     <FrameworkElement x:Name="${prefix}TabNotesHost" Width="0" Height="0">
@@ -3546,7 +3520,7 @@ ${indent(newsTabTriggers, 12)}
             <TabItem x:Name="${prefix}TabOverview" Header="Info" IsSelected="True" />
             <TabItem x:Name="${prefix}TabAchievements" Header="Achievements" Visibility="{Binding Visibility, ElementName=${prefix}TabAchievementsHost}" />
             <TabItem x:Name="${prefix}TabNewsReviews" Header="News" Visibility="{Binding Visibility, ElementName=${prefix}TabNewsReviewsHost}" />
-            <TabItem x:Name="${prefix}TabDlcSpecs" Header="DLC &amp; Specs" Visibility="{Binding Visibility, ElementName=${prefix}TabDlcSpecsHost}" />
+            <TabItem x:Name="${prefix}TabDlcSpecs" Header="DLCs" Visibility="{Binding Visibility, ElementName=${prefix}TabDlcSpecsHost}" />
             <TabItem x:Name="${prefix}TabNotes" Header="Notes" Visibility="{Binding Visibility, ElementName=${prefix}TabNotesHost}" />
             <TabItem x:Name="${prefix}TabRelated" Header="Related" Visibility="{Binding Visibility, ElementName=${prefix}TabRelatedHost}" />
         </TabControl>
@@ -3976,81 +3950,7 @@ ${indent(rarityFilterXml.join('\n'), 36)}
         </Grid>
     </StackPanel>
 
-    <StackPanel x:Name="${prefix}PanelDlcSpecs">
-        <StackPanel.Style>
-            <Style TargetType="StackPanel">
-                <Setter Property="Visibility" Value="Collapsed" />
-                <Style.Triggers>
-                    <MultiDataTrigger>
-                        <MultiDataTrigger.Conditions>
-                            <Condition Binding="{Binding IsSelected, ElementName=${prefix}TabDlcSpecs}" Value="True" />
-                            <Condition Binding="{Binding Visibility, ElementName=${prefix}TabDlcSpecsHost}" Value="Visible" />
-                        </MultiDataTrigger.Conditions>
-                        <Setter Property="Visibility" Value="Visible" />
-                    </MultiDataTrigger>
-                </Style.Triggers>
-            </Style>
-        </StackPanel.Style>
-        <Grid>
-            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginSettings Plugin=CheckDlc, Path=HasData, FallbackValue=False}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
-            <Border Style="{DynamicResource LocalPluginSectionCardStyle}">
-                <StackPanel>
-                    <TextBlock Text="Downloadable Content" Style="{DynamicResource LocalPluginSectionHeaderStyle}" />
-                    <StackPanel Margin="0,0,0,12">
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasContent, ElementName=CheckDlc_PluginListDlcOwned}" Value="False"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                    <DataTrigger Binding="{Binding Visibility, ElementName=CheckDlc_PluginListDlcOwned}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                    <DataTrigger Binding="{Binding Content.Visibility, ElementName=CheckDlc_PluginListDlcOwned}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <TextBlock Text="Owned DLC" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PositiveRatingBrush}" Margin="0,0,0,6" />
-                        <ContentControl x:Name="CheckDlc_PluginListDlcOwned" MaxHeight="260" />
-                    </StackPanel>
-                    <StackPanel>
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasContent, ElementName=CheckDlc_PluginListDlcNotOwned}" Value="False"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                    <DataTrigger Binding="{Binding Visibility, ElementName=CheckDlc_PluginListDlcNotOwned}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                    <DataTrigger Binding="{Binding Content.Visibility, ElementName=CheckDlc_PluginListDlcNotOwned}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <TextBlock Text="Not Owned DLC" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MixedRatingBrush}" Margin="0,0,0,6" />
-                        <ContentControl x:Name="CheckDlc_PluginListDlcNotOwned" MaxHeight="280" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-        <Grid>
-            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{PluginSettings Plugin=SystemChecker, Path=HasData, FallbackValue=False}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
-            <Border Style="{DynamicResource LocalPluginSectionCardStyle}">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,10">
-                        <Button x:Name="PART_CustomSysCheckerButton" DockPanel.Dock="Right" Content="Full Comparison" Height="28" Padding="12,0" FontSize="12" />
-                        <TextBlock Text="System Requirements &amp; Hardware" Style="{DynamicResource LocalPluginSectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="OS" FontSize="13" Foreground="{DynamicResource TextBrushDarker}" Margin="0,0,10,6" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,6" Text="{PluginSettings Plugin=SystemChecker, Path=DetectedOs, FallbackValue=''}" />
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="CPU" FontSize="13" Foreground="{DynamicResource TextBrushDarker}" Margin="0,0,10,6" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,6" Text="{PluginSettings Plugin=SystemChecker, Path=DetectedCpu, FallbackValue=''}" />
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="GPU" FontSize="13" Foreground="{DynamicResource TextBrushDarker}" Margin="0,0,10,6" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,6" Text="{PluginSettings Plugin=SystemChecker, Path=DetectedGpu, FallbackValue=''}" />
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Memory" FontSize="13" Foreground="{DynamicResource TextBrushDarker}" Margin="0,0,10,6" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,6" Text="{PluginSettings Plugin=SystemChecker, Path=DetectedRam, FallbackValue=''}" />
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Storage Req." FontSize="13" Foreground="{DynamicResource TextBrushDarker}" Margin="0,0,10,0" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Text="{PluginSettings Plugin=SystemChecker, Path=RecommendedStorage, FallbackValue=''}" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </Grid>
-    </StackPanel>
+${indent(buildDlcPanel(prefix), 4)}
 
     <StackPanel x:Name="${prefix}PanelNotes">
         <StackPanel.Style>
@@ -4239,8 +4139,10 @@ export function injectPluginIntegrations(source, prefix = 'Details', themeSrcDir
     out = fixTitleLayoutAndRelocatePlayersPill(out, prefix, p);
     out = upsertSteamDbPlayersOverlay(out, prefix, p);
     out = upgradeTabStripToThemeTabControl(out, prefix);
+    out = upsertDlcTab(out, prefix);
     out = upsertMediaCarousel(out, prefix, p);
     out = upsertSidebarPluginCards(out, prefix, p, gaOpts);
+    out = upsertLocalizationFlags(out, prefix);
     return out;
   }
 
@@ -4544,5 +4446,5 @@ export function injectPluginIntegrations(source, prefix = 'Details', themeSrcDir
     }
   }
 
-  return out;
+  return upsertLocalizationFlags(out, prefix);
 }
