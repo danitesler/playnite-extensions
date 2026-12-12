@@ -6,7 +6,7 @@
 
 **Party Animals-inspired light theme: an orange page with butter panels, cream pill rows that sit on a lip, a green Play pill that lifts and throws confetti, a yellow selection with a bone pointer, and a chalkboard with a taped sticky note for the empty game page. Unofficial, not affiliated with Recreate Games or the game's publisher.**
 
-**[Download Rumpus 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/rumpus-v1.5.1)**
+**[Download Rumpus 1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/rumpus-v1.5.2)**
 
 ## Screenshots
 
@@ -20,15 +20,14 @@ Party Animals-inspired light theme: an orange page with butter panels, cream pil
 
 ## Install
 
-1. **Inside Playnite:** open **Add-ons** from the main menu, browse or search for **Rumpus**, and install it from there.
-2. **Or from GitHub:** download the `.pthm` file from the release page (see Download above) and open it in **Windows** (double-click it or drag it onto Playnite).
-3. Click **Install** when Playnite prompts you, then restart Playnite.
-4. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
+1. **From GitHub:** download the `.pthm` file from the [latest release](https://github.com/danitesler/playnite-extensions/releases/tag/rumpus-v1.5.2) and open it in **Windows** (double-click it or drag it onto Playnite).
+2. Click **Install** when Playnite prompts you, then restart Playnite.
+3. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/rumpus-v1.5.1)
+- **Latest release:** [1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/rumpus-v1.5.2)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Light, Desktop
 - **Source:** [src/themes/Rumpus](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Rumpus)

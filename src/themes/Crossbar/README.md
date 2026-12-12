@@ -6,7 +6,7 @@
 
 **An unofficial PS3 XMB-inspired Playnite theme: drifting light waves on a month-colored gradient, a cross of icon bars and glowing white selection.**
 
-**[Download Crossbar 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.1)**
+**[Download Crossbar 1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.2)**
 
 ## Screenshots
 
@@ -20,15 +20,14 @@ An unofficial PS3 XMB-inspired Playnite theme: drifting light waves on a month-c
 
 ## Install
 
-1. **Inside Playnite:** open **Add-ons** from the main menu, browse or search for **Crossbar**, and install it from there.
-2. **Or from GitHub:** download the `.pthm` file from the release page (see Download above) and open it in **Windows** (double-click it or drag it onto Playnite).
-3. Click **Install** when Playnite prompts you, then restart Playnite.
-4. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
+1. **From GitHub:** download the `.pthm` file from the [latest release](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.2) and open it in **Windows** (double-click it or drag it onto Playnite).
+2. Click **Install** when Playnite prompts you, then restart Playnite.
+3. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.1)
+- **Latest release:** [1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/crossbar-v1.5.2)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Crossbar](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Crossbar)

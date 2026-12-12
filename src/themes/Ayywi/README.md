@@ -6,7 +6,7 @@
 
 **A monochrome dark theme in the ayywi design system, with black surfaces, hairline borders and pill buttons.**
 
-**[Download Ayywi 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/ayywi-v1.5.1)**
+**[Download Ayywi 1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/ayywi-v1.5.2)**
 
 ## Screenshots
 
@@ -20,15 +20,14 @@ The ayywi design system on its black dark theme: white primary, hairline borders
 
 ## Install
 
-1. **Inside Playnite:** open **Add-ons** from the main menu, browse or search for **Ayywi**, and install it from there.
-2. **Or from GitHub:** download the `.pthm` file from the release page (see Download above) and open it in **Windows** (double-click it or drag it onto Playnite).
-3. Click **Install** when Playnite prompts you, then restart Playnite.
-4. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
+1. **From GitHub:** download the `.pthm` file from the [latest release](https://github.com/danitesler/playnite-extensions/releases/tag/ayywi-v1.5.2) and open it in **Windows** (double-click it or drag it onto Playnite).
+2. Click **Install** when Playnite prompts you, then restart Playnite.
+3. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/ayywi-v1.5.1)
+- **Latest release:** [1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/ayywi-v1.5.2)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Ayywi design system:** https://github.com/danitesler/ayywi

@@ -3,8 +3,9 @@
 //   node scripts/generate-readmes.mjs --check    exit 1 if a generated file is out of date (CI, npm run check:readmes)
 //
 // Sources: src/extensions.json (key, name, kind, dir), <dir>/info/danitesler_<key>.yaml (description, screenshots,
-// tags, links), <dir>/info/theme.yaml or extension.yaml (version, API), info/NOTICE-*.txt and LICENSE-*.txt, and the
-// git tags `<key>-v<version>` (an add-on counts as released when such a tag exists).
+// tags, links), <dir>/info/theme.yaml or extension.yaml (version, API), info/NOTICE-*.txt and LICENSE-*.txt, the
+// git tags `<key>-v<version>` (an add-on counts as released when such a tag exists), and a live listing check
+// against JosefNemec/PlayniteAddonDatabase. A tag is a GitHub release, not an add-on browser listing.
 //
 // Rules: a README is only overwritten when it is missing or starts with the generated marker, so a hand-written one
 // (RandomTheme) is kept. Theme cells in the root README are image plus title line (name · Download or not released yet); plugin cells add
@@ -80,6 +81,36 @@ for (const m of read('README.md').matchAll(/releases\/tag\/([a-z0-9]+)-v(\d+\.\d
   if (!prev || cmp(m[2], prev) > 0) linkedInReadme.set(m[1], m[2]);
 }
 const warned = new Set();
+// Playnite's add-on browser only shows listings in JosefNemec/PlayniteAddonDatabase. Check every run; a dated
+// note in docs/releases/addon-database.md goes stale, and a git tag does not mean the add-on is listed.
+function listedAddonKeys() {
+  let out = '';
+  try {
+    out = execSync('gh api repos/JosefNemec/PlayniteAddonDatabase/git/trees/master?recursive=1 --jq ".tree[].path"', {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 60000,
+    });
+  } catch (err) {
+    console.error('Could not check PlayniteAddonDatabase listings. Install steps would be wrong.');
+    console.error(err.stderr || err.message);
+    process.exit(1);
+  }
+  const keys = new Set();
+  for (const line of out.split('\n')) {
+    const m = /danitesler_([a-z0-9]+)\.yaml$/i.exec(line.trim());
+    if (m) keys.add(m[1].toLowerCase());
+  }
+  if (keys.size === 0) {
+    console.error('PlayniteAddonDatabase returned no danitesler listings. Refusing to guess install steps.');
+    process.exit(1);
+  }
+  console.log('addon browser listings: ' + [...keys].sort().join(', '));
+  return keys;
+}
+
+const listedInBrowser = listedAddonKeys();
+
 function latestRelease(key) {
   const vs = tags.map((t) => new RegExp(`^${key}-v(\\d+\\.\\d+\\.\\d+)$`).exec(t)).filter(Boolean).map((m) => m[1]).sort(cmp);
   let version = vs.length ? vs[vs.length - 1] : null;
@@ -96,12 +127,23 @@ const addons = (catalog.extensions || []).map((e) => ({ ...e, isTheme: e.kind ==
 
 function installSteps(a) {
   const file = a.isTheme ? '`.pthm`' : '`.pext`';
+  const rel = latestRelease(a.key);
+  const releaseLink = rel ? `[latest release](${rel.url})` : 'release page (see Download above)';
+  const github = `**From GitHub:** download the ${file} file from the ${releaseLink} and open it in **Windows** (double-click it or drag it onto Playnite).`;
+  const finish = 'Click **Install** when Playnite prompts you, then restart Playnite.';
+  const themePick = 'Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.';
+  // Unlisted add-ons are not in the add-on browser. Do not tell people to search for them there.
+  if (!listedInBrowser.has(a.key.toLowerCase())) {
+    const steps = [`1. ${github}`, `2. ${finish}`];
+    if (a.isTheme) steps.push(`3. ${themePick}`);
+    return steps.join('\n');
+  }
   const steps = [
     `1. **Inside Playnite:** open **Add-ons** from the main menu, browse or search for **${a.name}**, and install it from there.`,
-    `2. **Or from GitHub:** download the ${file} file from the release page (see Download above) and open it in **Windows** (double-click it or drag it onto Playnite).`,
-    '3. Click **Install** when Playnite prompts you, then restart Playnite.',
+    `2. **Or from GitHub:** download the ${file} file from the ${releaseLink} and open it in **Windows** (double-click it or drag it onto Playnite).`,
+    `3. ${finish}`,
   ];
-  if (a.isTheme) steps.push('4. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.');
+  if (a.isTheme) steps.push(`4. ${themePick}`);
   return steps.join('\n');
 }
 

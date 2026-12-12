@@ -17,7 +17,7 @@ Arrange and reorder them so your hover matches how you browse.
 ## Install
 
 1. **Inside Playnite:** open **Add-ons** from the main menu, browse or search for **GameHoverDetails**, and install it from there.
-2. **Or from GitHub:** download the `.pext` file from the release page (see Download above) and open it in **Windows** (double-click it or drag it onto Playnite).
+2. **Or from GitHub:** download the `.pext` file from the [latest release](https://github.com/danitesler/playnite-extensions/releases/tag/gamehoverdetails-v1.1.6) and open it in **Windows** (double-click it or drag it onto Playnite).
 3. Click **Install** when Playnite prompts you, then restart Playnite.
 
 ## Details

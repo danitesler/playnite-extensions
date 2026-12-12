@@ -6,7 +6,7 @@
 
 **A black, minimal theme with a brush-edged icon rail, uppercase DIN text and thin double frames. Inspired by The Witcher 3 main menu.**
 
-**[Download Medallion 1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/medallion-v1.5.1)**
+**[Download Medallion 1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/medallion-v1.5.2)**
 
 ## Screenshots
 
@@ -22,15 +22,14 @@ Unofficial; not affiliated with CD PROJEKT RED. The Witcher is a trademark of CD
 
 ## Install
 
-1. **Inside Playnite:** open **Add-ons** from the main menu, browse or search for **Medallion**, and install it from there.
-2. **Or from GitHub:** download the `.pthm` file from the release page (see Download above) and open it in **Windows** (double-click it or drag it onto Playnite).
-3. Click **Install** when Playnite prompts you, then restart Playnite.
-4. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
+1. **From GitHub:** download the `.pthm` file from the [latest release](https://github.com/danitesler/playnite-extensions/releases/tag/medallion-v1.5.2) and open it in **Windows** (double-click it or drag it onto Playnite).
+2. Click **Install** when Playnite prompts you, then restart Playnite.
+3. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** [1.5.1](https://github.com/danitesler/playnite-extensions/releases/tag/medallion-v1.5.1)
+- **Latest release:** [1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/medallion-v1.5.2)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop, Gaming
 - **Source:** [src/themes/Medallion](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Medallion)

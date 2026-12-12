@@ -38,7 +38,7 @@ The `Type` values differ from `extension.yaml`'s; `validate-extension.ps1` check
 gh api repos/JosefNemec/PlayniteAddonDatabase/git/trees/master?recursive=1 --jq '.tree[].path' | grep danitesler_
 ```
 
-As of 2026-09-29 only `autogrid` and `gamehoverdetails` are listed (merged in upstream PR 561, `addons/generic/`). Everything else in `src/extensions.json` is unlisted.
+Do not trust this paragraph. Run the command above. As of 2026-12-12 the listings were `autogrid`, `gamehoverdetails`, and desktop themes `callingcard`, `coldseat`, `holotape`, `launchpad`, `materia`, `primo`, `questlog`. `scripts/generate-readmes.mjs` queries this tree on every run and writes install steps from the result: listed add-ons may say Inside Playnite and still link the latest GitHub release; unlisted add-ons start at GitHub. A GitHub tag is not a listing. Do not open a database PR for an unlisted theme unless asked.
 
 ## Add a new add-on (first listing)
 
