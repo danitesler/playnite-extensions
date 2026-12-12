@@ -9,6 +9,7 @@ import { injectPluginIntegrations } from './lib/theme-plugins.mjs';
 import { pinPageBackdrop } from './pin-page-backdrop.mjs';
 import { applyThemeExtras, linkStyleFor, patchComboBoxFor } from './theme-extras.mjs';
 import { applyToFile as alignMetadata } from './metadata-alignment.mjs';
+import { applyGameCover } from './lib/theme-cover.mjs';
 
 const STEAM_PLUGIN_ID = 'cb91dfc9-b977-43bf-8e70-55f46e410fab';
 
@@ -1091,27 +1092,28 @@ export function injectGameActivityPanel(source, prefix = 'Details', themeSrcDir 
 /** Apply responsive breakpoints and write DetailsViewGameOverview.xaml and GridViewGameOverview.xaml. */
 export function writeOverviews(outDir, detailsSource, gridSource, options = {}) {
   // options.post(xaml, 'Details' | 'Grid'): a theme's own last edit, after the plugin sections have been injected.
+  // applyGameCover then moves PART_ImageCover into the GameCoverPosition slot of the hero header.
   const post = options.post || ((xaml) => xaml);
   const viewsDir = basename(outDir) === 'Views' ? outDir : join(outDir, 'Views');
   const themeSrcDir = basename(outDir) === 'Views' ? dirname(outDir) : outDir;
   mkdirSync(viewsDir, { recursive: true });
   const skinKey = basename(themeSrcDir) === 'src' ? basename(dirname(themeSrcDir)) : basename(themeSrcDir);
-  const responsiveDetails = post(applyActionButtonsPosition(
+  const responsiveDetails = applyGameCover(post(applyActionButtonsPosition(
     injectPluginIntegrations(
       injectGameActivityPanel(applyGamePageBreakpoints(detailsSource, 'Details'), 'Details', themeSrcDir),
       'Details',
       themeSrcDir
     ),
     'Details'
-  ), 'Details');
-  const responsiveGrid = post(applyActionButtonsPosition(
+  ), 'Details'), 'Details');
+  const responsiveGrid = applyGameCover(post(applyActionButtonsPosition(
     injectPluginIntegrations(
       injectGameActivityPanel(applyGamePageBreakpoints(gridSource, 'Grid'), 'Grid', themeSrcDir),
       'Grid',
       themeSrcDir
     ),
     'Grid'
-  ), 'Grid');
+  ), 'Grid'), 'Grid');
   writeFileSync(join(viewsDir, 'DetailsViewGameOverview.xaml'), applyThemeExtras(applySteamLoaderGeometry(pinPageBackdrop(responsiveDetails), skinKey, themeSrcDir), linkStyleFor(join(viewsDir, 'DetailsViewGameOverview.xaml'))), 'utf8');
   alignMetadata(join(viewsDir, 'DetailsViewGameOverview.xaml'));
   writeFileSync(join(viewsDir, 'GridViewGameOverview.xaml'), applyThemeExtras(applySteamLoaderGeometry(pinPageBackdrop(responsiveGrid), skinKey, themeSrcDir), linkStyleFor(join(viewsDir, 'GridViewGameOverview.xaml'))), 'utf8');

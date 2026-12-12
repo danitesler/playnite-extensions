@@ -146,6 +146,8 @@ for (const theme of themes) {
       'Constants.template.xaml / Common.xaml: GameDetailsPanePosition default must be Right');
     check(/<sys:Int32\s+x:Key="GameActionButtonsPosition">2<\/sys:Int32>/.test(defs),
       'Constants.template.xaml / Common.xaml: GameActionButtonsPosition default must be 2');
+    check(/<HorizontalAlignment\s+x:Key="GameCoverPosition">Right<\/HorizontalAlignment>/.test(defs),
+      'Constants.template.xaml / Common.xaml: GameCoverPosition default must be Right');
     check(/x:Key="GameDetailsPaneWidth"/.test(defs), 'Constants.template.xaml / Common.xaml: missing GameDetailsPaneWidth');
     check(/x:Key="GridDetailsPaneWidth"/.test(defs), 'Constants.template.xaml / Common.xaml: missing GridDetailsPaneWidth');
     check(/<sys:Boolean\s+x:Key="ShowGameActivity">True<\/sys:Boolean>/.test(defs),
@@ -488,6 +490,16 @@ for (const theme of themes) {
       check(flagsAt > 0 && xaml.split('x:Name="CheckLocalizations_PluginFlags"').length === 2, `${viewFile}: needs exactly one CheckLocalizations_PluginFlags`);
       check(plateAt > 0 && flagsAt > plateAt && xaml.slice(plateAt, flagsAt).includes('HorizontalAlignment="Right" VerticalAlignment="Top"'),
         `${viewFile}: CheckLocalizations_PluginFlags must sit in ${prefix}LocalizationFlags, the top-right plate (scripts/lib/theme-flags.mjs)`);
+    }
+    {
+      // Game cover: one PART_ImageCover, inside the GameCoverPosition slot of the hero header (scripts/lib/theme-cover.mjs).
+      const slotAt = xaml.indexOf(`<Canvas x:Name="${prefix}CoverSlot" Tag="{DynamicResource GameCoverPosition}"`);
+      const coverAt = xaml.search(/\b(?:x:)?Name="PART_ImageCover"/);
+      const slotEnd = slotAt > 0 ? xaml.indexOf('</Canvas>', xaml.indexOf(`x:Name="${prefix}CoverHost"`, slotAt)) : -1;
+      check((xaml.match(/\b(?:x:)?Name="PART_ImageCover"/g) || []).length === 1, `${viewFile}: needs exactly one PART_ImageCover`);
+      check(slotAt > 0 && coverAt > slotAt && coverAt < slotEnd,
+        `${viewFile}: PART_ImageCover must sit in ${prefix}CoverSlot, bound to GameCoverPosition (scripts/lib/theme-cover.mjs)`);
+      check(xaml.indexOf(`x:Name="${prefix}HeroHeaderLayout"`) < slotAt, `${viewFile}: ${prefix}CoverSlot must be inside ${prefix}HeroHeaderLayout`);
     }
     check(xaml.includes('x:Name="LibraryManagement_PluginFeaturesIconList"'), `${viewFile}: missing LibraryManagement_PluginFeaturesIconList swap`);
 

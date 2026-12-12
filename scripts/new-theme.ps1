@@ -219,6 +219,8 @@ $sharedBlock = $sharedLines -join "`n"
     <HorizontalAlignment x:Key="GameDetailsPanePosition">Right</HorizontalAlignment>
     <!-- Game page action buttons position: 0 Bottom, 1 Left, 2 Right (of title, default), 3 Top. ThemeModifier edits it. -->
     <sys:Int32 x:Key="GameActionButtonsPosition">2</sys:Int32>
+    <!-- Game page cover: Right (default, above the action buttons; beside the title when the buttons are not on its right) or Left (above the title). ThemeModifier edits it. -->
+    <HorizontalAlignment x:Key="GameCoverPosition">Right</HorizontalAlignment>
     <sys:Boolean x:Key="ShowGameActivity">True</sys:Boolean>
     <sys:Boolean x:Key="ShowDuplicateHiderIcons">True</sys:Boolean>
     <sys:Boolean x:Key="ShowGridPlayerCount">True</sys:Boolean>

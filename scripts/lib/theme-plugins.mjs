@@ -2290,7 +2290,7 @@ function upsertSidebarPluginCards(source, prefix, p, gaOpts) {
   const { achievementsBlock, afterGameActivityBlock } = buildSidebarPluginCards(p, gaOpts, prefix);
   let out = source;
 
-  // 1. Upsert post-GameActivity sidebar plugin cards (HowLongToBeat, DLC & Specs, Localizations).
+  // 1. Upsert post-GameActivity sidebar plugin cards (HowLongToBeat, Compatibility, Localizations).
   const startMarker = '<!-- SIDEBAR-PLUGINS:START -->';
   const endMarker = '<!-- SIDEBAR-PLUGINS:END -->';
   if (out.includes(startMarker) && out.includes(endMarker)) {
