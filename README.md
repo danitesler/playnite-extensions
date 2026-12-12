@@ -21,7 +21,7 @@ I'm a product designer, and these are what I make when I'm not doing that. They'
 
 ### Themes
 
-All Desktop themes share built-in support for **ThemeModifier**, **ThemeExtras**, **Playnite Achievements** / **SuccessStory**, **GameActivity**, **HowLongToBeat**, **Extra Metadata Loader**, **SteamScreenshots**, **Screenshot Utilities**, **ScreenshotsVisualizer**, **NewsViewer**, **ReviewViewer**, **Play Notes**, **Game Relations**, **LibraryManagement**, **BackgroundChanger**, **DuplicateHider**, **BackToGame**, and **UniPlaySong**.
+All Desktop themes share built-in support for **ThemeModifier**, **ThemeExtras**, **Playnite Achievements** / **SuccessStory**, **GameActivity**, **HowLongToBeat**, **Extra Metadata Loader**, **SteamScreenshots**, **Screenshot Utilities**, **ScreenshotsVisualizer**, **NewsViewer**, **ReviewViewer**, **Play Notes**, **Game Relations**, **CheckDlc**, **SystemChecker**, **CheckLocalizations**, **LibraryManagement**, **BackgroundChanger**, **DuplicateHider**, **BackToGame**, and **UniPlaySong**.
 
 #### Software & design systems
 
