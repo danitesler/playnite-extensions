@@ -10,7 +10,7 @@ import { parseXamlTree } from './theme-plugins.mjs';
 
 // One DLC row: 10px margins, a FontSizeLarge title, a 10px gap and a 120px cover image, plus item chrome.
 export const DLC_ROW_HEIGHT = 196;
-export const DLC_VISIBLE_ROWS = 3;
+export const DLC_VISIBLE_ROWS = 2;
 
 const CHECKDLC_LOADED = (value) =>
   `<DataTrigger Binding="{PluginSettings Plugin=CheckDlc, Path=HasData, FallbackValue=PluginUnavailable}" Value="${value}"><Setter Property="Visibility" Value="Visible" /></DataTrigger>`;
@@ -67,9 +67,9 @@ export function buildDlcPanel(prefix) {
                 <ContentControl x:Name="CheckDlc_PluginButton" DockPanel.Dock="Right" VerticalAlignment="Center" Focusable="False" />
                 <TextBlock Text="Downloadable Content" Style="{DynamicResource LocalPluginSectionHeaderStyle}" Margin="0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>
-${dlcSection(prefix, 'Owned', 'Owned DLC', 'PositiveRatingBrush', 12)
+${dlcSection(prefix, 'NotOwned', 'Not Owned DLC', 'MixedRatingBrush', 12)
   .split('\n').map(l => '            ' + l).join('\n')}
-${dlcSection(prefix, 'NotOwned', 'Not Owned DLC', 'MixedRatingBrush', 0)
+${dlcSection(prefix, 'Owned', 'Owned DLC', 'PositiveRatingBrush', 0)
   .split('\n').map(l => '            ' + l).join('\n')}
             <TextBlock x:Name="${prefix}DlcEmptyState" Text="No DLC found for this game." FontSize="13" Foreground="{DynamicResource TextBrushDarker}"
                        HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,12">
@@ -77,7 +77,6 @@ ${dlcSection(prefix, 'NotOwned', 'Not Owned DLC', 'MixedRatingBrush', 0)
                     <Style TargetType="TextBlock">
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
-                            <DataTrigger Binding="{PluginSettings Plugin=CheckDlc, Path=HasData, FallbackValue=False}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding Visibility, ElementName=${prefix}DlcOwnedSection}" Value="Collapsed" />

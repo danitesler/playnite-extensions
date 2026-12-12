@@ -2349,8 +2349,8 @@ function Test-GameCoverPosition {
     <#
         Both game overviews show the game cover through one PART_ImageCover inside {prefix}CoverSlot, a zero-height
         Canvas in {prefix}HeroHeaderLayout with Tag="{DynamicResource GameCoverPosition}" (HorizontalAlignment,
-        default Right; ThemeModifier "Cover position" under Game page). Right: above the action buttons, or beside the
-        title when the buttons are not on its right. Left: above the title. The slot collapses when Playnite hides the
+        default Left; ThemeModifier "Cover position" under Game page). Left: above the title. Center / Stretch: centered above the title. Right: above the action buttons, or beside the
+        title when the buttons are not on its right. The slot collapses when Playnite hides the
         cover or there is none, the title host makes room for it ({prefix}CoverHost) and the banner spacer grows for it.
         Written by scripts/lib/theme-cover.mjs (writeOverviews); see src/themes/AGENTS.md -> Game page.
     #>
@@ -2368,9 +2368,9 @@ function Test-GameCoverPosition {
         if ($node) { $defValue = $node.InnerText.Trim(); if ($node.LocalName -ne 'HorizontalAlignment') { $errors.Add("GameCoverPosition must be a HorizontalAlignment, not $($node.LocalName).") | Out-Null } }
     }
     if ($null -eq $defValue) {
-        $errors.Add("GameCoverPosition is not defined in Constants.xaml / Common.xaml (<HorizontalAlignment x:Key=`"GameCoverPosition`">Right</HorizontalAlignment>).") | Out-Null
-    } elseif ($defValue -ne 'Right') {
-        $errors.Add("GameCoverPosition defaults to '$defValue' instead of Right (above the action buttons).") | Out-Null
+        $errors.Add("GameCoverPosition is not defined in Constants.xaml / Common.xaml (<HorizontalAlignment x:Key=`"GameCoverPosition`">Left</HorizontalAlignment>).") | Out-Null
+    } elseif ($defValue -ne 'Left') {
+        $errors.Add("GameCoverPosition defaults to '$defValue' instead of Left (above the title).") | Out-Null
     }
 
     $tmPath = Join-Path $Directory 'thememodifier.yaml'

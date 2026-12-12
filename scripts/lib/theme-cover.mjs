@@ -1,9 +1,10 @@
 // Game cover on the game page (both overviews, every theme), placed by ThemeModifier's GameCoverPosition.
 //
-//   Right (default; Center / Stretch read as Right): on the right edge. With the action buttons on the right
+//   Right: on the right edge. With the action buttons on the right
 //         (GameActionButtonsPosition 2) the cover stands on top of them; with the buttons elsewhere it sits beside
 //         the title, its foot on the header's foot, right above the metadata pane or description.
-//   Left: above the game title (above the buttons too when they sit on top of the title, mode 3).
+//   Left (default): above the game title (above the buttons too when they sit on top of the title, mode 3).
+//   Center / Stretch: like Left, but horizontally centered in the header.
 //
 // Playnite binds PART_ImageCover's Source and Visibility itself (Settings > Appearance > Details view > Cover image),
 // so the slot collapses when the game has no cover or that setting is off.
@@ -15,6 +16,7 @@
 // A theme that already had a cover keeps its own frame (the largest ancestor of PART_ImageCover that holds nothing
 // but the cover and its decoration), moved into the slot; a theme without one gets a plain framed cover.
 import { parseXamlTree } from './theme-plugins.mjs';
+import { findNamed } from './xaml-elements.mjs';
 
 export const coverPositionKey = 'GameCoverPosition';
 
@@ -234,7 +236,7 @@ function extendStyle(source, node, { defaults = '', triggers = '' }) {
  * Idempotently give an overview the standard cover slot. Returns the source unchanged when the slot exists.
  */
 export function applyGameCover(source, prefix) {
-  if (source.includes(`x:Name="${prefix}CoverSlot"`)) return source;
+  if (source.includes(`x:Name="${prefix}CoverSlot"`)) return upgradeCoverSlot(source, prefix);
   let out = source;
   let { nodes } = parseXamlTree(out);
   const layoutName = `${prefix}HeroHeaderLayout`;
@@ -320,5 +322,31 @@ ${['0', '1', '3'].map(v => `<MultiDataTrigger>
 </MultiDataTrigger>`;
     out = extendStyle(out, sp, { defaults: `<Setter Property="MinHeight" Value="${floor}" />`, triggers: room });
   }
-  return out;
+  return upgradeCoverSlot(out, prefix);
+}
+
+const CENTER_VALUES = ['Center', 'Stretch'];
+
+/**
+ * Idempotently teach a cover slot about Center and Stretch: every trigger keyed on Left (slot position, title margin,
+ * banner spacer room) gets Center and Stretch copies, and the cover host centers itself in the slot canvas.
+ */
+export function upgradeCoverSlot(source, prefix) {
+  const slot = `${prefix}CoverSlot`;
+  const canvas = findNamed(source, slot);
+  if (!canvas || /RelativeSource Self\}\}" Value="Center"/.test(canvas.text)) return source;
+  const eol = source.includes('\r\n') ? '\r\n' : '\n';
+  const dup = (m, swap) => [m, ...CENTER_VALUES.map(v => swap(m, v))].join(eol);
+  const simple = (m, v) => m.replace('Value="Left"', `Value="${v}"`);
+  const centered = (m, v) => simple(m, v).replace('<Setter Property="Canvas.Left" Value="0" />',
+    `<Setter Property="Canvas.Left"><Setter.Value><MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(0, (x - y) / 2)"><Binding Path="ActualWidth" ElementName="${slot}" /><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /></MultiBinding></Setter.Value></Setter>`);
+  const slotTag = `\\{Binding Tag, ElementName=${slot}\\}`;
+  const dataTrigger = new RegExp(`[ \\t]*<DataTrigger Binding="${slotTag}" Value="Left">[\\s\\S]*?</DataTrigger>`, 'g');
+  const spacerTrigger = new RegExp(`[ \\t]*<MultiDataTrigger>(?:(?!</MultiDataTrigger>)[\\s\\S])*?<Condition Binding="${slotTag}" Value="Left" />[\\s\\S]*?</MultiDataTrigger>`, 'g');
+  const selfTrigger = /[ \t]*<MultiDataTrigger>(?:(?!<\/MultiDataTrigger>)[\s\S])*?<Condition Binding="\{Binding Tag, RelativeSource=\{RelativeSource Self\}\}" Value="Left" \/>[\s\S]*?<\/MultiDataTrigger>/g;
+  const outside = s => s.replace(dataTrigger, m => dup(m, simple)).replace(spacerTrigger, m => dup(m, simple));
+  const inside = canvas.text
+    .replace(selfTrigger, m => dup(m, simple))
+    .replace(dataTrigger, m => dup(m, m.includes('Canvas.Left') ? centered : simple));
+  return outside(source.slice(0, canvas.start)) + inside + outside(source.slice(canvas.end));
 }

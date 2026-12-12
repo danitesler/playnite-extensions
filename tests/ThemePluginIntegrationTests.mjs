@@ -156,8 +156,8 @@ for (const theme of themes) {
       'Constants.template.xaml / Common.xaml: GameDetailsPanePosition default must be Right');
     check(/<sys:Int32\s+x:Key="GameActionButtonsPosition">2<\/sys:Int32>/.test(defs),
       'Constants.template.xaml / Common.xaml: GameActionButtonsPosition default must be 2');
-    check(/<HorizontalAlignment\s+x:Key="GameCoverPosition">Right<\/HorizontalAlignment>/.test(defs),
-      'Constants.template.xaml / Common.xaml: GameCoverPosition default must be Right');
+    check(/<HorizontalAlignment\s+x:Key="GameCoverPosition">Left<\/HorizontalAlignment>/.test(defs),
+      'Constants.template.xaml / Common.xaml: GameCoverPosition default must be Left');
     check(/x:Key="GameDetailsPaneWidth"/.test(defs), 'Constants.template.xaml / Common.xaml: missing GameDetailsPaneWidth');
     check(/x:Key="GridDetailsPaneWidth"/.test(defs), 'Constants.template.xaml / Common.xaml: missing GridDetailsPaneWidth');
     check(/<sys:Boolean\s+x:Key="ShowGameActivity">True<\/sys:Boolean>/.test(defs),
