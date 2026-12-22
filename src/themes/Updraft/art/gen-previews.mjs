@@ -7,7 +7,12 @@ const common=fs.readFileSync(T+'src/Common.xaml','utf8');
 const rg=k=>common.match(new RegExp(`x:Key="LocalRing${k}Geometry">([^<]+)<`))[1];
 const RC=[['A','--up-gold'],['C','--up-gold-deep'],['B','--up-white']];
 const ring=(s,fr=1)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" shape-rendering="crispEdges" fill-rule="evenodd"><g transform="translate(12 0) scale(${fr} 1) translate(-12 0)">${RC.map(([k,c])=>`<path d="${rg(k)}" fill="var(${c})"/>`).join('')}</g></svg>`;
-const rings=(st,h=24)=>`<svg style="position:absolute;${st}" width="${h*7}" height="${h}" viewBox="0 0 168 24" shape-rendering="crispEdges">${RC.map(([k,c])=>`<path d="${rg('Row'+k)}" fill="var(${c})"/>`).join('')}</svg>`;
+const rings=(st,h=24)=>`<svg style="position:absolute;${st}" width="${h*7}" height="${h}" viewBox="0 0 168 24" shape-rendering="crispEdges">${RC.map(([k,c])=>`<path d="${rg('Row'+k)}" fill="var(${c})"/>`).join('')}<path d="${common.match(/x:Key="LocalRingSparkGeometry">([^<]+)</)[1]}" fill="var(--up-white)"/></svg>`;
+const geo=k=>common.match(new RegExp(`x:Key="Local${k}Geometry">([^<]+)<`))[1];
+let tid=0;const tiles=(st,w,h,L)=>{const id='t'+(tid++);return `<svg style="position:absolute;height:${h}px;${st}" width="100%" height="${h}" shape-rendering="crispEdges"><defs><pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${L.map(([k,c,o=1])=>`<path d="${geo(k)}" fill="var(${c})" opacity="${o}"/>`).join('')}</pattern></defs><rect width="100%" height="${h}" fill="url(#${id})"/></svg>`};
+const skyline=st=>tiles(st,480,96,[['HillsFar','--up-navy-deep',.22],['HillsNear','--up-navy-deep',.34]]);
+const ground=st=>`<div style="position:absolute;height:32px;overflow:hidden;${st}">${checker('left:0;right:0;bottom:0;height:24px')}<div style="position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--up-navy-deep);opacity:.4"></div>${tiles('left:0;top:0',32,14,[['GrassShade','--up-green-deep'],['GrassBody','--up-green'],['GrassShine','--up-green-hi']])}</div>`;
+const studs='<b class="st" style="left:6px;top:6px"></b><b class="st" style="right:6px;top:6px"></b><b class="st" style="left:6px;bottom:6px"></b><b class="st" style="right:6px;bottom:6px"></b>';
 const checker=(st,sq=8)=>`<div style="position:absolute;${st};background:repeating-conic-gradient(var(--up-blue-hi) 0 25%,var(--up-navy-deep) 0 50%) 0 0/${sq*2}px ${sq*2}px"></div>`;
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 // A made-up pixel landscape: stepped hills, blocky clouds, turf on a checkerboard.
@@ -22,20 +27,21 @@ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" shape-
 const PAL=[['--up-sky','--up-soft','--up-blue-hi','--up-green-deep','--up-gold-deep','--up-amber'],['--up-navy-deep','--up-blue','--up-navy','--up-blue-deep','--up-blue-hi','--up-navy-deep'],['--up-amber','--up-gold-hi','--up-red-deep','--up-navy','--up-red','--up-white']];
 const base=`*{box-sizing:border-box;margin:0;padding:0}body{width:1280px;height:720px;overflow:hidden;background:var(--up-blue);color:var(--up-white);font:14px var(--up-font-body);position:relative}
 .i{display:block;flex:none}.h{font-family:var(--up-font-heading);font-weight:800;font-style:italic}.c{display:flex;align-items:center}
+.st{position:absolute;width:4px;height:4px;background:var(--up-blue-hi)}.bv{box-shadow:inset 0 2px 0 color-mix(in srgb,var(--up-white) 20%,transparent),inset 0 -3px 0 color-mix(in srgb,var(--up-navy-deep) 32%,transparent)}
 .pl{display:flex;align-items:center;justify-content:center;border-radius:var(--up-radius)}`;
 // Game icons: a mirrored 8x8 sprite per game.
 const kite=(a,b,s=24,seed=1)=>{sd=seed*7919+13;let o='';for(let y=1;y<7;y++)for(let x=1;x<4;x++)if(rnd()<.62){o+=`<rect x="${x}" y="${y}" width="1" height="1"/><rect x="${7-x}" y="${y}" width="1" height="1"/>`}return `<svg class="i" width="${s}" height="${s}" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="${a}"/><g fill="${b}">${o}</g></svg>`};
 const L=[['--up-red','--up-white'],['--up-green-deep','--up-gold'],['--up-navy-deep','--up-sky'],['--up-gold','--up-red'],['--up-sky','--up-navy'],['--up-white','--up-blue']];
 const games=['Breezeway','Cinder Trail','Copperline','Dandelion Dash','Galepost','Hollow Meridian','Kestrel Run','Lantern Shoals','Marble Orchard','Paper Comet','Quarry Nine','Skyhook Summer','Thistle & Thunder','Tumbledown','Windmill Kids'];
 const sel=6,hov=9,run=3,off=[1,5,10,13];
-const row=(g,i)=>`<div class="r ${i==sel?'s':i==hov?'hv':i==run?'rn':''} ${off.includes(i)?'off':''}">${i==sel?'<b class="tail"><u></u><u></u><u></u></b>':''}<span class="ic">${kite(`var(${L[i%6][0]})`,`var(${L[i%6][1]})`,20,i+3)}</span><span class="n">${g}</span>${i==run?`<span class="sock"><u></u><u></u><u></u></span>`:''}${i==hov?ic('Play',12,2.4):''}</div>`;
+const row=(g,i)=>`<div class="r ${i==sel?'s bv':i==hov?'hv':i==run?'rn':''} ${off.includes(i)?'off':''}">${i==sel?'<b class="tail"><u></u><u></u><u></u></b>':''}<span class="ic">${kite(`var(${L[i%6][0]})`,`var(${L[i%6][1]})`,20,i+3)}</span><span class="n">${g}</span>${i==run?`<span class="sock"><u></u><u></u><u></u></span>`:''}${i==hov?ic('Play',12,2.4):''}</div>`;
 const sc=[0,1,2];const shot=i=>scene(200,112,4,[31,57,93][i],PAL[i],{clouds:i==1?0:2,ground:5});
 const meta=[[['Completion Status','Playing',1],['Time Played','26h 40m'],['Last Played','Yesterday']],[['Community Score','<em style="color:var(--up-green)">88</em>'],['Critic Score','<em style="color:var(--up-amber)">71</em>']],[['Developer','Low Orbit',1],['Release Date','5/14/2025']],[['Genres','<i>Platformer</i><i>Racing</i>'],['Features','<i>Solo</i><i>Controller</i>']],[['Library','Steam',1],['Install Size','6.4 GB']]];
 const det=`<!DOCTYPE html>
 <!-- Updraft: Game Details view. Blue, gold and pixel rings; sample games and art are made up. -->
 <html><head><meta charset="utf-8"><style>${base}
 .rail{position:absolute;inset:0 auto 0 0;width:44px;background:var(--up-navy-deep);color:var(--up-soft)}
-.rail>div{width:44px;height:40px;display:flex;align-items:center;justify-content:center;position:relative}.rail .menu{height:52px}
+.rail>div:not([style]){width:44px;height:40px;display:flex;align-items:center;justify-content:center;position:relative}.rail>.menu:not([style]){height:52px}
 .rail .on .pl{background:var(--up-gold);color:var(--up-navy-deep)}.rail .pl{width:34px;height:32px}
 .top{position:absolute;left:44px;right:0;top:0;height:52px;display:flex;align-items:center;padding:0 0 0 12px;gap:6px;z-index:3}
 .search{width:248px;height:32px;background:var(--up-navy-deep);border:1px solid var(--up-blue-hi);border-radius:var(--up-radius);padding:0 11px;gap:9px;color:var(--up-soft)}
@@ -45,7 +51,7 @@ const det=`<!DOCTYPE html>
 .prog{margin-left:auto;margin-right:0;width:230px;height:32px;background:var(--up-navy);border:1px solid var(--up-blue-hi);border-radius:var(--up-radius);padding:0 10px;gap:8px;font-size:12px;position:relative;overflow:hidden}
 .prog b{position:absolute;left:0;bottom:0;height:3px;width:58%;background:var(--up-gold)}
 .win{display:flex;gap:2px;margin:0 6px 0 8px}.win .pl{width:40px;height:30px}
-.list{position:absolute;left:44px;top:52px;bottom:0;width:246px;background:var(--up-blue-deep);padding:10px 10px 0 12px}
+.list{position:absolute;left:44px;top:52px;bottom:0;width:246px;background:color-mix(in srgb,var(--up-navy-deep) 40%,transparent);padding:10px 10px 0 12px}
 .grp{height:28px;font-size:15px;gap:8px;padding-left:4px}.grp span{font:600 12px var(--up-font-body);color:var(--up-soft)}
 .r{height:32px;margin:1px 0 2px 10px;padding:0 10px 0 7px;border-radius:var(--up-radius);display:flex;align-items:center;gap:9px;position:relative}.r .n{flex:1;white-space:nowrap}
 .r .ic svg{border-radius:3px}.r.off{color:var(--up-soft)}.r.s{background:var(--up-gold);color:var(--up-navy-deep);font-weight:600;margin-right:-22px;padding-right:30px;z-index:2}
@@ -68,17 +74,18 @@ const det=`<!DOCTYPE html>
 .m em{font-style:normal;color:var(--up-white);font-weight:600;font-size:13px}
 .tick{height:3px;width:34px;background:var(--up-gold);border-radius:0;margin:7px 0 7px}
 </style></head><body>
-<div class="rail" data-part="sidebar"><div class="menu" data-part="PART_ElemMainMenu">${ring(24)}</div><div class="on"><span class="pl">${ic('Library',18)}</span></div><div><span class="pl">${ic('Statistics',18)}</span></div></div>
+<div class="rail" data-part="sidebar">${ground('left:0;bottom:0;width:44px').replace('<div style="','<div style="display:block;')}<div class="menu" data-part="PART_ElemMainMenu">${ring(24)}</div><div class="on"><span class="pl">${ic('Library',18)}</span></div><div><span class="pl">${ic('Statistics',18)}</span></div></div>
 <div class="top" data-part="top-panel"><div class="search c" data-part="PART_TextMainSearch">${ic('Search')}Search</div><div class="tb pl" data-part="PART_ToggleFilter">${ic('Filter')}<span class="dot"></span></div>
 <div class="tools" data-part="PART_PanelMainItems"><div class="tb pl">${ic('Sort')}</div><div class="tb pl">${ic('ViewSettings')}</div><div class="tb pl">${ic('Group')}</div><span class="sep" style="align-self:center"></span><div class="tb pl on">${ic('DetailsView')}</div><div class="tb pl">${ic('GridView')}</div><div class="tb pl">${ic('ListView')}</div></div>
 <div class="prog c">${ring(16)}<span style="flex:1;white-space:nowrap">Importing library…</span><span style="color:var(--up-soft)">14/24</span>${ic('Clear',12)}<b></b></div>
 <div class="tb pl" data-part="PART_ToggleNotifications">${ic('Notifications')}<span class="badge">2</span></div><div class="win"><span class="pl">${ic('WindowMinimize',14)}</span><span class="pl">${ic('WindowMaximize',13)}</span><span class="pl">${ic('WindowClose',14)}</span></div></div>
+${skyline('left:44px;bottom:0;width:1236px')}
 <div class="list" data-part="game-list"><div class="grp c h">Installed <span>11</span></div>${games.map(row).join('')}</div>
 <div class="page" data-part="game-page"><div class="hero"><div class="art">${scene(990,216,6,21,PAL[0],{clouds:5,ground:0})}</div>
-${rings('right:28px;bottom:96px')}<div style="position:absolute;left:0;right:0;bottom:80px;height:4px;background:var(--up-green)"></div>${checker('left:0;right:0;bottom:64px;height:16px')}</div>
-<div class="head"><span class="gi">${kite('var(--up-red)','var(--up-white)',46,9)}</span><div class="t h">Kestrel Run</div><div class="pw"><span class="g" style="width:46px;top:9px"></span><span class="g" style="width:74px;top:20px"></span><span class="g" style="width:34px;top:31px"></span><div class="play pl h">${ring(24,.6)}Play</div></div><div class="sq pl">${ic('Options',18)}</div><div class="sq pl">${ic('Edit',17)}</div></div>
-<div class="body"><div class="main"><div class="sec c h">Screenshots</div><div class="shots">${sc.map(shot).join('')}</div><div class="sec c h">Description</div><p>Forty courses built for speed. Pick up momentum on the slopes, keep it through the jumps, and grab every ring on the way down.</p><p>Every course has a safe route and a fast one. The fast one is above you.</p></div>
-<div class="meta" data-part="metadata">${meta.map(g=>g.map(([a,b,l])=>`<div class="m"><span>${a}</span><div>${l?`<a>${b}</a>`:b}</div></div>`).join('')).join('<div class="tick"></div>')}</div></div></div>
+${rings('right:28px;bottom:104px')}${ground('left:0;right:0;bottom:64px')}</div>
+<div class="head"><span class="gi">${kite('var(--up-red)','var(--up-white)',46,9)}</span><div class="t h">Kestrel Run</div><div class="pw"><span class="g" style="width:46px;top:9px"></span><span class="g" style="width:74px;top:20px"></span><span class="g" style="width:34px;top:31px"></span><div class="play bv pl h">${ring(24,.6)}Play</div></div><div class="sq bv pl">${ic('Options',18)}</div><div class="sq bv pl">${ic('Edit',17)}</div></div>
+<div class="body"><div class="main"><div class="sec c h">${ring(12)}Screenshots</div><div class="shots">${sc.map(shot).join('')}</div><div class="sec c h">${ring(12)}Description</div><p>Forty courses built for speed. Pick up momentum on the slopes, keep it through the jumps, and grab every ring on the way down.</p><p>Every course has a safe route and a fast one. The fast one is above you.</p></div>
+<div class="meta" data-part="metadata" style="position:relative">${studs}${meta.map(g=>g.map(([a,b,l])=>`<div class="m"><span>${a}</span><div>${l?`<a>${b}</a>`:b}</div></div>`).join('')).join('<div class="tick"></div>')}</div></div></div>
 </body></html>`;
 fs.writeFileSync(T+'art/preview-details.html',det);
 const tree=[['General'],['Appearance'],['General',1],['Advanced',1],['Details View',1,1],['Grid View',1],['List View',1],['Layout',1],['Top panel',1],['Search',0,2],['Updating'],['Metadata'],['Sorting'],['Scripts'],['Import Exclusion List'],['Backup'],['Advanced']];
@@ -103,11 +110,11 @@ const set=`<!DOCTYPE html>
 .b{height:32px;padding:0 20px;font-weight:600;background:var(--up-navy-deep);color:var(--up-white)}.b.p{background:var(--up-red);color:var(--up-white)}
 </style></head><body><div style="position:absolute;inset:0;overflow:hidden" class="bg">${scene(1280,720,10,44,PAL[0],{clouds:7,ground:9})}</div>
 <div class="w" data-part="settings-window"><div class="band c">${checker('left:0;right:0;bottom:0;height:8px')}${rings('right:160px;top:7px')}${ring(24)}<span class="h">Settings</span><span class="x pl">${ic('WindowClose',15)}</span></div>
-<div class="nav" data-part="settings-nav">${tree.map(([t,l,s])=>`<div class="n c ${s==1?'s':s==2?'hv':''}" style="margin-left:${l?18:0}px">${t}${s==1?'<span class="g"><u style="width:18px"></u><u style="width:11px"></u><u style="width:6px"></u></span>':''}</div>`).join('')}</div>
-<div class="con" data-part="settings-content"><div class="card"><div class="h">Layout</div>${cb('Show game cover image',1)}${cb('Show game icon on the details page',1)}${cb('Use game background image as window background',0)}</div>
-<div class="card"><div class="h">Game list</div><div class="c" style="gap:34px;margin-bottom:6px">${rd('Icon and name',1)}${rd('Name only',0)}</div><div class="c fr"><span>Item height</span><span class="tr"><b></b><i></i></span><span style="margin-left:14px;font-weight:600">32</span></div><div class="c fr"><span>Missing game icon source</span><span class="f c" style="width:260px">Library icon<span class="cap">${ic('DropDown',14,2.6)}</span></span></div><div class="c fr"><span>Indentation</span><span class="f c fo" style="width:260px">12</span></div></div>
-<div class="c" style="gap:10px"><span class="b pl">Reset layout</span></div></div>
-<div class="foot c" data-part="settings-buttons"><span style="flex:1;font-size:12px">* Requires restart to apply</span><span class="b p pl">Save</span><span class="b pl">Cancel</span></div></div>
+<div class="nav" data-part="settings-nav">${tree.map(([t,l,s])=>`<div class="n c ${s==1?'s bv':s==2?'hv':''}" style="margin-left:${l?18:0}px">${t}${s==1?'<span class="g"><u style="width:18px"></u><u style="width:11px"></u><u style="width:6px"></u></span>':''}</div>`).join('')}</div>
+<div class="con" data-part="settings-content"><div class="card" style="position:relative">${studs}<div class="h">Layout</div>${cb('Show game cover image',1)}${cb('Show game icon on the details page',1)}${cb('Use game background image as window background',0)}</div>
+<div class="card" style="position:relative">${studs}<div class="h">Game list</div><div class="c" style="gap:34px;margin-bottom:6px">${rd('Icon and name',1)}${rd('Name only',0)}</div><div class="c fr"><span>Item height</span><span class="tr"><b></b><i></i></span><span style="margin-left:14px;font-weight:600">32</span></div><div class="c fr"><span>Missing game icon source</span><span class="f c" style="width:260px">Library icon<span class="cap">${ic('DropDown',14,2.6)}</span></span></div><div class="c fr"><span>Indentation</span><span class="f c fo" style="width:260px">12</span></div></div>
+<div class="c" style="gap:10px"><span class="b bv pl">Reset layout</span></div></div>
+<div class="foot c" data-part="settings-buttons"><span style="flex:1;font-size:12px">* Requires restart to apply</span><span class="b bv p pl">Save</span><span class="b bv pl">Cancel</span></div></div>
 </body></html>`;
 fs.writeFileSync(T+'art/preview-settings.html',set);
 fs.writeFileSync(T+'art/mark.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" d="${rg('A')}"/></svg>\n`);

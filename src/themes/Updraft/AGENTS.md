@@ -22,7 +22,8 @@ Reference notes, measurements, and asset sources are documented in [`RESEARCH.md
 | `up-gold-deep` | `LocalRingShadeBrush` | Ring shade pixels |
 | `up-red` | `PrimaryButtonBackgroundBrush`, `StripeAccentBrush` | Play, speed lines on gold |
 | `up-white` | `TextColor`, `StripeAltBrush` | Text, ring glint, Play's strap |
-| `up-green` | `RunningIndicatorBrush`, `LocalTurfBrush` | Running game, turf line |
+| `up-green` | `RunningIndicatorBrush`, `LocalTurfBrush` | Running game, grass |
+| `up-green-hi`, `up-green-deep` | `LocalTurfShineBrush`, `LocalTurfShadeBrush` | Lit and shaded grass pixels |
 | `up-coral` | `DangerBrush`, `NegativeRatingBrush` | Exit, count badge, low scores |
 
 Text on gold, green and coral is always `SelectedForegroundBrush` (navy); white fails there. Radii: 4, small 3, large 6. Fonts: Exo 2 ExtraBold Italic (headings, always `FontStyle="Italic"`) and Rubik, both bundled.
@@ -33,14 +34,15 @@ ThemeModifier's Edit constants list puts configuration and sizing sections first
 
 ## Component spacing (`src/Common.xaml`)
 
-Slipstream's spacing scale, unchanged, except `GameBannerHeight` 280 and `GroupBoxHeaderFontSize` 17. The bottom 64px of the banner is solid page color under the 16px checkerboard and 4px turf line; the header spacer (`x * 228 / 280` in details, `226` in grid) lines the title up with it.
+Slipstream's spacing scale, unchanged, except `GameBannerHeight` 280 and `GroupBoxHeaderFontSize` 17. The bottom 64px of the banner is solid page color under the 32px ground (`LocalGroundTemplate`); the header spacer (`x * 228 / 280` in details, `226` in grid) lines the title up with it.
 
 ## Shell
 
 | File | What it draws |
 |------|---------------|
-| `Common.xaml` | `LocalRing{A,B,C}Geometry` (body, glint, shade), `LocalRingRow*Geometry`, `LocalRingRowTemplate`, `LocalRingSpinTemplate` (turns while visible), `LocalCheckerTemplate`, `LocalUpdraftMenuMarkTemplate` |
-| `Views/Sidebar.xaml`, `CustomControls/SidebarItem.xaml` | 44px navy rail, ring menu button, gold current item with a red edge bar |
+| `Common.xaml` | `LocalRing{A,B,C}Geometry` (body, glint, shade), `LocalRingRow*Geometry`, `LocalRingRowTemplate`, `LocalRingSpinTemplate` (turns while visible), `LocalCheckerTemplate`, `LocalUpdraftMenuMarkTemplate`, plus the detail pieces: `LocalRingTemplate` (12px heading ring), `LocalGroundTemplate` (grass over checkerboard), `LocalSkylineTemplate` (two rows of hills), `LocalStudsTemplate` (card corners), `LocalBevelTemplate` (light top edge, dark lip) |
+| `Views/Library.xaml` | The skyline, drawn once behind list and page; hidden while game art fills the window. `PageRoot` is transparent and the list is a translucent shade so it shows through both |
+| `Views/Sidebar.xaml`, `CustomControls/SidebarItem.xaml` | 44px navy rail, ring menu button, gold current item with a red edge bar, ground at the foot of vertical rails |
 | `Views/TopPanel.xaml` | Transparent bar, gold checked buttons, progress capsule with a turning ring |
 | `DerivedStyles/StandardWindowStyle.xaml` | Navy title band with a ring, five rings and a checker foot |
 
@@ -76,5 +78,6 @@ Both overview views honour `GameActionButtonsPosition` (ThemeModifier integer sl
 
 ## Not verified yet
 
+- The `OpacityMask` tiles (grass, hills): check for seams while scrolling and resizing.
 - Never loaded in Playnite: built and linted on Linux. Run `build-theme.ps1 -Extension updraft -Launch` and `tests/wpf/*.ps1` on Windows.
 - Look first at: the ring's stepped animation, checkerboard squares at 125% / 175% scaling, title alignment on the banner's page-color strip, and metadata caption alignment (`MetadataAlignmentRegressionTests.ps1`, offsets inherited from Slipstream's fonts).
