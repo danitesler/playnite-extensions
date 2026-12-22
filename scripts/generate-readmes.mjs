@@ -10,6 +10,7 @@
 // Rules: a README is only overwritten when it is missing or starts with the generated marker, so a hand-written one
 // (RandomTheme) is kept. Theme cells in the root README are image plus title line (name · Download or not released yet); plugin cells add
 // the one-sentence ShortDescription. The generator rewrites each cell's image link (it opens the Details page) and title line.
+// The name itself is never a link.
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
@@ -203,8 +204,9 @@ function themeCell(a, cell) {
   const [preview, heading] = cell.split('<br>');
   const imgTag = /<img\b[^>]*>/.exec(preview)?.[0];
   const img = imgTag ? `<a href="${a.dir}/README.md">${imgTag}</a>` : preview;
-  // The heading may already carry a status from an earlier run ("[**Name**](...) · status"); keep only the name part.
-  const name = heading ? heading.split(' · ')[0] : `[**${a.name}**](${a.dir}/README.md)`;
+  // The heading may already carry a status from an earlier run ("**Name** · status"); keep only the name part, as plain
+  // text: the picture is the only link to the Details page.
+  const name = heading ? heading.split(' · ')[0].replace(/^\[(.+)\]\([^)]*\)$/, '$1') : `**${a.name}**`;
   return [img, `${name} · ${releaseStatus(a)}`].join('<br>');
 }
 
@@ -228,7 +230,7 @@ function updateRootReadme(text) {
       const rel = latestRelease(pl.key);
       const status = rel ? `<a href="${rel.url}">Download ${rel.version}</a>` : '<i>not released yet</i>';
       const t = (parseYaml(read(`${pl.dir}/info/${DB_PREFIX}${pl.key}.yaml`)).ShortDescription || '').trim().replace(/\s+/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      return `<td width="50%" valign="top"><a href="${pl.dir}/README.md">${img ? img[0] : ''}</a><br><a href="${pl.dir}/README.md"><b>${pl.name}</b></a> · ${status}${t ? `<br>${t}` : ''}</td>`;
+      return `<td width="50%" valign="top"><a href="${pl.dir}/README.md">${img ? img[0] : ''}</a><br><b>${pl.name}</b> · ${status}${t ? `<br>${t}` : ''}</td>`;
     }
     if (!line.startsWith('| ')) return line;
     const cells = line.replace(/^\|\s*/, '').replace(/\s*\|\s*$/, '').split(/ \| /);
@@ -241,7 +243,7 @@ function updateRootReadme(text) {
         used.add(pl.key);
         const img = /<img\b[^>]*\/>/.exec(c);
         const icon = img ? `<a href="${pl.dir}/README.md">${img[0]}</a>` : c.split('<br>')[0];
-        return `${icon}<br>[**${pl.name}**](${pl.dir}/README.md) · ${releaseStatus(pl)}`;
+        return `${icon}<br>**${pl.name}** · ${releaseStatus(pl)}`;
       });
       return `| ${updated.join(' | ')} |`;
     }
