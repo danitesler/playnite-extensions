@@ -4,9 +4,9 @@
 
 <img src="info/icon.png" alt="Coinhop" width="64" height="64" />
 
-**A bright platformer mashup: blue sky, pipe sidebar, world-map game list and a gold block Play button.**
+**A platformer castle under a blue sky: dark stone library, multicolor block-letter titles and a gold block Play button.**
 
-_Not released yet._
+**[Download Coinhop 1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/coinhop-v1.5.2)**
 
 ## Screenshots
 
@@ -16,20 +16,20 @@ _Not released yet._
 
 ## About
 
-A light theme that mixes eras of the Super Mario platformer series: open sky and hills, a pipe sidebar, a world-map route through the game list, a grass ledge under the banner and a gold block Play button that pops a coin. Unofficial fan theme with original art; not affiliated with Nintendo.
+A dark theme that mixes castle and overworld levels of the Super Mario platformer series: a dark stone wall behind the game list and grid, a blue sky with clouds and hills behind the game page, block-letter titles in four colors, a grass ledge that breaks into pixels, stone settings windows and a gold block Play button that pops a coin. Unofficial fan theme with original art; not affiliated with Nintendo.
 
 ## Install
 
-1. **From GitHub:** download the `.pthm` file from the release page (see Download above) and open it in **Windows** (double-click it or drag it onto Playnite).
+1. **From GitHub:** download the `.pthm` file from the [latest release](https://github.com/danitesler/playnite-extensions/releases/tag/coinhop-v1.5.2) and open it in **Windows** (double-click it or drag it onto Playnite).
 2. Click **Install** when Playnite prompts you, then restart Playnite.
 3. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/coinhop-v1.5.2)
 - **Playnite theme API:** 2.9.0
-- **Tags:** Light, Desktop
+- **Tags:** Dark, Desktop
 - **Source:** [src/themes/Coinhop](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Coinhop)
 - **Issues and suggestions:** [GitHub issues](https://github.com/danitesler/playnite-extensions/issues)
 

@@ -20,13 +20,13 @@ Reference notes, measurements, and asset sources are documented in [`RESEARCH.md
 | `up-blue-hi` | `NormalBorderBrush`, `InputBorderBrush`, `ProgressBarTrackBrush` | Rims, tracks, light checker squares |
 | `up-gold` | `GlyphColor`, `SelectedBrush`, `StripeBrush` | Selection, links, rings |
 | `up-gold-deep` | `LocalRingShadeBrush` | Ring shade pixels |
-| `up-red` | `PrimaryButtonBackgroundBrush`, `StripeAccentBrush` | Play, speed lines on gold |
+| `up-red` | `PrimaryButtonBackgroundBrush`, `StripeAccentBrush` | Play |
 | `up-white` | `TextColor`, `StripeAltBrush` | Text, ring glint, Play's strap |
 | `up-green` | `RunningIndicatorBrush`, `LocalTurfBrush` | Running game, grass |
 | `up-green-hi`, `up-green-deep` | `LocalTurfShineBrush`, `LocalTurfShadeBrush` | Lit and shaded grass pixels |
 | `up-coral` | `DangerBrush`, `NegativeRatingBrush` | Exit, count badge, low scores |
 
-Text on gold, green and coral is always `SelectedForegroundBrush` (navy); white fails there. Radii: 4, small 3, large 6. Fonts: Exo 2 ExtraBold Italic (headings, always `FontStyle="Italic"`) and Rubik, both bundled.
+Text on gold, green and coral is always `SelectedForegroundBrush` (navy); white fails there. Radii: all 0. Checkboxes, radios and slider thumbs are square too, and stroked icons use square caps and miter joins. Fonts: Exo 2 ExtraBold Italic (headings, always `FontStyle="Italic"`) and Rubik, both bundled.
 
 ## ThemeModifier
 
@@ -42,7 +42,7 @@ Slipstream's spacing scale, unchanged, except `GameBannerHeight` 280 and `GroupB
 |------|---------------|
 | `Common.xaml` | `LocalRing{A,B,C}Geometry` (body, glint, shade), `LocalRingRow*Geometry`, `LocalRingRowTemplate`, `LocalRingSpinTemplate` (turns while visible), `LocalCheckerTemplate`, `LocalUpdraftMenuMarkTemplate`, plus the detail pieces: `LocalRingTemplate` (12px heading ring), `LocalGroundTemplate` (grass over checkerboard), `LocalSkylineTemplate` (two rows of hills), `LocalStudsTemplate` (card corners), `LocalBevelTemplate` (light top edge, dark lip) |
 | `Views/Library.xaml` | The skyline, drawn once behind list and page; hidden while game art fills the window. `PageRoot` is transparent and the list is a translucent shade so it shows through both |
-| `Views/Sidebar.xaml`, `CustomControls/SidebarItem.xaml` | 44px navy rail, ring menu button, gold current item with a red edge bar, ground at the foot of vertical rails |
+| `Views/Sidebar.xaml`, `CustomControls/SidebarItem.xaml` | 44px navy rail, ring menu button, gold current item |
 | `Views/TopPanel.xaml` | Transparent bar, gold checked buttons, progress capsule with a turning ring |
 | `DerivedStyles/StandardWindowStyle.xaml` | Navy title band with a ring, five rings and a checker foot |
 
@@ -62,11 +62,11 @@ Both overview views honour `GameActionButtonsPosition` (ThemeModifier integer sl
 
 | Playnite file | Updraft component |
 |---------------|-------------------|
-| `DerivedStyles/PlayButton.xaml` | Red plate, white strap, ring turning twice on hover, three white speed lines |
-| `DerivedStyles/DetailsViewItemStyle.xaml` | Gold selected plate with speed lines at its left; green frame and three bars while running |
-| `DerivedStyles/GridViewItemStyle.xaml` | White hover edge, gold selected edge, white / gold / red dashes at the foot |
-| `DefaultControls/Menu.xaml`, `ContextMenu.xaml` | Navy sheet, gold row plate, red speed lines |
-| `DefaultControls/TextBox.xaml` | `LocalDashFieldTemplate`: a gold line runs along the foot on focus |
+| `DerivedStyles/PlayButton.xaml` | Square red plate, white strap |
+| `DerivedStyles/DetailsViewItemStyle.xaml` | Gold selected plate; green frame and three bars while running |
+| `DerivedStyles/GridViewItemStyle.xaml` | White hover edge, gold selected edge |
+| `DefaultControls/Menu.xaml`, `ContextMenu.xaml` | Navy sheet, gold row plate. Item icons use the square-cut `s` variant in `scripts/lib/menu-icon-kit.mjs` |
+| `DefaultControls/TextBox.xaml` | `LocalStudFieldTemplate`: a 3px stud in each corner, gold on hover, 6px gold on focus. No underline |
 
 ## Previews
 
@@ -79,5 +79,4 @@ Both overview views honour `GameActionButtonsPosition` (ThemeModifier integer sl
 ## Not verified yet
 
 - The `OpacityMask` tiles (grass, hills): check for seams while scrolling and resizing.
-- Never loaded in Playnite: built and linted on Linux. Run `build-theme.ps1 -Extension updraft -Launch` and `tests/wpf/*.ps1` on Windows.
 - Look first at: the ring's stepped animation, checkerboard squares at 125% / 175% scaling, title alignment on the banner's page-color strip, and metadata caption alignment (`MetadataAlignmentRegressionTests.ps1`, offsets inherited from Slipstream's fonts).

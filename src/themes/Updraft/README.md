@@ -6,7 +6,7 @@
 
 **Classic 16-bit platformer inspired: royal blue everywhere, gold pixel rings, a red and white Play button and checkerboard ground.**
 
-_Not released yet._
+**[Download Updraft 1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/updraft-v1.5.2)**
 
 ## Screenshots
 
@@ -16,18 +16,18 @@ _Not released yet._
 
 ## About
 
-A royal blue Playnite desktop theme in the spirit of classic fast 16-bit platformers: navy cards, gold for whatever is selected, a red and white Play button with a pixel ring that spins, pixel-art menu icons, and turf over a checkerboard under the banner. Unofficial and fan-made; not affiliated with or endorsed by any game developer or publisher. Contains no game art, sprites, characters, logos or fonts.
+A royal blue Playnite desktop theme in the spirit of classic fast 16-bit platformers: navy cards, gold for whatever is selected, a square red and white Play button, pixel-art menu icons, and turf over a checkerboard under the banner. Unofficial and fan-made; not affiliated with or endorsed by any game developer or publisher. Contains no game art, sprites, characters, logos or fonts.
 
 ## Install
 
-1. **From GitHub:** download the `.pthm` file from the release page (see Download above) and open it in **Windows** (double-click it or drag it onto Playnite).
+1. **From GitHub:** download the `.pthm` file from the [latest release](https://github.com/danitesler/playnite-extensions/releases/tag/updraft-v1.5.2) and open it in **Windows** (double-click it or drag it onto Playnite).
 2. Click **Install** when Playnite prompts you, then restart Playnite.
 3. Pick the theme in **Settings → Appearance → General → Theme** (Desktop mode), then restart Playnite if it asks.
 
 ## Details
 
 - **Type:** Theme (Desktop mode)
-- **Latest release:** not released yet
+- **Latest release:** [1.5.2](https://github.com/danitesler/playnite-extensions/releases/tag/updraft-v1.5.2)
 - **Playnite theme API:** 2.9.0
 - **Tags:** Dark, Desktop
 - **Source:** [src/themes/Updraft](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Updraft)

@@ -4,7 +4,7 @@ Pure white RGB with varying alpha, so WPF OpacityMask and CSS -webkit-mask tint 
 """
 import os
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "src", "Images", "fx")
@@ -65,30 +65,140 @@ def block():
     save(b, "block-shade.png", 3)
 
 
-def cloud(name, humps, w, h):
-    im = Image.new("L", (w, h), 0)
-    d = ImageDraw.Draw(im)
-    for cx, cy, r in humps:
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
-    a = np.array(im, float)
-    a[h - 3:] = 0
-    save(a, name, 4)
+def sky():
+    """Overworld sky, three white masks of 4px pixels: clouds (768x384 tile), hill bodies and hill ink (960x224 strip)."""
+    H, W = 96, 192
+    body = np.zeros((H, W)); shade = np.zeros((H, W))
+    # A cloud is a row of round bumps on a flat base; the lower rim is the lighter shade
+    for cx, cy, r in ((26, 22, 1.0), (92, 50, 1.35), (150, 16, .8), (164, 78, 1.05), (44, 82, .75)):
+        for dx, dy, rad in ((-13, 1, 5), (-6, -3, 7), (3, -5, 8), (11, 0, 6)):
+            for y in range(H):
+                for x in range(W):
+                    ex = (x - cx - dx * r + W / 2) % W - W / 2; ey = (y - cy - dy * r + H / 2) % H - H / 2
+                    if ex * ex + ey * ey <= (rad * r) ** 2 and y - cy <= 4 * r:
+                        body[y, x] = 255
+    for y in range(H):
+        for x in range(W):
+            if body[y, x] and (not body[(y + 1) % H, x] or not body[(y + 2) % H, x]):
+                shade[y, x] = 255
+    save(np.where(shade > 0, 120, body), "cloud.png", 4)
+
+    H, W = 56, 240
+    hill = np.zeros((H, W)); ink = np.zeros((H, W))
+    # Round-topped hills, back to front: the later one covers the outline of the earlier one
+    for cx, top, half in ((40, 22, 34), (196, 30, 30), (104, 8, 40), (150, 32, 24), (6, 36, 22)):
+        for x in range(W):
+            d = abs((x - cx + W / 2) % W - W / 2)
+            if d > half: continue
+            cap = half * .55
+            y0 = top + (cap - (max(0, cap * cap - d * d)) ** .5 if d < cap else cap + (d - cap) * 2.1)
+            y0 = int(round(y0 / 1.0))
+            if y0 >= H: continue
+            hill[y0:, x] = 255; ink[y0:, x] = 0
+            nxt = d + 1
+            y1 = top + (cap - (max(0, cap * cap - nxt * nxt)) ** .5 if nxt < cap else cap + (nxt - cap) * 2.1)
+            ink[y0:max(y0 + 1, min(H, int(round(y1)))), x] = 255
+        for ox, oy, h in ((-7, 12, 7), (5, 9, 9), (0, 26, 6)):                 # tall spots
+            for y in range(top + oy, min(H, top + oy + h)):
+                w = 1 if y in (top + oy, top + oy + h - 1) else 2
+                for x in range(cx + ox - w // 2, cx + ox + w + 1 - w // 2):
+                    if hill[y, x % W]: ink[y, x % W] = 150
+    save(hill, "hills.png", 4)
+    save(ink, "hills-ink.png", 4)
 
 
-def clouds():
-    cloud("cloud.png", [(9, 13, 6), (19, 9, 8), (30, 12, 7), (14, 15, 5), (25, 15, 6)], 40, 22)
+def soften(a, sigma=2.8):
+    """The 4px-pixel mask at full size with a gaussian blur that wraps, so the tile stays seamless."""
+    a = np.kron(a, np.ones((4, 4)))
+    fy, fx = np.fft.fftfreq(a.shape[0])[:, None], np.fft.fftfreq(a.shape[1])[None]
+    return np.clip(np.fft.ifft2(np.fft.fft2(a) * np.exp(-2 * (np.pi * sigma) ** 2 * (fy**2 + fx**2))).real, 0, 255)
 
 
-def hills():
-    """Two rounded far hills with dot shading; bottom-aligned, 640x160."""
-    w, h = 160, 40
-    y, x = np.mgrid[0:h, 0:w]
-    a = np.zeros((h, w))
-    for cx, rx, ry in ((34, 30, 30), (112, 44, 22), (156, 20, 16)):
-        inside = ((x - cx) / rx) ** 2 + ((y - h) / ry) ** 2 <= 1
-        a[inside] = 255
-    a[(a > 0) & (x % 6 == 2) & (y % 6 == 2)] = 140
-    save(a, "hills.png", 4)
+def wall():
+    """Seamless underground wall, 768x512 tile of 4px pixels: 64px stones in half-step courses.
+
+    wall-shade.png holds mortar, cracks and darker stones; wall-lit.png the lit top/left edges and paler
+    stones. Contrast stays low on purpose: covers and text sit straight on it. The rare details are stones
+    split into small bricks, cracked stones and unlit coin blocks. The wall-soft-* pair is the same wall out
+    of focus, for dialog pages full of text and controls.
+    """
+    r = np.random.default_rng(12)
+    S, cols, rows = 16, 12, 8
+    h, w = rows * S, cols * S
+    shade, lit = np.zeros((h, w)), np.zeros((h, w))
+
+    def put(layer, y, x, v):
+        layer[y % h, x % w] = v
+
+    kinds = np.full((rows, cols), "", dtype=object)
+    for kind, spots in {
+        "bricks": [(0, 3), (0, 4), (1, 3), (3, 9), (4, 9), (4, 10), (6, 1), (7, 6)],
+        "crack": [(2, 1), (5, 6), (6, 11)],
+        "coin": [(2, 7), (6, 4)],
+    }.items():
+        for spot in spots:
+            kinds[spot] = kind
+    crack = [(2, 8), (3, 8), (4, 7), (5, 7), (6, 8), (7, 9), (8, 9), (9, 8), (10, 7), (7, 10), (6, 11), (5, 11)]
+    ring = ["..####..", ".#....#.", ".#.##.#.", ".#.##.#.", ".#.##.#.", ".#.##.#.", ".#....#.", "..####.."]
+    for ry in range(rows):
+        for cx in range(cols):
+            y0, x0 = ry * S, cx * S + (ry % 2) * S // 2
+            kind = kinds[ry, cx]
+            tone = int(r.integers(-2, 3))
+            for y in range(S):
+                for x in range(S):
+                    yy, xx = y0 + y, x0 + x
+                    if y == S - 1 or x == S - 1:
+                        put(shade, yy, xx, 92)
+                        continue
+                    if tone < 0:
+                        put(shade, yy, xx, -tone * 13)
+                    elif tone > 0:
+                        put(lit, yy, xx, tone * 3)
+                    if y == 0 or x == 0:
+                        put(shade, yy, xx, 0)
+                        put(lit, yy, xx, 17)
+                    elif y == S - 2 or x == S - 2:
+                        put(shade, yy, xx, 44)
+                        put(lit, yy, xx, 0)
+            if kind == "bricks":
+                for y in range(1, S - 1):
+                    for x in range(1, S - 1):
+                        course = y // 4
+                        if y % 4 == 3 or (x + (course % 2) * 4) % 8 == 7:
+                            put(shade, y0 + y, x0 + x, 78)
+                            put(lit, y0 + y, x0 + x, 0)
+                        elif y % 4 == 0:
+                            put(lit, y0 + y, x0 + x, 12)
+            elif kind == "crack":
+                for y, x in crack:
+                    put(shade, y0 + y, x0 + x, 100)
+                    put(lit, y0 + y, x0 + x + 1, 16)
+            elif kind == "coin":
+                for y, x in ((2, 2), (2, 12), (12, 2), (12, 12)):
+                    put(shade, y0 + y, x0 + x, 100)
+                for y, line in enumerate(ring):
+                    for x, ch in enumerate(line):
+                        if ch == "#":
+                            put(lit, y0 + 3 + y, x0 + 3 + x, 30)
+                            put(shade, y0 + 3 + y, x0 + 3 + x, 0)
+    save(shade, "wall-shade.png", 4)
+    save(lit, "wall-lit.png", 4)
+    save(soften(shade), "wall-soft-shade.png")
+    save(soften(np.where(lit > 17, 0, lit)), "wall-soft-lit.png")  # no coin blocks: blurred, they read as smudges
+
+
+def dissolve():
+    """Bottom edge of the stone shelf under the banner: 8px cells that thin out in six alpha steps, like a pixelated blur."""
+    H, W = 18, 96
+    n = np.random.default_rng(64).random((H, W))
+    n = (n + np.roll(n, 1, 1) + np.roll(n, 1, 0) + np.roll(n, (1, 1), (0, 1))) / 4      # neighbours agree a little
+    a = np.zeros((H, W))
+    for y in range(H):
+        t = (y - 5) / (H - 6)
+        a[y] = np.clip(1 - t + (n[y] - .5) * 1.1 * min(1, max(0, t * 4)), 0, 1) if t > 0 else 1
+        if t > .75: a[y] *= (1 - t) / .25
+    save(np.round(a * 6) / 6 * 255, "dissolve.png", 8)
 
 
 def ledge():
@@ -117,5 +227,5 @@ def stars():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for f in (brick, pipe, map_dots, block, clouds, hills, ledge, stars):
+    for f in (brick, map_dots, block, sky, wall, dissolve, ledge, stars):
         f()

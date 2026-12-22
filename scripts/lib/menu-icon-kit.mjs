@@ -259,3 +259,40 @@ export const GLYPHS = {
     b: { u: '', d: '<path class="a" stroke-linejoin="round" d="M11.6 4.8v14.4L2.8 12zM21.2 4.8v14.4L12.4 12z"/>' }
   }
 };
+
+// Variant "s": square-cut set. Only straight edges, drawn on the 16px grid the menus show (coordinates below are 16-grid pixels, scaled 1.5x to the 24 box),
+// so edges land on whole pixels at 100% scaling. Everything that must read on a dark plate is body; accents sit inside the body.
+const sq = (pts) => pts.trim().split(/\s+/).map((p) => p.split(',').map((n) => f(n * 1.5)).join(' ')).join('L');
+const poly = (pts, cls = '') => `<path${cls ? ` class="${cls}"` : ''} stroke-linejoin="miter" d="M${sq(pts)}Z"/>`;
+const box = (x, y, w, h, cls = '') => poly(`${x},${y} ${x + w},${y} ${x + w},${y + h} ${x},${y + h}`, cls);
+const frame = (outer, inner) => `<path fill-rule="evenodd" stroke-linejoin="miter" d="M${sq(outer)}ZM${sq(inner)}Z"/>`;
+const SQ_STAR = '8,0.8 10.2,5.4 15.2,6 11.5,9.4 12.5,14.6 8,12.1 3.5,14.6 4.5,9.4 0.8,6 5.8,5.4';
+const SQ_EYE = '0.8,8 5,3.5 11,3.5 15.2,8 11,12.5 5,12.5';
+const SQ_SLASH = poly('1.2,3.6 3.6,1.2 14.8,12.4 12.4,14.8', 'i') + poly('2.2,3.4 3.4,2.2 13.8,12.6 12.6,13.8', 'a');
+const SQUARE = {
+  FullscreenModeIcon: { u: poly('1,1 6,1 6,3.5 3.5,3.5 3.5,6 1,6') + poly('10,1 15,1 15,6 12.5,6 12.5,3.5 10,3.5') + poly('1,10 3.5,10 3.5,12.5 6,12.5 6,15 1,15') + poly('12.5,10 15,10 15,15 10,15 10,12.5 12.5,12.5') + box(6, 6, 4, 4), d: '' },
+  AddGameIcon: { u: poly('6,1 10,1 10,6 15,6 15,10 10,10 10,15 6,15 6,10 1,10 1,6 6,6'), d: '' },
+  UpdateDbIcon: { u: poly('1,8 1,2.5 9.5,2.5 9.5,0.5 14,4 9.5,7.5 9.5,5.5 4,5.5 4,8') + poly('15,8 15,13.5 6.5,13.5 6.5,15.5 2,12 6.5,8.5 6.5,10.5 12,10.5 12,8'), d: '' },
+  AboutPlayniteIcon: { u: box(1, 1, 14, 14), d: box(6.75, 3.5, 2.5, 2.5, 'a') + box(6.75, 7, 2.5, 5.5, 'a') },
+  ExitIcon: { u: poly('1,1 8,1 8,3.5 3.5,3.5 3.5,12.5 8,12.5 8,15 1,15') + poly('5.5,6.5 9.5,6.5 9.5,3.5 15,8 9.5,12.5 9.5,9.5 5.5,9.5'), d: '' },
+  SettingsIcon: { u: frame('6,1 10,1 10,3 13,3 13,6 15,6 15,10 13,10 13,13 10,13 10,15 6,15 6,13 3,13 3,10 1,10 1,6 3,6 3,3 6,3', '6,6 6,10 10,10 10,6'), d: '' },
+  AddonsIcon: { u: poly('1,5 4.5,5 4.5,1.5 8.5,1.5 8.5,5 11.5,5 11.5,8 15,8 15,12 11.5,12 11.5,15 1,15'), d: box(4.5, 8.5, 3.5, 3.5, 'a') },
+  PlayIcon: { u: poly('3,1 14.5,8 3,15'), d: '' },
+  InstallIcon: { u: poly('6,0.8 10,0.8 10,5 13.2,5 8,10.4 2.8,5 6,5') + poly('1,10 3.5,10 3.5,12.7 12.5,12.7 12.5,10 15,10 15,15.2 1,15.2'), d: '' },
+  LinksIcon: { u: frame('0.8,4 7.2,4 7.2,12 0.8,12', '3,6.2 3,9.8 5,9.8 5,6.2') + frame('8.8,4 15.2,4 15.2,12 8.8,12', '11,6.2 11,9.8 13,9.8 13,6.2'), d: box(4, 7, 8, 2, 'a') },
+  OpenFolderIcon: { u: poly('1,2 6.5,2 8,4 15,4 15,14 1,14'), d: box(1, 6, 14, 2, 'a') },
+  InstallSizeIcon: { u: box(1, 4, 14, 8), d: box(3, 7, 5.5, 2, 'i') + box(11, 7, 2, 2, 'a') },
+  DesktopShortcutIcon: { u: box(1, 1, 14, 14), d: poly('6,3.5 12.5,3.5 12.5,10 10.4,7.9 5.6,12.6 3.4,10.4 8.1,5.6', 'a') },
+  AddFavoritesIcon: { u: poly(SQ_STAR), d: '' },
+  RemoveFavoritesIcon: { u: poly(SQ_STAR), d: SQ_SLASH },
+  HideIcon: { u: poly(SQ_EYE), d: box(6.25, 6.25, 3.5, 3.5, 'i') + SQ_SLASH },
+  UnHideIcon: { u: poly(SQ_EYE), d: box(6, 6, 4, 4, 'a') },
+  HdrIcon: { u: box(4.75, 4.75, 6.5, 6.5) + box(7, 0.8, 2, 2.4) + box(7, 12.8, 2, 2.4) + box(0.8, 7, 2.4, 2) + box(12.8, 7, 2.4, 2) + box(2, 2, 2, 2) + box(12, 2, 2, 2) + box(2, 12, 2, 2) + box(12, 12, 2, 2), d: '' },
+  EditGameIcon: { u: poly('11,1 15,5 5.4,14.6 1,15 1.4,10.6'), d: poly('9.2,2.8 13.2,6.8 11.8,8.2 7.8,4.2', 'a') },
+  RemoveGameIcon: { u: poly('5.5,0.8 10.5,0.8 10.5,2.6 15,2.6 15,5 1,5 1,2.6 5.5,2.6') + box(2.5, 6.2, 11, 9), d: box(5, 8, 1.8, 5.2, 'i') + box(9.2, 8, 1.8, 5.2, 'i') },
+  DiceIcon: { u: box(1, 1, 14, 14), d: [[3.5, 3.5], [10, 3.5], [6.75, 6.75], [3.5, 10], [10, 10]].map(([x, y]) => box(x, y, 2.5, 2.5, 'a')).join('') },
+  ManualIcon: { u: box(2, 1, 12, 14), d: box(4.2, 1, 1.4, 14, 'i') + box(7.4, 4, 4.6, 1.8, 'a') + box(7.4, 7.4, 4.6, 1.8, 'a') },
+  BackupIcon: { u: box(1, 1, 14, 3.6) + box(2, 5.8, 12, 9.4), d: poly('8,6.8 11.4,10.2 9.2,10.2 9.2,13.6 6.8,13.6 6.8,10.2 4.6,10.2', 'a') },
+  RestoreBackupIcon: { u: box(1, 1, 14, 3.6) + box(2, 5.8, 12, 9.4), d: poly('8,14.2 11.4,10.8 9.2,10.8 9.2,7.4 6.8,7.4 6.8,10.8 4.6,10.8', 'a') }
+};
+for (const [slot, glyph] of Object.entries(SQUARE)) GLYPHS[slot].s = glyph;
