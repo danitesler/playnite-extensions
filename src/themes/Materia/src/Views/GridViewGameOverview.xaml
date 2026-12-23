@@ -39,7 +39,7 @@
                                 </Style>
                             </Grid.Resources>
 
-<Button x:Name="SidePanelCloseButton" Tag="{DynamicResource GameBannerHeight}" Panel.ZIndex="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,12,0,0" Width="28" Height="28" Padding="0"
+<Button x:Name="SidePanelCloseButton" Tag="{DynamicResource GameBannerHeight}" Panel.ZIndex="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,12,0,0" Width="28" MinWidth="0" Height="28" Padding="0"
         Focusable="False" Cursor="Hand" ToolTip="{DynamicResource LOCCloseLabel}"
         Command="{MainViewModel CloseGameSideBarCommand}">
 <Button.Style>
@@ -170,16 +170,22 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
                                 </DockPanel.Style>
 
                                 <ScrollViewer CanContentScroll="False" x:Name="PART_ScrollViewHost" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
-                                    <StackPanel Margin="24,0,24,32">
-                                        <!-- CardMedia -->
-                                        <Grid Height="180" MaxHeight="{DynamicResource GameBannerHeight}" ClipToBounds="True" IsHitTestVisible="False" x:Name="GridCardMedia">
+                                    <Grid x:Name="PageRoot">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Background" Value="{DynamicResource WindowBackgourndBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Settings ShowBackgroundImageOnWindow}" Value="True">
+                                                        <Setter Property="Background" Value="Transparent" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <!-- Hero: full-width background art behind the header, fading into the page like the details view -->
+                                        <Grid x:Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" ClipToBounds="True" IsHitTestVisible="False">
                                             <Grid.Style>
                                                 <Style TargetType="Grid">
-                                                    <Setter Property="Margin" Value="0,0,0,16" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding ActualHeight, RelativeSource={RelativeSource Self}}" Value="0">
-                                                            <Setter Property="Margin" Value="0" />
-                                                        </DataTrigger>
                                                         <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
                                                             <Setter Property="Visibility" Value="Collapsed" />
                                                         </DataTrigger>
@@ -281,17 +287,29 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
                                                     </Style>
                                                 </Rectangle.Style>
                                             </Rectangle>
+                                            <Border Background="{DynamicResource WindowBackgourndBrush}" Opacity="0.2" />
+                                            <!-- A plain gradient to the page color (PageRoot), not an OpacityMask: masked art repaints in patches on scaled displays. -->
+                                            <Rectangle>
+                                                <Rectangle.Fill>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Color="#00000000" Offset="0.3" />
+                                                        <GradientStop Color="{Binding Background.Color, ElementName=PageRoot}" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Rectangle.Fill>
+                                            </Rectangle>
                                         </Grid>
 
-                                        <!-- CardHeader: avatar and title -->
-                                        <Border x:Name="GridBannerSpacer">
+                                    <StackPanel Margin="24,0,24,32">
+                                        <!-- CardHeader: avatar and title, low on the banner -->
+                                        <Border x:Name="GridBannerSpacer" IsHitTestVisible="False">
     <Border.Style><Style TargetType="Border">
-        <Setter Property="MinHeight" Value="0" />
-        <Setter Property="Height" Value="{Binding ActualHeight, ElementName=GridCardMedia, Converter={StaticResource MathConverter}, ConverterParameter='x == 0 ? 24 : Max(0, 8 - x)'}" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Height" Value="{Binding ActualHeight, ElementName=HeroArt, Converter={StaticResource MathConverter}, ConverterParameter='x * 200 / 320'}" />
         <Style.Triggers>
-            <DataTrigger Binding="{Binding Visibility, ElementName=GridCardMedia}" Value="Collapsed"><Setter Property="Height" Value="24" /></DataTrigger>
+            <DataTrigger Binding="{Binding ActualHeight, ElementName=HeroArt}" Value="0"><Setter Property="Height" Value="24" /></DataTrigger>
+            <DataTrigger Binding="{Binding Visibility, ElementName=HeroArt}" Value="Collapsed"><Setter Property="Height" Value="24" /></DataTrigger>
             <DataTrigger Binding="{Binding Visibility, ElementName=GridCoverSlot}" Value="Visible">
-                <Setter Property="MinHeight" Value="{Binding ActualHeight, ElementName=GridCoverHost, Converter={StaticResource MathConverter}, ConverterParameter='Max(0, x + 58)'}" />
+                <Setter Property="MinHeight" Value="{Binding ActualHeight, ElementName=GridCoverHost, Converter={StaticResource MathConverter}, ConverterParameter='Max(24, x + 58)'}" />
             </DataTrigger>
             <MultiDataTrigger>
                 <MultiDataTrigger.Conditions>
@@ -300,7 +318,7 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
                 </MultiDataTrigger.Conditions>
                 <Setter Property="MinHeight">
                     <Setter.Value>
-                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(0, x + 44 - y)">
+                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(24, x + 44 - y)">
                             <Binding Path="ActualHeight" ElementName="GridCoverHost" />
                             <Binding Path="ActualHeight" ElementName="GridHeroHeaderLayout" />
                         </MultiBinding>
@@ -314,7 +332,7 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
                 </MultiDataTrigger.Conditions>
                 <Setter Property="MinHeight">
                     <Setter.Value>
-                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(0, x + 44 - y)">
+                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(24, x + 44 - y)">
                             <Binding Path="ActualHeight" ElementName="GridCoverHost" />
                             <Binding Path="ActualHeight" ElementName="GridHeroHeaderLayout" />
                         </MultiBinding>
@@ -328,7 +346,7 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
                 </MultiDataTrigger.Conditions>
                 <Setter Property="MinHeight">
                     <Setter.Value>
-                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(0, x + 44 - y)">
+                        <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="Max(24, x + 44 - y)">
                             <Binding Path="ActualHeight" ElementName="GridCoverHost" />
                             <Binding Path="ActualHeight" ElementName="GridHeroHeaderLayout" />
                         </MultiBinding>
@@ -340,21 +358,21 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
                     <Condition Binding="{Binding Visibility, ElementName=GridCoverSlot}" Value="Visible" />
                     <Condition Binding="{Binding Tag, ElementName=GridCoverSlot}" Value="Left" />
                 </MultiDataTrigger.Conditions>
-                <Setter Property="MinHeight" Value="{Binding ActualHeight, ElementName=GridCoverHost, Converter={StaticResource MathConverter}, ConverterParameter='Max(0, x + 58)'}" />
+                <Setter Property="MinHeight" Value="{Binding ActualHeight, ElementName=GridCoverHost, Converter={StaticResource MathConverter}, ConverterParameter='Max(24, x + 58)'}" />
             </MultiDataTrigger>
             <MultiDataTrigger>
                 <MultiDataTrigger.Conditions>
                     <Condition Binding="{Binding Visibility, ElementName=GridCoverSlot}" Value="Visible" />
                     <Condition Binding="{Binding Tag, ElementName=GridCoverSlot}" Value="Center" />
                 </MultiDataTrigger.Conditions>
-                <Setter Property="MinHeight" Value="{Binding ActualHeight, ElementName=GridCoverHost, Converter={StaticResource MathConverter}, ConverterParameter='Max(0, x + 58)'}" />
+                <Setter Property="MinHeight" Value="{Binding ActualHeight, ElementName=GridCoverHost, Converter={StaticResource MathConverter}, ConverterParameter='Max(24, x + 58)'}" />
             </MultiDataTrigger>
             <MultiDataTrigger>
                 <MultiDataTrigger.Conditions>
                     <Condition Binding="{Binding Visibility, ElementName=GridCoverSlot}" Value="Visible" />
                     <Condition Binding="{Binding Tag, ElementName=GridCoverSlot}" Value="Stretch" />
                 </MultiDataTrigger.Conditions>
-                <Setter Property="MinHeight" Value="{Binding ActualHeight, ElementName=GridCoverHost, Converter={StaticResource MathConverter}, ConverterParameter='Max(0, x + 58)'}" />
+                <Setter Property="MinHeight" Value="{Binding ActualHeight, ElementName=GridCoverHost, Converter={StaticResource MathConverter}, ConverterParameter='Max(24, x + 58)'}" />
             </MultiDataTrigger>
         </Style.Triggers>
     </Style></Border.Style>
@@ -567,7 +585,7 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
                FontStyle="{Binding FontStyle, ElementName=PART_TextDisplayName}" FontStretch="{Binding FontStretch, ElementName=PART_TextDisplayName}" LineHeight="{Binding LineHeight, ElementName=PART_TextDisplayName}"
                LineStackingStrategy="{Binding LineStackingStrategy, ElementName=PART_TextDisplayName}" Padding="{Binding Padding, ElementName=PART_TextDisplayName}" Typography.Capitals="{Binding (Typography.Capitals), ElementName=PART_TextDisplayName}" VerticalAlignment="Top"/>
 <Button x:Name="LeftSidePanelCloseButton" DockPanel.Dock="Left" HorizontalAlignment="Left" VerticalAlignment="Center"
-        Margin="0,0,10,0" Width="28" Height="28" Padding="0" Focusable="False" Cursor="Hand"
+        Margin="0,0,10,0" Width="28" MinWidth="0" Height="28" Padding="0" Focusable="False" Cursor="Hand"
         ToolTip="{DynamicResource LOCCloseLabel}" Command="{MainViewModel CloseGameSideBarCommand}"
         Template="{Binding Template, ElementName=SidePanelCloseButton}">
     <Button.Style>
@@ -609,7 +627,7 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
         </Border.Style>
     </Border>
 <DockPanel VerticalAlignment="Center">
-                                            <Button x:Name="InlineSidePanelCloseButton" DockPanel.Dock="Left" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,10,0" Width="28" Height="28" Padding="0"
+                                            <Button x:Name="InlineSidePanelCloseButton" DockPanel.Dock="Left" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,10,0" Width="28" MinWidth="0" Height="28" Padding="0"
                                                 Focusable="False" Cursor="Hand" ToolTip="{DynamicResource LOCCloseLabel}" Command="{MainViewModel CloseGameSideBarCommand}"
                                                 Template="{Binding Template, ElementName=SidePanelCloseButton}">
                                                 <Button.Style>
@@ -3969,6 +3987,7 @@ FontSize="{DynamicResource FontSizeLarge}" FontWeight="Medium" Foreground="{Dyna
 </Grid>
                                         </Grid>
                                     </StackPanel>
+                                    </Grid>
                                 </ScrollViewer>
                             </DockPanel>
     <!-- CheckLocalizations flags, top-right corner of the game page (docs/themes/plugin-integration.md). -->

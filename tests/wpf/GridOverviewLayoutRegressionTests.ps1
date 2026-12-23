@@ -118,80 +118,66 @@ foreach ($theme in $themes) {
         }
     }
     $spacer = $xml.SelectSingleNode('//*[@*[local-name()="Name"]="GridBannerSpacer"]')
-    if ($theme.key -ne 'materia') {
-        if (-not $spacer) { throw "$($theme.key): missing banner spacer" }
-        $floor = [double]$spacer.MinHeight
-        if ($floor -le 0 -or ($theme.key -eq 'ace' -and $floor -ne 20)) { throw "$($theme.key): invalid top gutter floor" }
-        $heightSetter = $spacer.SelectSingleNode('.//*[local-name()="Setter"][@Property="Height" and contains(@Value,"ConverterParameter")]')
-        $heightMulti = if (-not $heightSetter) { $spacer.SelectSingleNode('.//*[local-name()="Setter"][@Property="Height"]//*[local-name()="MultiBinding"]') } else { $null }
-        $math = [HexInnovation.MathConverter]::new()
-        if ($heightMulti) {
-            $expression = $heightMulti.GetAttribute('ConverterParameter')
-            $artMin = $xml.SelectSingleNode('//*[@*[local-name()="Name"]="HeroArt"]//*[local-name()="Setter"][@Property="MinHeight"]//*[local-name()="MultiBinding"]')
-            $wraps = $xml.SelectSingleNode('//*[@*[local-name()="Name"]="PART_TextDisplayName"]').GetAttribute('TextWrapping') -eq 'Wrap'
-            if ($wraps -and -not $artMin) { throw "$($theme.key): the banner art must grow with a wrapped title, or its edge cuts through the extra lines" }
-            $artProbe = if ($artMin) {
-                '<Border Name="HeroArt" Tag="{DynamicResource GameBannerHeight}" VerticalAlignment="Top"><Border.Style><Style TargetType="Border"><Setter Property="Height" Value="{DynamicResource GameBannerHeight}" /><Setter Property="MinHeight"><Setter.Value>' + $artMin.OuterXml + '</Setter.Value></Setter></Style></Border.Style></Border>'
-            } else { '<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" />' }
-            $test = Parse-TestControl ($artProbe + '<Border Name="TitleBand" Height="96" VerticalAlignment="Top" /><Border Name="GridHeroTitleOverflow" Height="0" VerticalAlignment="Top" />' + $spacer.OuterXml)
-            $hero = $test.FindName('HeroArt')
-            $band = $test.FindName('TitleBand')
-            $gap = $test.FindName('GridBannerSpacer')
-            $multiMath = [Windows.Data.IMultiValueConverter]$math
-            $overflowBlock = $test.FindName('GridHeroTitleOverflow')
-            if (@($heightMulti.SelectNodes('*[local-name()="Binding"]')).Count -ne $(if ($artMin) { 2 } else { 3 })) { throw "$($theme.key): the band spacer must keep a long title from moving the header (art grows: art - band; art fixed: also GridHeroTitleOverflow)" }
-            # A wrapped title adds the same height to the band and the overflow block; the gutter must not change.
-            foreach ($case in @(@(96.0,0.0), @(168.0,0.0), @(96.0,44.0), @(168.0,88.0))) {
-                $bandH = $case[0]
-                $band.Height = $bandH + $case[1]
-                $overflowBlock.Height = $case[1]
-                foreach ($height in 0, 5, 10, 20, 0, 320, 600) {
-                    $test.Resources['GameBannerHeight'] = [double]$height
-                    Settle-Layout $test 800
-                    $expected = if ($height -eq 0) { $floor } else { [math]::Max($floor, $multiMath.Convert([object[]]@([double]$height, [double]$bandH, 0.0), [double], $expression, [Globalization.CultureInfo]::InvariantCulture)) }
-                    if ($artMin) {
-                        $wantArt = if ($height -eq 0) { 0 } else { $height + $case[1] }
-                        if ([math]::Abs($hero.ActualHeight - $wantArt) -gt 0.1) { throw "$($theme.key): art stays short of the wrapped title at banner=$height (art=$($hero.ActualHeight), expected=$wantArt)" }
-                    }
-                    if ([math]::Abs($gap.ActualHeight - $expected) -gt 0.1) {
-                        throw "$($theme.key): top gutter collapsed at banner=$height band=$bandH (actual=$($gap.ActualHeight), expected=$expected)"
-                    }
-                    $gutterChecks++
-                }
-            }
-        } else {
-            $test = Parse-TestControl ('<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" />' + $spacer.OuterXml)
-            $hero = $test.FindName('HeroArt')
-            $gap = $test.FindName('GridBannerSpacer')
-            $expression = [regex]::Match($heightSetter.Value, "ConverterParameter='([^']+)'").Groups[1].Value
+    if (-not $spacer) { throw "$($theme.key): missing banner spacer" }
+    # The floor is the style's base MinHeight setter (a cover can raise it), or an attribute on the spacer itself.
+    $floorSetter = $spacer.SelectSingleNode('./*/*[local-name()="Style"]/*[local-name()="Setter"][@Property="MinHeight"]')
+    $floor = [double]$(if ($floorSetter) { $floorSetter.GetAttribute('Value') } else { $spacer.GetAttribute('MinHeight') })
+    if ($floor -le 0 -or ($theme.key -eq 'ace' -and $floor -ne 20)) { throw "$($theme.key): invalid top gutter floor" }
+    $heightSetter = $spacer.SelectSingleNode('.//*[local-name()="Setter"][@Property="Height" and contains(@Value,"ConverterParameter")]')
+    $heightMulti = if (-not $heightSetter) { $spacer.SelectSingleNode('.//*[local-name()="Setter"][@Property="Height"]//*[local-name()="MultiBinding"]') } else { $null }
+    $math = [HexInnovation.MathConverter]::new()
+    if ($heightMulti) {
+        $expression = $heightMulti.GetAttribute('ConverterParameter')
+        $artMin = $xml.SelectSingleNode('//*[@*[local-name()="Name"]="HeroArt"]//*[local-name()="Setter"][@Property="MinHeight"]//*[local-name()="MultiBinding"]')
+        $wraps = $xml.SelectSingleNode('//*[@*[local-name()="Name"]="PART_TextDisplayName"]').GetAttribute('TextWrapping') -eq 'Wrap'
+        if ($wraps -and -not $artMin) { throw "$($theme.key): the banner art must grow with a wrapped title, or its edge cuts through the extra lines" }
+        $artProbe = if ($artMin) {
+            '<Border Name="HeroArt" Tag="{DynamicResource GameBannerHeight}" VerticalAlignment="Top"><Border.Style><Style TargetType="Border"><Setter Property="Height" Value="{DynamicResource GameBannerHeight}" /><Setter Property="MinHeight"><Setter.Value>' + $artMin.OuterXml + '</Setter.Value></Setter></Style></Border.Style></Border>'
+        } else { '<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" />' }
+        $test = Parse-TestControl ($artProbe + '<Border Name="TitleBand" Height="96" VerticalAlignment="Top" /><Border Name="GridHeroTitleOverflow" Height="0" VerticalAlignment="Top" />' + $spacer.OuterXml)
+        $hero = $test.FindName('HeroArt')
+        $band = $test.FindName('TitleBand')
+        $gap = $test.FindName('GridBannerSpacer')
+        $multiMath = [Windows.Data.IMultiValueConverter]$math
+        $overflowBlock = $test.FindName('GridHeroTitleOverflow')
+        if (@($heightMulti.SelectNodes('*[local-name()="Binding"]')).Count -ne $(if ($artMin) { 2 } else { 3 })) { throw "$($theme.key): the band spacer must keep a long title from moving the header (art grows: art - band; art fixed: also GridHeroTitleOverflow)" }
+        # A wrapped title adds the same height to the band and the overflow block; the gutter must not change.
+        foreach ($case in @(@(96.0,0.0), @(168.0,0.0), @(96.0,44.0), @(168.0,88.0))) {
+            $bandH = $case[0]
+            $band.Height = $bandH + $case[1]
+            $overflowBlock.Height = $case[1]
             foreach ($height in 0, 5, 10, 20, 0, 320, 600) {
                 $test.Resources['GameBannerHeight'] = [double]$height
                 Settle-Layout $test 800
-                $expected = [math]::Max($floor, $math.Convert([double]$height, [double], $expression, [Globalization.CultureInfo]::InvariantCulture))
+                $expected = if ($height -eq 0) { $floor } else { [math]::Max($floor, $multiMath.Convert([object[]]@([double]$height, [double]$bandH, 0.0), [double], $expression, [Globalization.CultureInfo]::InvariantCulture)) }
+                if ($artMin) {
+                    $wantArt = if ($height -eq 0) { 0 } else { $height + $case[1] }
+                    if ([math]::Abs($hero.ActualHeight - $wantArt) -gt 0.1) { throw "$($theme.key): art stays short of the wrapped title at banner=$height (art=$($hero.ActualHeight), expected=$wantArt)" }
+                }
                 if ([math]::Abs($gap.ActualHeight - $expected) -gt 0.1) {
-                    throw "$($theme.key): top gutter collapsed at banner=$height (actual=$($gap.ActualHeight), floor=$floor)"
+                    throw "$($theme.key): top gutter collapsed at banner=$height band=$bandH (actual=$($gap.ActualHeight), expected=$expected)"
                 }
                 $gutterChecks++
             }
         }
-        $hero.Visibility = 'Collapsed'
-        Settle-Layout $test 800
-        if ($gap.ActualHeight -ne $floor) { throw "$($theme.key): missing art lost the top gutter" }
-        $gutterChecks++
     } else {
-        $media = '<Border Name="GridCardMedia" Height="180" MaxHeight="{DynamicResource GameBannerHeight}"><Border.Style><Style TargetType="Border"><Setter Property="Margin" Value="0,0,0,16" /><Style.Triggers><DataTrigger Binding="{Binding ActualHeight, RelativeSource={RelativeSource Self}}" Value="0"><Setter Property="Margin" Value="0" /></DataTrigger></Style.Triggers></Style></Border.Style></Border>'
-        $test = Parse-TestControl ('<StackPanel>' + $media + $spacer.OuterXml + '<Border Name="ProbeHeader" Height="40" /></StackPanel>')
-        foreach ($height in 0, 5, 10, 20, 120, 320) {
+        $test = Parse-TestControl ('<Border Name="HeroArt" Height="{DynamicResource GameBannerHeight}" VerticalAlignment="Top" />' + $spacer.OuterXml)
+        $hero = $test.FindName('HeroArt')
+        $gap = $test.FindName('GridBannerSpacer')
+        $expression = [regex]::Match($heightSetter.Value, "ConverterParameter='([^']+)'").Groups[1].Value
+        foreach ($height in 0, 5, 10, 20, 0, 320, 600) {
             $test.Resources['GameBannerHeight'] = [double]$height
             Settle-Layout $test 800
-            $top = $test.FindName('ProbeHeader').TranslatePoint([Windows.Point]::new(0,0), $test).Y
-            if ($top -lt 24 -or ($height -le 5 -and $top -ne 24)) { throw "materia: short banner lost top gutter at $height (actual=$top)" }
+            $expected = [math]::Max($floor, $math.Convert([double]$height, [double], $expression, [Globalization.CultureInfo]::InvariantCulture))
+            if ([math]::Abs($gap.ActualHeight - $expected) -gt 0.1) {
+                throw "$($theme.key): top gutter collapsed at banner=$height (actual=$($gap.ActualHeight), floor=$floor)"
+            }
             $gutterChecks++
         }
-        $test.FindName('GridCardMedia').Visibility = 'Collapsed'
-        Settle-Layout $test 800
-        if ($test.FindName('GridBannerSpacer').ActualHeight -ne 24) { throw 'materia: missing art lost the top gutter' }
-        $gutterChecks++
     }
+    $hero.Visibility = 'Collapsed'
+    Settle-Layout $test 800
+    if ($gap.ActualHeight -ne $floor) { throw "$($theme.key): missing art lost the top gutter" }
+    $gutterChecks++
 }
 Write-Host "PASS: $(@($themes).Count) grid layouts, $resizeChecks resize/metadata-width combinations and $gutterChecks short/zero/missing-banner states."
